@@ -1,8 +1,8 @@
 {
   "name": "gym-tracker",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "private": true,
-  "description": "Gym Tracker: Sätze, Vorlagen, Fortschritt, Erholung und Makros",
+  "description": "Gym Tracker: Planer, Kalender, Aufgaben, Training, Erholung und Makros",
   "dependencies": {
     "@capacitor/android": "^6.2.0",
     "@capacitor/core": "^6.2.0",
