@@ -55,18 +55,14 @@ Backend ist das Firebase-Projekt **gymapp-55e4e** (Authentication mit E-Mail/Pas
 - `firestore.rules`: Jedes Konto darf nur `users/{uid}/gt/*` lesen und schreiben, nur mit den erlaubten Feldern. Alles andere ist verboten.
 - `google-services.json`: die registrierte Android-App (`de.gymtracker.app`). `scripts/prepare-android.sh` kopiert sie nach `android/app/` und erzeugt daraus `www/firebase-config.js`, sodass die App ohne Einfügen direkt die Anmeldung zeigt.
 
-Einmalige Einrichtung im Ordner `gym-tracker-app` (mit angemeldeter Firebase CLI):
+Im Projekt eingerichtet sind: die Android-App `de.gymtracker.app`, die Anmeldung mit E-Mail/Passwort, die Firestore-Datenbank `(default)` in `eur3` (kostenloser Tarif) und die Regeln aus `firestore.rules`. Regeln oder Anmeldung nach einer Änderung neu veröffentlichen:
 
 ```bash
 npx -y firebase-tools@latest login
-npx -y firebase-tools@latest apps:create ANDROID "Gym Tracker" --package-name de.gymtracker.app --project gymapp-55e4e
-npx -y firebase-tools@latest apps:sdkconfig ANDROID <APP_ID> --project gymapp-55e4e -o google-services.json
-node scripts/firebase-config.js
-npx -y firebase-tools@latest firestore:databases:create "(default)" --location eur3 --project gymapp-55e4e
-npx -y firebase-tools@latest deploy --only auth,firestore --project gymapp-55e4e
+npx -y firebase-tools@latest deploy --only firestore,auth --project gymapp-55e4e
 ```
 
-Danach in der App: oben auf **Nur lokal** tippen. Auf dem ersten Gerät (dem mit deinen Daten) **Konto erstellen**, auf dem zweiten mit derselben E-Mail **Anmelden** und **Cloud-Daten übernehmen** wählen. Oben rechts steht dann „Synchronisiert“. Fotos werden nicht abgeglichen.
+In der App: oben auf **Nur lokal** tippen. Auf dem ersten Gerät (dem mit deinen Daten) **Konto erstellen**, auf dem zweiten mit derselben E-Mail **Anmelden** und **Cloud-Daten übernehmen** wählen. Oben rechts steht dann „Synchronisiert“. Fotos werden nicht abgeglichen.
 
 Testen ohne echtes Projekt: `npx -y firebase-tools@latest emulators:start --project demo-gym` startet Auth und Firestore lokal mit denselben Regeln.
 

@@ -2484,7 +2484,7 @@ let SY=(()=>{try{return JSON.parse(localStorage.getItem(SYNC_LS))||{}}catch(e){r
 const sy={busy:false,again:false,timer:null,err:'',state:'',ask:false};
 const syncSave=()=>{try{localStorage.setItem(SYNC_LS,JSON.stringify(SY))}catch(e){}};
 const syncCfg=()=>{if(SY.cfg)return SY.cfg;const g=window.GT_FIREBASE;return g&&g.apiKey&&g.projectId?{apiKey:g.apiKey,projectId:g.projectId}:null};
-const syncOn=()=>!!(SY.cfg&&SY.auth&&SY.auth.uid);
+const syncOn=()=>!!(syncCfg()&&SY.auth&&SY.auth.uid);
 let SYNC_ITEMS=null;
 function syncItems(){if(!SYNC_ITEMS){const d=defaultState();SYNC_ITEMS=new Set(Object.keys(d).filter(k=>Array.isArray(d[k])))}return SYNC_ITEMS}
 const syncKeys=()=>CORE_KEYS.filter(k=>k!=='meta').concat(['workouts','meals','recovery']);
