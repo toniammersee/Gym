@@ -512,6 +512,7 @@ body.has-dock .toast{bottom:calc(190px + env(safe-area-inset-bottom,0px))}
 <nav aria-label="Hauptnavigation"><div id="nav"></div></nav>
 
 <script src="lang-en.js"></script>
+<script src="firebase-config.js"></script>
 <script>
 (function(){
 'use strict';
@@ -2482,7 +2483,7 @@ const SYNC_LS='satzbuch.sync';
 let SY=(()=>{try{return JSON.parse(localStorage.getItem(SYNC_LS))||{}}catch(e){return{}}})();
 const sy={busy:false,again:false,timer:null,err:'',state:'',ask:false};
 const syncSave=()=>{try{localStorage.setItem(SYNC_LS,JSON.stringify(SY))}catch(e){}};
-const syncCfg=()=>SY.cfg||null;
+const syncCfg=()=>{if(SY.cfg)return SY.cfg;const g=window.GT_FIREBASE;return g&&g.apiKey&&g.projectId?{apiKey:g.apiKey,projectId:g.projectId}:null};
 const syncOn=()=>!!(SY.cfg&&SY.auth&&SY.auth.uid);
 let SYNC_ITEMS=null;
 function syncItems(){if(!SYNC_ITEMS){const d=defaultState();SYNC_ITEMS=new Set(Object.keys(d).filter(k=>Array.isArray(d[k])))}return SYNC_ITEMS}
@@ -2673,7 +2674,7 @@ function syncSheet(s){
       '<label class="field"><span>Passwort (mind. 6 Zeichen)</span><input class="in l" type="password" autocomplete="current-password" data-d="pw" value="'+esc(d.pw||'')+'"></label>'+
       (d.err?'<p class="small bad-t" style="margin:0">'+esc(d.err)+'</p>':'')+
       '<div class="row"><button class="btn primary grow" data-act="sync-in"'+(d.busy?' disabled':'')+'>Anmelden</button><button class="btn grow" data-act="sync-up"'+(d.busy?' disabled':'')+'>Konto erstellen</button></div>'+
-      '<button class="link" data-act="sync-reset" data-confirm="1">Anderes Firebase-Projekt verwenden</button>';
+      (SY.cfg?'<button class="link" data-act="sync-reset" data-confirm="1">Anderes Firebase-Projekt verwenden</button>':'');
   }
   if(sy.ask)return h+'<p style="margin:0"><b>In der Cloud liegen schon Daten.</b></p><p class="small muted" style="margin:0">Hast du die App vorher auf einem anderen Gerät genutzt? Dann übernimm die Cloud-Daten. Einträge, die nur auf diesem Gerät existieren, gehen dabei verloren (Beispieldaten und Standardlisten).</p>'+
     '<button class="btn primary" data-act="sync-choice" data-v="cloud">Cloud-Daten übernehmen (empfohlen)</button>'+

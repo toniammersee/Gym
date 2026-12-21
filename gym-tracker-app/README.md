@@ -49,29 +49,26 @@ Ohne dieses Secret bricht der Bau auf `main` ab, damit keine APK mit fremdem Sch
 
 ## Synchronisierung einrichten
 
-Einmalig, etwa 10 Minuten, kostenlos (Spark-Tarif reicht):
+Backend ist das Firebase-Projekt **gymapp-55e4e** (Authentication mit E-Mail/Passwort und Firestore). Die Konfiguration liegt im Repository:
 
-1. [console.firebase.google.com](https://console.firebase.google.com) öffnen → **Projekt hinzufügen**, Namen wählen (Google Analytics brauchst du nicht).
-2. **Authentication** → **Jetzt starten** → **Anmeldemethode** → **E-Mail/Passwort** aktivieren → Speichern.
-3. **Firestore Database** → **Datenbank erstellen** → Standort `eur3 (europe-west)` → im Produktionsmodus starten.
-4. In Firestore auf **Regeln** gehen, alles ersetzen durch die folgenden Regeln und **Veröffentlichen**. Damit kann nur dein eigenes Konto deine Daten lesen und schreiben.
+- `firebase.json`, `.firebaserc`: Projekt, E-Mail/Passwort-Anmeldung, Firestore
+- `firestore.rules`: Jedes Konto darf nur `users/{uid}/gt/*` lesen und schreiben, nur mit den erlaubten Feldern. Alles andere ist verboten.
+- `google-services.json`: die registrierte Android-App (`de.gymtracker.app`). `scripts/prepare-android.sh` kopiert sie nach `android/app/` und erzeugt daraus `www/firebase-config.js`, sodass die App ohne Einfügen direkt die Anmeldung zeigt.
 
-   ```
-   rules_version = '2';
-   service cloud.firestore {
-     match /databases/{database}/documents {
-       match /users/{uid}/{document=**} {
-         allow read, write: if request.auth != null && request.auth.uid == uid;
-       }
-     }
-   }
-   ```
+Einmalige Einrichtung im Ordner `gym-tracker-app` (mit angemeldeter Firebase CLI):
 
-5. **Projekteinstellungen** (Zahnrad) → **Meine Apps** → Web-Symbol `</>` → App-Namen eingeben → registrieren. Den angezeigten Block `const firebaseConfig = { … }` kopieren.
-6. In der App auf beiden Geräten: oben auf **Nur lokal** tippen (oder Einstellungen → Handy und Tablet) → den Block einfügen → **Übernehmen**.
-7. Auf dem ersten Gerät (dem mit deinen Daten) **Konto erstellen**, auf dem zweiten mit derselben E-Mail **Anmelden** und **Cloud-Daten übernehmen** wählen.
+```bash
+npx -y firebase-tools@latest login
+npx -y firebase-tools@latest apps:create ANDROID "Gym Tracker" --package-name de.gymtracker.app --project gymapp-55e4e
+npx -y firebase-tools@latest apps:sdkconfig ANDROID <APP_ID> --project gymapp-55e4e -o google-services.json
+node scripts/firebase-config.js
+npx -y firebase-tools@latest firestore:databases:create "(default)" --location eur3 --project gymapp-55e4e
+npx -y firebase-tools@latest deploy --only auth,firestore --project gymapp-55e4e
+```
 
-Oben rechts steht dann „Synchronisiert“. Der `apiKey` im Block ist kein Geheimnis, die Regeln aus Schritt 4 schützen die Daten. Fotos werden nicht abgeglichen.
+Danach in der App: oben auf **Nur lokal** tippen. Auf dem ersten Gerät (dem mit deinen Daten) **Konto erstellen**, auf dem zweiten mit derselben E-Mail **Anmelden** und **Cloud-Daten übernehmen** wählen. Oben rechts steht dann „Synchronisiert“. Fotos werden nicht abgeglichen.
+
+Testen ohne echtes Projekt: `npx -y firebase-tools@latest emulators:start --project demo-gym` startet Auth und Firestore lokal mit denselben Regeln.
 
 ## Hinweise
 
