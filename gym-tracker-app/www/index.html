@@ -253,6 +253,10 @@ th.n,td.n{text-align:right;padding-right:0}
 .cd .dots{display:flex;gap:2px;height:5px}
 .cd .dots i{width:5px;height:5px}
 .lcal .cd.sel .dots i{outline:1px solid var(--accent-fg)}
+.sync[data-act]{cursor:pointer;padding:6px 4px;border-radius:8px}
+.ta{min-height:110px;padding:8px;font-family:ui-monospace,monospace;font-size:12px;resize:vertical}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.bad-t{color:var(--bad)}
 /* Navigation */
 nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);
   padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
@@ -497,7 +501,7 @@ body.has-dock .toast{bottom:calc(190px + env(safe-area-inset-bottom,0px))}
 </style>
 
 <div class="wrap">
-  <div class="top"><div class="brand">Gym <b>Tracker</b></div><div class="row" style="gap:2px;flex-wrap:nowrap"><div class="sync" id="sync"><i></i><span>Lädt…</span></div><button class="x" data-act="settings-open" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div></div>
+  <div class="top"><div class="brand">Gym <b>Tracker</b></div><div class="row" style="gap:2px;flex-wrap:nowrap"><div class="sync" id="sync" data-act="sync-open" role="button" tabindex="0" aria-label="Synchronisierung"><i></i><span>Lädt…</span></div><button class="x" data-act="settings-open" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div></div>
   <div id="banner"></div>
   <main id="main"><p class="empty">Lade deine Daten…</p></main>
 </div>
@@ -696,14 +700,15 @@ function assemble(docs){
 }
 function setSync(m){
   syncMode=m;const el=$('#sync');if(!el)return;
-  const t={cloud:'Gespeichert',local:'Nur lokal',pending:'Speichert…',error:'Speichern fehlgeschlagen'}[m]||'';
-  el.className='sync '+m;el.querySelector('span').textContent=t;
+  const t={cloud:'Gespeichert',local:'Nur lokal',pending:'Speichert…',error:'Speichern fehlgeschlagen',synced:'Synchronisiert',offline:'Offline'}[m]||'';
+  if(m==='error'&&syncOn())el.querySelector('span').textContent='Sync-Fehler';
+  el.className='sync '+({synced:'cloud',offline:'pending'}[m]||m);el.querySelector('span').textContent=m==='error'&&syncOn()?'Sync-Fehler':t;
 }
 function save(){
   state.meta.updated=Date.now();
   try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){}
   scheduleAuto();
-  if(!dbc){setSync('local');return}
+  if(!dbc){if(syncOn()){setSync('pending');scheduleSync()}else setSync('local');return}
   setSync('pending');clearTimeout(saveTimer);saveTimer=setTimeout(flush,1200);
 }
 async function flush(){
@@ -2134,6 +2139,7 @@ function sheetMore(s){
       '<section><div class="label">Level und Vergleich</div><div class="row"><button class="btn grow" data-act="rank-open">Name, Code und Freunde</button></div></section>'+
       '<section><div class="label">Planung und Listen</div><div class="row"><button class="btn grow" data-act="plan-open">Wochenplan und Erinnerung</button></div><div class="row"><button class="btn grow" data-act="exlist-open">Übungen</button><button class="btn grow" data-act="foods-open">Lebensmittel</button><button class="btn grow" data-act="supps-open">Supplements</button></div><div class="row"><button class="btn grow" data-act="gear-open">Equipment</button><button class="btn grow" data-act="tplimp-open">Plan einlesen</button><button class="btn grow" data-act="music-open">Musik-Link</button></div></section>'+
       '<section><div class="label">Aussehen</div><div class="seg" role="group" aria-label="Darstellung">'+[['system','System'],['light','Hell'],['dark','Dunkel']].map(m=>'<button data-act="set-mode" data-v="'+m[0]+'" aria-pressed="'+((st.mode||'system')===m[0])+'">'+m[1]+'</button>').join('')+'</div><div class="row" role="group" aria-label="Farbe">'+ACCENTS.map(a=>{const need=a[3]||1,lk=need>xpInfo().lv;return'<button class="sw" data-act="set-accent" data-v="'+a[0]+'" style="background:'+a[2]+(lk?';opacity:.3':'')+'" aria-label="'+a[1]+(lk?' (ab Level '+need+')':'')+'" aria-pressed="'+((st.accent||'lav')===a[0])+'"></button>'}).join('')+'</div></section>'+
+      '<section><div class="label">Handy und Tablet</div><button class="btn block" data-act="sync-open">'+(syncOn()?'Synchronisierung: an ('+esc(SY.auth.email||'')+')':'Synchronisierung einrichten')+'</button></section>'+
       '<section><div class="label">Daten sichern</div><div class="row"><button class="btn grow" data-act="export" data-k="json">Backup speichern</button></div><div class="row"><button class="btn grow" data-act="export" data-k="csv">Trainings (CSV)</button><button class="btn grow" data-act="export" data-k="meals">Essen (CSV)</button></div><div class="row"><button class="btn grow" data-act="export" data-k="body">Körper (CSV)</button><button class="btn grow" data-act="export" data-k="bests">Bestwerte (CSV)</button></div>'+
       '<label class="btn block" for="impfile" style="text-align:center">Backup einlesen</label><input type="file" id="impfile" accept=".json,application/json" hidden>'+
       (F?'<p class="small muted" style="margin:0">Auto-Backup: '+(ui.autoErr?'nicht möglich, der Zugriff auf Dokumente fehlt. Nutze „Backup speichern“.':(ui.lastAuto?'zuletzt um '+new Date(ui.lastAuto).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})+' Uhr im Ordner Dokumente/GymTracker.':'Die App legt nach jeder Änderung eine Datei im Ordner Dokumente/GymTracker ab.'))+' Zusätzlich hebt sie den Stand der letzten '+BK_KEEP+' Tage auf.</p><div class="row"><button class="btn grow" data-act="auto-restore">Auto-Backup einlesen</button><button class="btn grow" data-act="backups-open">Ältere Stände</button></div>':'')+
@@ -2222,7 +2228,7 @@ function sheetHtml(){
   }else if(s.type==='summary'){
     b=summaryHtml(s);
   }
-  if(!b)b=lifeSheet(s)||sheetMore(s);
+  if(!b)b=(s.type==='sync'?syncSheet(s):'')||lifeSheet(s)||sheetMore(s);
   return'<div class="scrim" data-act="close-sheet"></div><section class="sheet" role="dialog" aria-modal="true">'+b+'</section>';
 }
 function pickerList(){
@@ -2466,6 +2472,235 @@ async function scheduleLife(ask){
     if(!perm||perm.display!=='granted'){if(!ask)return;perm=await L.requestPermissions();if(!perm||perm.display!=='granted'){toast('Benachrichtigungen sind nicht erlaubt');return}}
     await L.schedule({notifications:list});
   }catch(e){}
+}
+
+/* ---------- Synchronisierung über Firebase (Anmeldung + Firestore per REST) ----------
+   Jeder Eintrag (Training, Mahlzeit, Termin, Aufgabe …) ist ein eigener Datensatz mit Prüfsumme.
+   Abgleich als Drei-Wege-Vergleich gegen den Stand des letzten Abgleichs: geändert wird nur,
+   was sich seitdem auf einer Seite geändert hat. Gelöschtes bleibt als Grabstein (d) stehen. */
+const SYNC_LS='satzbuch.sync';
+let SY=(()=>{try{return JSON.parse(localStorage.getItem(SYNC_LS))||{}}catch(e){return{}}})();
+const sy={busy:false,again:false,timer:null,err:'',state:'',ask:false};
+const syncSave=()=>{try{localStorage.setItem(SYNC_LS,JSON.stringify(SY))}catch(e){}};
+const syncCfg=()=>SY.cfg||null;
+const syncOn=()=>!!(SY.cfg&&SY.auth&&SY.auth.uid);
+let SYNC_ITEMS=null;
+function syncItems(){if(!SYNC_ITEMS){const d=defaultState();SYNC_ITEMS=new Set(Object.keys(d).filter(k=>Array.isArray(d[k])))}return SYNC_ITEMS}
+const syncKeys=()=>CORE_KEYS.filter(k=>k!=='meta').concat(['workouts','meals','recovery']);
+function hs(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+'.'+s.length.toString(36)}
+function itemId(k,x){
+  if(x.id!=null)return'i'+x.id;
+  if(k==='friends'&&x.n)return'n'+String(x.n).toLowerCase();
+  if(x.day&&(k==='recovery'||k==='bw'))return'd'+x.day;
+  return'h'+hs(JSON.stringify(x));
+}
+const chunkOf=(k,x)=>(k==='workouts'||k==='meals')&&x&&typeof x.day==='string'?k+'_'+x.day.slice(0,7):k;
+function arrIds(k,arr){const seen={};return arr.map(x=>{if(!x||typeof x!=='object')return null;let id=itemId(k,x);seen[id]=(seen[id]||0)+1;if(seen[id]>1)id+='#'+seen[id];return id})}
+function localRecs(){
+  const R={},items=syncItems();
+  syncKeys().forEach(k=>{
+    const v=state[k];if(v===undefined)return;
+    if(items.has(k)){
+      if(!Array.isArray(v))return;
+      const ids=arrIds(k,v);
+      v.forEach((x,i)=>{if(!ids[i]||x.demo)return;const s=JSON.stringify(x);R[k+'/'+ids[i]]={k:k,f:ids[i],c:chunkOf(k,x),s:s,h:hs(s)}});
+    }else{const s=JSON.stringify(v);R[k]={k:k,f:k,c:'core',s:s,h:hs(s)}}
+  });
+  return R;
+}
+/* REST-Zugriff */
+const authUrl=(c,p)=>(c.emu?c.emu.auth+'/identitytoolkit.googleapis.com':'https://identitytoolkit.googleapis.com')+'/v1/'+p+'?key='+encodeURIComponent(c.apiKey);
+const tokUrl=c=>(c.emu?c.emu.auth+'/securetoken.googleapis.com':'https://securetoken.googleapis.com')+'/v1/token?key='+encodeURIComponent(c.apiKey);
+const fsRoot=c=>'projects/'+c.projectId+'/databases/(default)/documents';
+const fsUrl=(c,p)=>(c.emu?c.emu.fs:'https://firestore.googleapis.com')+'/v1/'+fsRoot(c)+p;
+const AUTH_ERR={EMAIL_EXISTS:'Zu dieser E-Mail gibt es schon ein Konto. Tippe auf „Anmelden“.',EMAIL_NOT_FOUND:'E-Mail oder Passwort stimmt nicht.',INVALID_PASSWORD:'E-Mail oder Passwort stimmt nicht.',INVALID_LOGIN_CREDENTIALS:'E-Mail oder Passwort stimmt nicht.',
+  INVALID_EMAIL:'Die E-Mail-Adresse ist ungültig.',WEAK_PASSWORD:'Das Passwort braucht mindestens 6 Zeichen.',MISSING_PASSWORD:'Gib ein Passwort ein.',OPERATION_NOT_ALLOWED:'In Firebase ist die Anmeldung mit E-Mail/Passwort noch nicht aktiviert (Authentication → Sign-in method).',
+  CONFIGURATION_NOT_FOUND:'In Firebase ist Authentication noch nicht eingerichtet (Authentication → Get started).',TOO_MANY_ATTEMPTS_TRY_LATER:'Zu viele Versuche. Warte ein paar Minuten.',USER_DISABLED:'Dieses Konto ist gesperrt.'};
+function authMsg(j){const m=String(j&&j.error&&j.error.message||'');const k=Object.keys(AUTH_ERR).find(x=>m.startsWith(x));if(k)return AUTH_ERR[k];if(/API key not valid|API_KEY_INVALID/i.test(m))return'Der API-Schlüssel stimmt nicht. Prüfe die Firebase-Daten.';return m||'Anmeldung fehlgeschlagen'}
+async function fbAuth(mode,email,pw){
+  const c=syncCfg();let r;
+  try{r=await fetch(authUrl(c,'accounts:'+(mode==='up'?'signUp':'signInWithPassword')),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pw,returnSecureToken:true})})}catch(e){throw new Error('Keine Internetverbindung')}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(authMsg(j));
+  SY.auth={uid:j.localId,email:j.email,idToken:j.idToken,refresh:j.refreshToken,exp:Date.now()+((+j.expiresIn||3600)-120)*1000};
+  SY.base={};SY.revs={};SY.first=true;syncSave();
+}
+async function fbToken(){
+  const a=SY.auth,c=syncCfg();if(!a)throw Object.assign(new Error('Nicht angemeldet'),{auth:true});
+  if(a.idToken&&Date.now()<a.exp)return a.idToken;
+  let r;try{r=await fetch(tokUrl(c),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.refresh)})}catch(e){throw Object.assign(new Error('offline'),{offline:true})}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw Object.assign(new Error('Anmeldung abgelaufen. Bitte neu anmelden.'),{auth:r.status===400||r.status===401||r.status===403});
+  a.idToken=j.id_token;a.refresh=j.refresh_token||a.refresh;a.exp=Date.now()+((+j.expires_in||3600)-120)*1000;syncSave();return a.idToken;
+}
+async function fsReq(path,opt){
+  const c=syncCfg(),tk=await fbToken();opt=opt||{};let r;
+  try{r=await fetch(path.startsWith(':')?(c.emu?c.emu.fs:'https://firestore.googleapis.com')+'/v1/'+fsRoot(c)+path:fsUrl(c,path),Object.assign({},opt,{headers:{'Authorization':'Bearer '+tk,'Content-Type':'application/json'}}))}catch(e){throw Object.assign(new Error('offline'),{offline:true})}
+  if(r.status===404&&!opt.method)return null;
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){
+    const m=String(j&&j.error&&j.error.message||r.status);
+    if(r.status===401){a0();throw Object.assign(new Error('Anmeldung abgelaufen. Bitte neu anmelden.'),{auth:true})}
+    if(r.status===403&&/rules|permission/i.test(m)&&!/has not been used|disabled/i.test(m))throw new Error('Keine Berechtigung. Prüfe die Firestore-Regeln (siehe Anleitung).');
+    if(/has not been used|disabled|does not exist|NOT_FOUND/i.test(m))throw new Error('Die Firestore-Datenbank fehlt. Lege sie in Firebase an (Firestore Database → Create database).');
+    throw new Error('Firebase: '+m.slice(0,160));
+  }
+  return j;
+}
+function a0(){if(SY.auth){SY.auth.idToken='';SY.auth.exp=0;syncSave()}}
+const q=s=>'`'+String(s).replace(/\\/g,'\\\\').replace(/`/g,'\\`')+'`';
+/* Abgleich */
+function scheduleSync(ms){if(!syncOn())return;clearTimeout(sy.timer);sy.timer=setTimeout(syncNow,ms==null?4000:ms)}
+function syncShow(){
+  if(!syncOn())return;
+  if(sy.busy)setSync('pending');else if(sy.state==='offline')setSync('offline');else if(sy.err)setSync('error');else if(sy.state==='ok')setSync('synced');
+}
+async function syncNow(choice){
+  if(!syncOn()||!state)return;
+  if(sy.busy){sy.again=true;return}
+  sy.busy=true;sy.again=false;syncShow();
+  try{
+    const c=syncCfg(),uid=SY.auth.uid,dir='/users/'+uid+'/gt/',docName=id=>fsRoot(c)+dir+id;
+    const head=await fsReq(dir+'head');
+    const hf=head&&head.fields&&head.fields.chunks&&head.fields.chunks.mapValue&&head.fields.chunks.mapValue.fields||{};
+    const hc={};Object.keys(hf).forEach(k=>{hc[k]=hf[k].stringValue||''});
+    const remoteHas=Object.keys(hc).length>0;
+    if(!remoteHas&&SY.base&&Object.keys(SY.base).length){SY.base={};SY.revs={}}
+    const base=SY.base||(SY.base={}),revs=SY.revs||(SY.revs={});
+    const first=!!SY.first;
+    if(first&&remoteHas&&choice!=='cloud'&&choice!=='merge'){sy.busy=false;sy.ask=true;sy.state='ok';syncShow();if(!ui.sheet||ui.sheet.type!=='sync'){ui.sheet={type:'sync',draft:{}};}renderSheets();return}
+    const R={},need=Object.keys(hc).filter(k=>revs[k]!==hc[k]);
+    for(let i=0;i<need.length;i+=8){
+      await Promise.all(need.slice(i,i+8).map(async ch=>{
+        const doc=await fsReq(dir+'c_'+ch),key=ch==='core'?null:ch.split('_')[0];
+        const rf=doc&&doc.fields&&doc.fields.r&&doc.fields.r.mapValue&&doc.fields.r.mapValue.fields||{};
+        Object.keys(rf).forEach(f=>{const m=rf[f].mapValue&&rf[f].mapValue.fields||{};const k=key||f,rk=key?k+'/'+f:f;
+          R[rk]={k:k,f:f,c:ch,s:m.v?m.v.stringValue:null,h:m.d&&m.d.booleanValue?'x':(m.h?m.h.stringValue:'x')}});
+      }));
+    }
+    const L=localRecs(),all=new Set(Object.keys(L).concat(Object.keys(R),Object.keys(base)));
+    const pulls={},push={};let nPull=0,nPush=0;
+    all.forEach(rk=>{
+      const l=L[rk],b=base[rk],r=R[rk];
+      const lh=l?l.h:'x';
+      const rh=r?r.h:(b?b.h:'x');
+      const bh=b?b.h:null;
+      const chunk=(l&&l.c)||(r&&r.c)||(b&&b.c);
+      const k=(l||r||{}).k||(rk.includes('/')?rk.split('/')[0]:rk),f=(l||r||{}).f||(rk.includes('/')?rk.slice(rk.indexOf('/')+1):rk);
+      let act='';
+      if(lh===rh)act='same';
+      else if(bh!==null&&bh===rh)act='push';
+      else if(bh!==null&&bh===lh)act='pull';
+      else if(bh===null)act=rh!=='x'?'pull':(choice==='cloud'&&first)?'pull':'push';
+      else act='push';
+      if(act==='same'){if(lh==='x'&&!r)delete base[rk];else base[rk]={h:lh,c:chunk}}
+      else if(act==='push'){
+        if(lh==='x'&&!r&&!b)return;
+        const ch=lh==='x'?((b&&b.c)||(r&&r.c)||chunk):l.c;
+        (push[ch]=push[ch]||{})[f]=lh==='x'?{d:true}:{v:l.s,h:l.h};
+        // Eintrag in anderen Monat verschoben: alten Platz als gelöscht markieren
+        if(l&&b&&b.c&&b.c!==l.c&&b.h!=='x')(push[b.c]=push[b.c]||{})[f]={d:true};
+        base[rk]={h:lh,c:ch};nPush++;
+      }else{
+        (pulls[k]=pulls[k]||{})[f]=rh==='x'?null:(r?r.s:null);
+        base[rk]={h:rh,c:(r&&r.c)||chunk};nPull++;
+      }
+    });
+    /* Ankommende Änderungen einspielen */
+    if(nPull){
+      const items=syncItems();
+      Object.keys(pulls).forEach(k=>{
+        const ch=pulls[k];
+        if(!items.has(k)){const v=ch[k];if(v!=null){try{state[k]=JSON.parse(v)}catch(e){}}return}
+        const arr=Array.isArray(state[k])?state[k]:(state[k]=[]),ids=arrIds(k,arr),out=[],done={};
+        arr.forEach((x,i)=>{const id=ids[i];if(id&&id in ch){done[id]=1;const v=ch[id];if(v!=null){try{out.push(JSON.parse(v))}catch(e){out.push(x)}}}else out.push(x)});
+        Object.keys(ch).forEach(id=>{if(!done[id]&&ch[id]!=null){try{out.push(JSON.parse(ch[id]))}catch(e){}}});
+        if(k==='workouts')out.sort((a,b)=>(a.start||0)-(b.start||0));
+        state[k]=out;
+      });
+      state.meta.updated=Date.now();
+      try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){}
+      scheduleAuto();ui.recDraft=null;
+      const ae=document.activeElement;
+      if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&!(ui.sheet&&ui.sheet.type==='sync'))sy.dirty=true;else{render();if(ui.sheet&&ui.sheet.type==='sync')renderSheets()}
+      if(typeof scheduleLife==='function')scheduleLife(false);
+    }
+    /* Eigene Änderungen hochladen (ein Commit, atomar) */
+    const chs=Object.keys(push);
+    if(chs.length){
+      const rev=uid.slice(0,4)+Date.now().toString(36)+Math.random().toString(36).slice(2,6),writes=[];
+      chs.forEach(ch=>{
+        const F={},P=[];
+        Object.keys(push[ch]).forEach(f=>{const x=push[ch][f];F[f]={mapValue:{fields:x.d?{d:{booleanValue:true}}:{v:{stringValue:x.v},h:{stringValue:x.h},d:{booleanValue:false}}}};P.push('r.'+q(f))});
+        writes.push({update:{name:docName('c_'+ch),fields:{r:{mapValue:{fields:F}},rev:{stringValue:rev}}},updateMask:{fieldPaths:P.concat(['rev'])}});
+      });
+      const HF={};chs.forEach(ch=>{HF[ch]={stringValue:rev}});
+      writes.push({update:{name:docName('head'),fields:{chunks:{mapValue:{fields:HF}},by:{stringValue:uid}}},updateMask:{fieldPaths:chs.map(ch=>'chunks.'+q(ch)).concat(['by'])}});
+      for(let i=0;i<writes.length;i+=400){await fsReq(':commit',{method:'POST',body:JSON.stringify({writes:writes.slice(i,i+400)})})}
+    }
+    need.forEach(ch=>{revs[ch]=hc[ch]});chs.forEach(ch=>{revs[ch]=null});
+    SY.first=false;SY.last=Date.now();sy.err='';sy.state='ok';sy.ask=false;syncSave();
+    if(choice)toast(nPull||nPush?'Abgeglichen: '+nPull+' empfangen, '+nPush+' gesendet':'Alles auf dem gleichen Stand');
+  }catch(e){
+    if(e.offline){sy.state='offline';sy.err=''}
+    else{sy.state='err';sy.err=e.message||String(e)}
+  }
+  sy.busy=false;syncShow();
+  if(ui.sheet&&ui.sheet.type==='sync'&&!(document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)))renderSheets();
+  if(sy.again)scheduleSync(500);
+}
+document.addEventListener('focusout',()=>{if(sy.dirty){setTimeout(()=>{const ae=document.activeElement;if(sy.dirty&&!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))){sy.dirty=false;render()}},300)}});
+setInterval(()=>{if(!document.hidden&&syncOn())syncNow()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&syncOn())scheduleSync(300)});
+window.addEventListener('online',()=>{if(syncOn())scheduleSync(300)});
+function parseCfg(t){
+  t=String(t||'').trim();if(!t)return null;
+  try{const j=JSON.parse(t);if(j&&j.apiKey&&j.projectId)return{apiKey:j.apiKey,projectId:j.projectId,emu:j.emu||undefined}}catch(e){}
+  const g=k=>{const m=t.match(new RegExp(k+'\\s*["\']?\\s*[:=]\\s*["\']([^"\']+)["\']'));return m?m[1].trim():''};
+  const a=g('apiKey'),p=g('projectId');return a&&p?{apiKey:a,projectId:p}:null;
+}
+function syncSheet(s){
+  const d=s.draft||(s.draft={}),c=syncCfg(),a=SY.auth;
+  let h=hdr('Synchronisierung');
+  if(!c){
+    return h+'<p class="small" style="margin:0">Damit Handy und Tablet dieselben Daten haben, speichert die App zusätzlich in deinem eigenen, kostenlosen Firebase-Projekt. Einmal einrichten, dann auf jedem Gerät hier einfügen.</p>'+
+      '<ol class="small muted steps"><li>console.firebase.google.com öffnen, Projekt hinzufügen.</li><li>Authentication → Get started → Sign-in method → E-Mail/Passwort aktivieren.</li><li>Firestore Database → Create database. Unter „Regeln“ die Regeln aus der Anleitung (README) einfügen.</li><li>Projekteinstellungen → „Meine Apps“ → Web-App (&lt;/&gt;) hinzufügen und den Block <b>firebaseConfig</b> kopieren.</li></ol>'+
+      '<label class="field"><span>firebaseConfig hier einfügen</span><textarea class="in l ta" data-d="cfg" rows="6" placeholder="const firebaseConfig = { apiKey: &quot;…&quot;, projectId: &quot;…&quot;, … };">'+esc(d.cfg||'')+'</textarea></label>'+
+      '<button class="btn primary" data-act="sync-cfg">Übernehmen</button>';
+  }
+  if(!a){
+    return h+'<p class="small" style="margin:0">Firebase-Projekt: <b>'+esc(c.projectId)+'</b>. Melde dich auf allen Geräten mit <b>demselben</b> Konto an. Beim ersten Mal „Konto erstellen“, danach „Anmelden“.</p>'+
+      '<label class="field"><span>E-Mail</span><input class="in l" type="email" autocomplete="username" data-d="email" value="'+esc(d.email||'')+'"></label>'+
+      '<label class="field"><span>Passwort (mind. 6 Zeichen)</span><input class="in l" type="password" autocomplete="current-password" data-d="pw" value="'+esc(d.pw||'')+'"></label>'+
+      (d.err?'<p class="small bad-t" style="margin:0">'+esc(d.err)+'</p>':'')+
+      '<div class="row"><button class="btn primary grow" data-act="sync-in"'+(d.busy?' disabled':'')+'>Anmelden</button><button class="btn grow" data-act="sync-up"'+(d.busy?' disabled':'')+'>Konto erstellen</button></div>'+
+      '<button class="link" data-act="sync-reset" data-confirm="1">Anderes Firebase-Projekt verwenden</button>';
+  }
+  if(sy.ask)return h+'<p style="margin:0"><b>In der Cloud liegen schon Daten.</b></p><p class="small muted" style="margin:0">Hast du die App vorher auf einem anderen Gerät genutzt? Dann übernimm die Cloud-Daten. Einträge, die nur auf diesem Gerät existieren, gehen dabei verloren (Beispieldaten und Standardlisten).</p>'+
+    '<button class="btn primary" data-act="sync-choice" data-v="cloud">Cloud-Daten übernehmen (empfohlen)</button>'+
+    '<button class="btn" data-act="sync-choice" data-v="merge">Zusammenführen</button><p class="small muted" style="margin:0">Zusammenführen behält zusätzlich alles, was nur auf diesem Gerät ist, und lädt es hoch. Bei Unterschieden gewinnt die Cloud.</p>';
+  const st=sy.busy?'Gleicht ab…':sy.state==='offline'?'Offline. Die App gleicht automatisch ab, sobald Internet da ist.':sy.err?'Fehler: '+sy.err:SY.last?'Zuletzt abgeglichen '+agoTxt(SY.last)+'.':'Noch nicht abgeglichen.';
+  return h+'<div class="card stack"><div><b>Angemeldet</b><small class="muted" style="display:block">'+esc(a.email||'')+' · Projekt '+esc(c.projectId)+'</small></div><p class="small'+(sy.err?' bad-t':' muted')+'" style="margin:0">'+esc(st)+'</p>'+
+    '<button class="btn primary" data-act="sync-now"'+(sy.busy?' disabled':'')+'>Jetzt abgleichen</button></div>'+
+    '<p class="small muted" style="margin:0">Jede Änderung wird nach wenigen Sekunden hochgeladen. Andere Geräte holen sie beim Öffnen der App und jede Minute. Fotos werden nicht abgeglichen.</p>'+
+    '<div class="row"><button class="btn grow" data-act="sync-out" data-confirm="1">Abmelden</button></div>';
+}
+async function syncAct(act,el){
+  const S=ui.sheet,d=S&&S.draft;
+  switch(act){
+    case'sync-open':ui.sheet={type:'sync',draft:{}};renderSheets();return true;
+    case'sync-cfg':{const c=parseCfg(d.cfg);if(!c){toast('Darin finde ich keinen apiKey und keine projectId');return true}SY.cfg=c;syncSave();ui.sheet.draft={};renderSheets();return true}
+    case'sync-reset':SY={};syncSave();ui.sheet.draft={};setSync('local');renderSheets();return true;
+    case'sync-in':case'sync-up':{
+      if(!d.email||!d.pw){d.err='Gib E-Mail und Passwort ein.';renderSheets();return true}
+      d.busy=true;d.err='';renderSheets();
+      try{await fbAuth(act==='sync-up'?'up':'in',String(d.email).trim(),d.pw);ui.sheet.draft={};renderSheets();toast(act==='sync-up'?'Konto erstellt':'Angemeldet');await syncNow()}
+      catch(e){d.busy=false;d.err=e.message;renderSheets()}
+      return true}
+    case'sync-choice':sy.ask=false;if(el.dataset.v==='cloud')syncKeys().forEach(k=>{if(Array.isArray(state[k]))state[k]=state[k].filter(x=>!(x&&x.demo))});renderSheets();await syncNow(el.dataset.v);renderSheets();return true;
+    case'sync-now':syncNow('manual');renderSheets();return true;
+    case'sync-out':SY={cfg:SY.cfg};syncSave();sy.err='';sy.state='';sy.ask=false;setSync('local');renderSheets();toast('Abgemeldet. Die Daten bleiben auf diesem Gerät.');return true;
+  }
+  return false;
 }
 
 /* ---------- Rendern ---------- */
@@ -2783,6 +3018,7 @@ document.addEventListener('click',function(ev){
   }
   const A=state&&state.active,i=+el.dataset.i;
   const undoSnap=UNDO_ACTS[act]&&state?JSON.stringify(state):null;
+  if(act.startsWith('sync-')){syncAct(act,el);return}
   if(lifeAct(act,el)){if(undoSnap&&JSON.stringify(state)!==undoSnap)offerUndo(UNDO_ACTS[act],undoSnap);return}
   switch(act){
     case'undo':undoLast();break;
@@ -3343,6 +3579,7 @@ function applyLang(){
   if(LN()&&(state.remind.on||REM.some(q=>((state.remind.extra||{})[q[0]]||{}).on)))scheduleReminders();
   scheduleLife(false);
   route();
+  if(syncOn())syncNow();
   if(ui.restored)toast('Daten aus dem Auto-Backup wiederhergestellt');
   if(GN())hcRefresh().then(()=>{renderSheets();hcSync({})});
 })();

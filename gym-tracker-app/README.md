@@ -2,6 +2,8 @@
 
 Gym-Tracker und Lebens-Planer fürs Handy: Kalender, Aufgaben (Schule, Arbeit, Volleyball, Privat), Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Trainingsvergleich, Kalender, Fortschritt, Körpermaße, Erholung, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, App-Icon und Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Abzeichen, Fortschrittsfotos und Farbwahl.
 
+Neu in 1.10.0: **Synchronisierung** zwischen Handy und Tablet über dein eigenes, kostenloses Firebase-Projekt. Einträge werden einzeln abgeglichen: Was du auf dem einen Gerät änderst, erscheint nach wenigen Sekunden bis einer Minute auf dem anderen, ohne dass etwas überschrieben wird. Offline geht alles weiter, abgeglichen wird, sobald wieder Internet da ist. Einrichtung siehe [Synchronisierung einrichten](#synchronisierung-einrichten).
+
 Neu in 1.9.0: **Planer** (erster Tab), damit du dein ganzes Leben in einer App planst:
 
 - **Heute**: dein Tag auf einen Blick (Termine, geplantes Training, fällige Aufgaben), Kalorien, Protein, Wasser, Schlaf und Supplements, Prüfungen mit Countdown und deine Woche (Gym, Volleyball, Arbeitsstunden, offene Schulaufgaben).
@@ -44,6 +46,32 @@ Android installiert eine neue APK nur über die alte, wenn beide mit demselben S
 3. Speichern. Ab jetzt signiert jeder Bau gleich.
 
 Ohne dieses Secret bricht der Bau auf `main` ab, damit keine APK mit fremdem Schlüssel entsteht. Gib den Schlüssel nicht weiter und bewahre eine Kopie sicher auf.
+
+## Synchronisierung einrichten
+
+Einmalig, etwa 10 Minuten, kostenlos (Spark-Tarif reicht):
+
+1. [console.firebase.google.com](https://console.firebase.google.com) öffnen → **Projekt hinzufügen**, Namen wählen (Google Analytics brauchst du nicht).
+2. **Authentication** → **Jetzt starten** → **Anmeldemethode** → **E-Mail/Passwort** aktivieren → Speichern.
+3. **Firestore Database** → **Datenbank erstellen** → Standort `eur3 (europe-west)` → im Produktionsmodus starten.
+4. In Firestore auf **Regeln** gehen, alles ersetzen durch die folgenden Regeln und **Veröffentlichen**. Damit kann nur dein eigenes Konto deine Daten lesen und schreiben.
+
+   ```
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       match /users/{uid}/{document=**} {
+         allow read, write: if request.auth != null && request.auth.uid == uid;
+       }
+     }
+   }
+   ```
+
+5. **Projekteinstellungen** (Zahnrad) → **Meine Apps** → Web-Symbol `</>` → App-Namen eingeben → registrieren. Den angezeigten Block `const firebaseConfig = { … }` kopieren.
+6. In der App auf beiden Geräten: oben auf **Nur lokal** tippen (oder Einstellungen → Handy und Tablet) → den Block einfügen → **Übernehmen**.
+7. Auf dem ersten Gerät (dem mit deinen Daten) **Konto erstellen**, auf dem zweiten mit derselben E-Mail **Anmelden** und **Cloud-Daten übernehmen** wählen.
+
+Oben rechts steht dann „Synchronisiert“. Der `apiKey` im Block ist kein Geheimnis, die Regeln aus Schritt 4 schützen die Daten. Fotos werden nicht abgeglichen.
 
 ## Hinweise
 
