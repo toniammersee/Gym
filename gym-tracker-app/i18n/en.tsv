@@ -1467,3 +1467,31 @@ z. B. Englisch Vokabeln lernen	e.g. learn English vocabulary
 Erinnerungen kommen als Benachrichtigung, nur in der installierten App.	Reminders arrive as notifications, only in the installed app.
 Mit Datum erinnert dich die App am Fälligkeitstag um 8 Uhr.	With a date, the app reminds you at 8 am on the due day.
 Schlaf: eintragen	Sleep: log it
+Synchronisierung	Sync
+Synchronisiert	Synced
+Sync-Fehler	Sync error
+Offline	Offline
+Handy und Tablet	Phone and tablet
+Synchronisierung einrichten	Set up sync
+Synchronisierung: an	Sync: on
+Übernehmen	Apply
+firebaseConfig hier einfügen	Paste firebaseConfig here
+Anmelden	Sign in
+Konto erstellen	Create account
+Abmelden	Sign out
+Angemeldet	Signed in
+Konto erstellt	Account created
+Jetzt abgleichen	Sync now
+Gleicht ab…	Syncing…
+Noch nicht abgeglichen.	Not synced yet.
+Passwort (mind. 6 Zeichen)	Password (at least 6 characters)
+Anderes Firebase-Projekt verwenden	Use another Firebase project
+In der Cloud liegen schon Daten.	There is already data in the cloud.
+Cloud-Daten übernehmen (empfohlen)	Use cloud data (recommended)
+Zusammenführen	Merge
+Alles auf dem gleichen Stand	Everything is up to date
+E-Mail oder Passwort stimmt nicht.	Email or password is wrong.
+Gib E-Mail und Passwort ein.	Enter email and password.
+Keine Internetverbindung	No internet connection
+Abgemeldet. Die Daten bleiben auf diesem Gerät.	Signed out. Your data stays on this device.
+Darin finde ich keinen apiKey und keine projectId	No apiKey and projectId found in that text

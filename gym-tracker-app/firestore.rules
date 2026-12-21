@@ -1,0 +1,37 @@
+rules_version = '2';
+
+// Gym Tracker: Jedes Konto liest und schreibt nur seinen eigenen Bereich users/{uid}/gt/*.
+// Alles andere ist verboten (Standard: kein Zugriff).
+//   head      = { chunks: map (Teil -> Revision), by: string }
+//   c_<teil>  = { r: map (Eintrag -> {v, h, d}), rev: string }
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function validHead(d) {
+      return d.keys().hasOnly(['chunks', 'by'])
+        && d.chunks is map && d.chunks.size() <= 1000
+        && d.by is string && d.by.size() <= 128;
+    }
+
+    function validChunk(d) {
+      return d.keys().hasOnly(['r', 'rev'])
+        && d.r is map && d.r.size() <= 20000
+        && d.rev is string && d.rev.size() <= 64;
+    }
+
+    match /users/{uid}/gt/{docId} {
+      allow read: if isOwner(uid);
+      allow delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && docId.size() <= 64
+        && (
+          (docId == 'head' && validHead(request.resource.data))
+          || (docId.matches('c_[A-Za-z0-9_-]+') && validChunk(request.resource.data))
+        );
+    }
+  }
+}
