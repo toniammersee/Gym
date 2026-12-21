@@ -1,6 +1,12 @@
 # Gym Tracker
 
-Gym-Tracker fürs Handy: Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Trainingsvergleich, Kalender, Fortschritt, Körpermaße, Erholung, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, App-Icon und Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Abzeichen, Fortschrittsfotos und Farbwahl.
+Gym-Tracker und Lebens-Planer fürs Handy: Kalender, Aufgaben (Schule, Arbeit, Volleyball, Privat), Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Trainingsvergleich, Kalender, Fortschritt, Körpermaße, Erholung, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, App-Icon und Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Abzeichen, Fortschrittsfotos und Farbwahl.
+
+Neu in 1.9.0: **Planer** (erster Tab), damit du dein ganzes Leben in einer App planst:
+
+- **Heute**: dein Tag auf einen Blick (Termine, geplantes Training, fällige Aufgaben), Kalorien, Protein, Wasser, Schlaf und Supplements, Prüfungen mit Countdown und deine Woche (Gym, Volleyball, Arbeitsstunden, offene Schulaufgaben).
+- **Kalender**: Termine mit Bereich (Schule, Arbeit, Volleyball, Gym, Privat, Allgemein), Uhrzeit, Wiederholung (jede Woche, jeden Tag), Art (Prüfung, Abgabe) und Erinnerung. Trainings und der Wochenplan erscheinen automatisch.
+- **Aufgaben**: schnell eintippen, nach Bereich filtern, Fälligkeitsdatum und Priorität. Erinnerung am Fälligkeitstag um 8 Uhr.
 
 Neu in 1.8.0:
 
