@@ -2,6 +2,17 @@
 
 Gym-Tracker und Lebens-Planer fürs Handy: Kalender, Aufgaben (Schule, Arbeit, Volleyball, Privat), Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Trainingsvergleich, Kalender, Fortschritt, Körpermaße, Erholung, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, App-Icon und Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Abzeichen, Fortschrittsfotos und Farbwahl.
 
+Neu in 1.11.0: **Motivation und gemeinsames Training**
+
+- **Level-System neu**: Ränge alle 10 Level (Bronze, Silber, Gold, Platin, Diamant, Meister, Legende) mit Wappen, neue Titel bis Level 50 und mehr Punktequellen (Quests, Ziel-Meilensteine, Volleyball-Termine, erledigte Aufgaben). Unter „Woher kommen meine Punkte?“ siehst du die Aufteilung.
+- **Wochen-Quests**: jeden Montag drei neue Aufgaben aus deinen Daten (z. B. Trainings, Sätze, Volumen, Rekord, Protein, Schlaf) plus Wochenbonus.
+- **Spind**: freischaltbare Farben, Hintergründe (OLED, Carbon, Aurora, Sonnenuntergang, Neon-Raster, Galaxie), animierte Level-Rahmen (Bronze bis Regenbogen), Effekte (Konfetti, Sterne, Herzen, Flammen, Goldregen, Feuerwerk) und wählbare Titel. Freigeschaltet wird über Level, Quests, Serien, Rekorde und Trainings.
+- **Animationen**: Partikel und Vibration beim Abhaken, Rekord-Banner mit Effekt direkt im Training, Punkte zählen in der Auswertung hoch, Level-Aufstieg und neue Freischaltungen als Vollbild, Serien-Flamme.
+- **Saisonziele**: Ziel mit Datum (z. B. Bankdrücken 120 kg bis zum Sommer), vier Meilensteine mit Punkten, Zeitstrahl, „im Plan“ oder „hinter Plan“ und nötiges Tempo pro Woche.
+- **Teilen als Bild**: Jahresrückblick als Story-Bild (1080 × 1920) und jedes Training als Bild (1080 × 1350).
+- **Übungs-Animationen**: schematischer Bewegungsablauf in der Übungsinfo, offline.
+- **Trainingspartner**: zwei Handys, ein Training. Code teilen, dann seht ihr live Übung, letzten Satz, Sätze, Volumen und Rekorde des anderen und könnt euch anfeuern. Braucht ein Konto (Synchronisierung).
+
 Neu in 1.10.0: **Synchronisierung** zwischen Handy und Tablet über dein eigenes, kostenloses Firebase-Projekt. Einträge werden einzeln abgeglichen: Was du auf dem einen Gerät änderst, erscheint nach wenigen Sekunden bis einer Minute auf dem anderen, ohne dass etwas überschrieben wird. Offline geht alles weiter, abgeglichen wird, sobald wieder Internet da ist. Einrichtung siehe [Synchronisierung einrichten](#synchronisierung-einrichten).
 
 Neu in 1.9.0: **Planer** (erster Tab), damit du dein ganzes Leben in einer App planst:
@@ -53,6 +64,7 @@ Backend ist das Firebase-Projekt **gymapp-55e4e** (Authentication mit E-Mail/Pas
 
 - `firebase.json`, `.firebaserc`: Projekt, E-Mail/Passwort-Anmeldung, Firestore
 - `firestore.rules`: Jedes Konto darf nur `users/{uid}/gt/*` lesen und schreiben, nur mit den erlaubten Feldern. Alles andere ist verboten.
+  Für den Trainingspartner gibt es zusätzlich `partner/{code}/m/{uid}`: Angemeldete mit dem 8-stelligen Code dürfen lesen, schreiben darf jeder nur sein eigenes Dokument mit festen Feldern (Name, Übung, letzter Satz, Sätze, Volumen, Rekorde, Ereignisse, Anfeuern, Zeit, fertig).
 - `google-services.json`: die registrierte Android-App (`de.gymtracker.app`). `scripts/prepare-android.sh` kopiert sie nach `android/app/` und erzeugt daraus `www/firebase-config.js`, sodass die App ohne Einfügen direkt die Anmeldung zeigt.
 
 Im Projekt eingerichtet sind: die Android-App `de.gymtracker.app`, die Anmeldung mit E-Mail/Passwort, die Firestore-Datenbank `(default)` in `eur3` (kostenloser Tarif) und die Regeln aus `firestore.rules`. Regeln oder Anmeldung nach einer Änderung neu veröffentlichen:

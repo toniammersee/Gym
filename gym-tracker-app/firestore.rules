@@ -1,16 +1,45 @@
 rules_version = '2';
 
-// Gym Tracker: Jedes Konto liest und schreibt nur seinen eigenen Bereich users/{uid}/gt/*.
+// ===============================================================
+// Angenommenes Datenmodell
+// ===============================================================
+//
+// Sammlung: users/{uid}/gt/{docId}   (Synchronisierung, nur der Besitzer)
+//   head      = { chunks: map (Teil -> Revision, <= 1000), by: string (<= 128) }
+//   c_<teil>  = { r: map (Eintrag -> {v, h, d}, <= 20000), rev: string (<= 64) }
+//
+// Sammlung: partner/{code}/m/{memberId}   (Trainingspartner, live)
+//   code:     8 Zeichen aus A-H, J-N, P-Z, 2-9 (zufällig, nur wer ihn kennt, findet die Sitzung)
+//   memberId: Auth-UID des Schreibenden (jeder schreibt nur sein eigenes Dokument)
+//   Felder (alle Pflicht, keine weiteren erlaubt):
+//     - n:     string, 1..24     Anzeigename
+//     - ex:    string, <= 60     aktuelle Übung
+//     - last:  string, <= 40     letzter Satz als Text
+//     - sets:  int, 0..1000      Sätze bisher
+//     - vol:   number, 0..1e7    Volumen in kg
+//     - prs:   int, 0..200       Rekorde in diesem Training
+//     - feed:  string, <= 600    letzte Ereignisse, durch Zeilenumbruch getrennt
+//     - cheer: int, 0..100000    Zähler fürs Anfeuern
+//     - ts:    int, > 0          Zeitpunkt der letzten Änderung (Client, ms)
+//     - fin:   bool              Training beendet
+//   Es gibt kein Dokument partner/{code}; die Sammlung partner ist nicht auflistbar.
+//   Keine E-Mail oder andere private Daten in partner/*.
+//
 // Alles andere ist verboten (Standard: kein Zugriff).
-//   head      = { chunks: map (Teil -> Revision), by: string }
-//   c_<teil>  = { r: map (Eintrag -> {v, h, d}), rev: string }
+// ===============================================================
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isOwner(uid) {
-      return request.auth != null && request.auth.uid == uid;
+    // ---------- Hilfsfunktionen ----------
+    function isAuthenticated() {
+      return request.auth != null;
     }
 
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    // ---------- Synchronisierung ----------
     function validHead(d) {
       return d.keys().hasOnly(['chunks', 'by'])
         && d.chunks is map && d.chunks.size() <= 1000
@@ -32,6 +61,35 @@ service cloud.firestore {
           (docId == 'head' && validHead(request.resource.data))
           || (docId.matches('c_[A-Za-z0-9_-]+') && validChunk(request.resource.data))
         );
+    }
+
+    // ---------- Trainingspartner ----------
+    function validCode(code) {
+      return code.matches('^[A-HJ-NP-Z2-9]{8}$');
+    }
+
+    function isValidMember(d) {
+      return d.keys().hasAll(['n', 'ex', 'last', 'sets', 'vol', 'prs', 'feed', 'cheer', 'ts', 'fin'])
+        && d.keys().hasOnly(['n', 'ex', 'last', 'sets', 'vol', 'prs', 'feed', 'cheer', 'ts', 'fin'])
+        && d.n is string && d.n.size() >= 1 && d.n.size() <= 24
+        && d.ex is string && d.ex.size() <= 60
+        && d.last is string && d.last.size() <= 40
+        && d.sets is int && d.sets >= 0 && d.sets <= 1000
+        && d.vol is number && d.vol >= 0 && d.vol <= 10000000
+        && d.prs is int && d.prs >= 0 && d.prs <= 200
+        && d.feed is string && d.feed.size() <= 600
+        && d.cheer is int && d.cheer >= 0 && d.cheer <= 100000
+        && d.ts is int && d.ts > 0
+        && d.fin is bool;
+    }
+
+    match /partner/{code}/m/{memberId} {
+      // Lesen (auch Auflisten der Mitglieder) nur angemeldet und mit gültigem Code.
+      allow read: if isAuthenticated() && validCode(code);
+      // Schreiben nur ins eigene Dokument, immer mit vollständiger Prüfung.
+      allow create, update: if isOwner(memberId) && validCode(code)
+        && isValidMember(request.resource.data);
+      allow delete: if isOwner(memberId) && validCode(code);
     }
   }
 }
