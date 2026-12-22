@@ -1495,3 +1495,152 @@ Gib E-Mail und Passwort ein.	Enter email and password.
 Keine Internetverbindung	No internet connection
 Abgemeldet. Die Daten bleiben auf diesem Gerät.	Signed out. Your data stays on this device.
 Darin finde ich keinen apiKey und keine projectId	No apiKey and projectId found in that text
+# 1.11.0: Ränge, Quests, Spind, Saisonziele, Teilen-Bild, Trainingspartner
+Rang	Rank
+Nächster Rang Silber ab Level #	Next rank Silver at level #
+Nächster Rang	Next rank
+Höchster Rang erreicht	Highest rank reached
+Bronze	Bronze
+Silber	Silver
+Platin	Platinum
+Diamant	Diamond
+Meister	Master
+Silber-Athlet	Silver athlete
+Gold-Athlet	Gold athlete
+Platin-Athlet	Platinum athlete
+Diamant-Athlet	Diamond athlete
+Meister-Athlet	Master athlete
+Legende-Athlet	Legend athlete
+Titan	Titan
+Halbgott	Demigod
+Unaufhaltbar	Unstoppable
+Quests	Quests
+Abzeichen	Badges
+Wochenserie	Weekly streak
+Woher kommen meine Punkte?	Where do my points come from?
+Ziel-Meilensteine	Goal milestones
+Volleyball	Volleyball
+Training 50 + 4 je Satz + Volumen, Rekord 25, Quest 30 bis 60, Wochenbonus 40, Meilenstein 40 (Ziel 100), Abzeichen 15, Wochenserie 20, Volleyball-Termin 30, Aufgabe 5 (max. 4 am Tag), Essen 3 am Tag, Check-in 2.	Workout 50 + 4 per set + volume, record 25, quest 30 to 60, weekly bonus 40, milestone 40 (goal 100), badge 15, weekly streak 20, volleyball session 30, task 5 (max. 4 a day), food 3 a day, check-in 2.
+Wochen-Quests	Weekly quests
+Diese Woche # Trainings	# workouts this week
+Schaffe # Arbeitssätze	Complete # working sets
+Bewege # t Volumen	Move # t of volume
+Einen neuen Rekord aufstellen	Set a new record
+Beine: # Sätze	Legs: # sets
+An # Tagen Essen eintragen	Log food on # days
+Proteinziel an # Tagen	Hit protein goal on # days
+Trag # Nächte mit #+ Std. Schlaf ein	Log # nights with #+ h sleep
+Wasserziel an # Tagen	Hit water goal on # days
+Erledige # Aufgaben	Complete # tasks
+Eine Übung nach #+ Tagen Pause wieder machen	Do an exercise again after a #+ day break
+Alle drei geschafft	All three done
+Wochenbonus	Weekly bonus
+Jeden Montag gibt es neue Quests. # Quests bisher geschafft.	New quests every Monday. # quests completed so far.
+Quest geschafft	Quest complete
+Saisonziele	Season goals
+Neues Saisonziel	New season goal
+Ziel bearbeiten	Edit goal
+Setze dir ein Saisonziel, zum Beispiel Bankdrücken # kg bis zum Sommer. Der Weg wird in Meilensteine geteilt, jeder bringt Punkte.	Set a season goal, for example bench press # kg by summer. The way there is split into milestones, each one earns points.
+Bis wann? (optional)	By when? (optional)
+Sommer	Summer
+Jahresende	End of year
+In # Monaten	In # months
+Der Weg wird in vier Meilensteine geteilt (#, #, # und # %). Jeder bringt Punkte. Mit Datum zeigt die App, ob du im Plan bist.	The way is split into four milestones (#, #, # and # %). Each one earns points. With a date the app shows whether you are on track.
+Aktuell ≈ # kg #RM.	Currently ≈ # kg #RM.
+Das Datum muss in der Zukunft liegen	The date must be in the future
+Plan	Plan
+Im Plan	On track
+Vor dem Plan	Ahead of plan
+kg hinter Plan	kg behind plan
+Frist vorbei	Deadline passed
+Nötig: +# kg #RM pro Woche, noch # Tage.	Needed: +# kg #RM per week, # days left.
+Start	Start
+Spind	Locker
+Farben	Colours
+Hintergrund	Background
+Level-Rahmen	Level frame
+Effekte	Effects
+Titel	Title
+Ausgerüstet	Equipped
+Antippen	Tap
+gesperrt	locked
+freigeschaltet	unlocked
+Aktiv	Active
+Automatisch	Automatic
+Limette	Lime
+Violett	Violet
+Kupfer	Copper
+Standard	Default
+OLED-Schwarz	OLED black
+Carbon	Carbon
+Aurora	Aurora
+Sonnenuntergang	Sunset
+Neon-Raster	Neon grid
+Galaxie	Galaxy
+Ohne	None
+Feuer	Fire
+Neon	Neon
+Regenbogen	Rainbow
+Konfetti	Confetti
+Sterne	Stars
+Herzen	Hearts
+Flammen	Flames
+Goldregen	Gold rain
+Feuerwerk	Fireworks
+Schalte mehr frei mit Level, Quests, Serien und Rekorden. Effekte siehst du beim Abhaken, bei Rekorden und beim Level-Aufstieg.	Unlock more with levels, quests, streaks and records. You see effects when checking off sets, on records and on level-ups.
+Neuer Rekord	New record
+Level-Aufstieg	Level up
+Neuer Rang	New rank
+Meilenstein geschafft	Milestone reached
+Abzeichen freigeschaltet	Badge unlocked
+Neu freigeschaltet	Newly unlocked
+Meilenstein	Milestone
+Zum Spind	To the locker
+Punkte aus Training, Rekorden, Quests, Zielen, Abzeichen, Serie, Volleyball, Aufgaben und Ernährung. Details stehen oben unter „Woher kommen meine Punkte?“.	Points from workouts, records, quests, goals, badges, streak, volleyball, tasks and nutrition. Details above under “Where do my points come from?”.
+Als Bild teilen	Share as image
+Rückblick als Bild	Review as image
+Training als Bild	Workout as image
+Bild wird erstellt …	Creating image …
+Als Text	As text
+Bild gespeichert	Image saved
+Teilen nicht möglich	Sharing not possible
+Hochformat für Instagram-Story und Status. Es werden keine persönlichen Daten außer den gezeigten Zahlen geteilt.	Portrait format for Instagram stories and status. No personal data besides the numbers shown is shared.
+Das Bild ließ sich nicht erzeugen:	The image could not be created:
+Vorschau des Bildes	Image preview
+MEIN TRAININGSJAHR	MY TRAINING YEAR
+Tonnen bewegt	tonnes moved
+Tonnen	Tonnes
+Trainings pro Monat	Workouts per month
+weitere	more
+Bewegungsablauf, schematisch	Movement, schematic
+Bewegungsablauf	Movement
+Trainingspartner	Training partner
+Für das gemeinsame Training brauchen beide ein Konto unter „Handy und Tablet“ (Synchronisierung). Danach seht ihr eure Sätze live.	To train together you both need an account under “Phone and tablet” (sync). Then you see each other's sets live.
+Konto einrichten	Set up account
+Gib diesen Code deinem Partner. Er tippt ihn bei sich unter Trainingspartner ein.	Give this code to your partner. They enter it under Training partner.
+Verlassen	Leave
+Geteilt werden nur Name, aktuelle Übung, letzter Satz, Sätze, Volumen und Rekorde dieses Trainings. Wer den Code kennt, kann mitlesen.	Only name, current exercise, last set, sets, volume and records of this workout are shared. Anyone who knows the code can follow along.
+Trainiert gleichzeitig, jeder auf seinem Handy. Ihr seht live die Sätze des anderen, Rekorde und könnt euch anfeuern.	Train at the same time, each on your own phone. You see each other's sets and records live and can cheer each other on.
+Neue Sitzung starten	Start new session
+Oder Code eingeben	Or enter code
+Beitreten	Join
+Tipp: Deinen Namen legst du in den Einstellungen fest, sonst heißt du „Ich“.	Tip: set your name in the settings, otherwise you are called “Me”.
+Warte auf deinen Partner. Code:	Waiting for your partner. Code:
+wärmt sich auf	is warming up
+fertig	done
+inaktiv	inactive
+Anfeuern	Cheer
+Code	Code
+ist dabei	joined
+feuert dich an!	is cheering you on!
+hat das Training beendet	finished the workout
+Starte zuerst ein Training	Start a workout first
+Verbunden. Warte auf deinen Partner	Connected. Waiting for your partner
+Sitzung verlassen	Left session
+Der Code hat 8 Zeichen, zum Beispiel K7M2Q9XA	The code has 8 characters, for example K7M2Q9XA
+Keine Verbindung	No connection
+Training beendet	Workout finished
+Jetzt # kg geschätztes #RM	Now # kg estimated #RM
+noch # kg	# kg to go
+Start # kg.	Start # kg.
+Ziel erreicht!	Goal reached!
