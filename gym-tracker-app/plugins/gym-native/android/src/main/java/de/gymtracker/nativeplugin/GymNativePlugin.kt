@@ -384,6 +384,102 @@ class GymNativePlugin : Plugin() {
         }
     }
 
+    /* ---------------- Fokus: Bildschirmzeit und Sperren ---------------- */
+
+    @PluginMethod
+    fun focusStatus(call: PluginCall) {
+        val r = JSObject()
+        r.put("usage", Focus.hasUsage(context))
+        r.put("service", Focus.hasService(context))
+        r.put("sdk", Build.VERSION.SDK_INT)
+        call.resolve(r)
+    }
+
+    @PluginMethod
+    fun focusOpen(call: PluginCall) {
+        val what = call.getString("what") ?: "usage"
+        val i = when (what) {
+            "service" -> Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
+            "app" -> Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + context.packageName))
+            else -> Intent(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS).apply {
+                if (Build.VERSION.SDK_INT >= 29) data = Uri.parse("package:" + context.packageName)
+            }
+        }
+        try {
+            context.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (e: Exception) {
+            // manche Hersteller kennen die Seite mit Paketangabe nicht
+            try { context.startActivity(Intent(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e2: Exception) {}
+        }
+        call.resolve()
+    }
+
+    @PluginMethod
+    fun focusUsage(call: PluginCall) {
+        if (!Focus.hasUsage(context)) { call.reject("Kein Zugriff auf Nutzungsdaten", "denied"); return }
+        val days = (call.getInt("days") ?: 7).coerceIn(1, 14)
+        scope.launch(Dispatchers.Default) {
+            try {
+                val zone = ZoneId.systemDefault()
+                val ign = Focus.ignored(context)
+                val out = JSArray()
+                val labels = HashMap<String, String>()
+                for (k in days - 1 downTo 0) {
+                    val d = LocalDate.now().minusDays(k.toLong())
+                    val from = d.atStartOfDay(zone).toInstant().toEpochMilli()
+                    val to = d.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+                    val m = Focus.foreground(context, from, to).filter { it.key !in ign && it.value >= 30_000 }
+                    val o = JSObject()
+                    o.put("day", d.toString())
+                    o.put("total", m.values.sum())
+                    val apps = JSArray()
+                    m.entries.sortedByDescending { it.value }.take(25).forEach {
+                        val a = JSObject()
+                        a.put("p", it.key)
+                        a.put("l", labels.getOrPut(it.key) { Focus.label(context, it.key) })
+                        a.put("ms", it.value)
+                        apps.put(a)
+                    }
+                    o.put("apps", apps)
+                    out.put(o)
+                }
+                val r = JSObject()
+                r.put("days", out)
+                r.put("stats", JSObject(Focus.statsJson(context).toString()))
+                call.resolve(r)
+            } catch (e: Exception) {
+                call.reject("Bildschirmzeit nicht lesbar: " + e.message)
+            }
+        }
+    }
+
+    @PluginMethod
+    fun focusApps(call: PluginCall) {
+        scope.launch(Dispatchers.Default) {
+            val pm = context.packageManager
+            val list = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+                .map { it.activityInfo.packageName }.distinct().filter { it != context.packageName }
+                .map { it to Focus.label(context, it) }.sortedBy { it.second.lowercase() }
+            val arr = JSArray()
+            list.forEach { val a = JSObject(); a.put("p", it.first); a.put("l", it.second); arr.put(a) }
+            val r = JSObject()
+            r.put("apps", arr)
+            call.resolve(r)
+        }
+    }
+
+    @PluginMethod
+    fun focusSet(call: PluginCall) {
+        val cfg = call.getString("cfg")
+        if (cfg == null) { call.reject("cfg fehlt"); return }
+        try { Focus.setCfg(context, cfg); call.resolve() } catch (e: Exception) { call.reject("Ungültige Einstellungen") }
+    }
+
+    @PluginMethod
+    fun focusStats(call: PluginCall) {
+        call.resolve(JSObject(Focus.statsJson(context).toString()))
+    }
+
     companion object {
         private const val REST_ID = 4711
         private const val REST_CHANNEL = "gym_rest_timer"
