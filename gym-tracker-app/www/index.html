@@ -650,6 +650,28 @@ body.has-dock .toast{bottom:calc(190px + env(safe-area-inset-bottom,0px))}
 .quest .track{height:6px}
 .tsel{width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit}
 .tsel:disabled{opacity:.5}
+
+/* Fokus & Durchziehen */
+.warnc{border-color:color-mix(in srgb,var(--warn) 50%,var(--line))}
+.fsetup .fstep{display:flex;gap:10px;align-items:center}
+.fstep .grow{display:flex;flex-direction:column;gap:2px}.fstep small{color:var(--muted);font-size:12px}
+.fstep.ok b{color:var(--good)}
+.stbig{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.stbig b{font-size:28px;font-family:var(--font-display)}.stbig span{color:var(--muted);font-size:13px}
+.stbig b.bad,.stat b.bad{color:var(--bad)}
+.track.over i{background:var(--bad)}
+.fapp{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.fapp .grow{display:flex;flex-direction:column;min-width:0}.fapp small{color:var(--muted);font-size:12px}.fapp .sel{width:auto;max-width:48%;min-height:38px;font-size:13px}
+.disc{display:flex;flex-direction:column;gap:12px}
+.disc-top{display:flex;gap:14px;align-items:center}.disc-top .grow{display:flex;flex-direction:column;gap:3px}.disc-top small{font-size:12px;color:var(--muted)}.disc-top small.good{color:var(--good)}.disc-top small.bad{color:var(--bad)}
+.dring{width:84px;height:84px;flex:none}.dring circle{fill:none;stroke-width:10}.dring .bg{stroke:var(--surface2)}.dring .fg{stroke-linecap:round;transition:stroke-dasharray .8s ease}
+.dring .n{font-size:26px;font-weight:700;text-anchor:middle;fill:var(--fg)}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) repeat(7,20px) 30px;gap:5px 4px;align-items:center;font-size:13px}
+.dgrid .dh{font-size:11px;color:var(--muted);text-align:center}.dgrid .dh.today{color:var(--accent);font-weight:700}
+.dgrid .dn{display:flex;gap:6px;align-items:center;background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:none;text-align:left;min-height:28px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dc{display:block;width:18px;height:18px;border-radius:6px;margin:auto;background:var(--surface2)}
+.dc.ok{background:var(--good)}.dc.mid{background:var(--warn)}.dc.no{background:var(--bad);opacity:.8}.dc.na{background:var(--surface2);opacity:.6}
+.dp{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.dp.good{color:var(--good)}.dp.bad{color:var(--bad)}
+.dtip{margin:0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--accent) 12%,transparent)}
 </style>
 
 <div class="wrap">
@@ -716,7 +738,7 @@ const LIB=[
 ['Seitheben einarmig Kabel','Schultern'],['Kabelrudern einarmig','Rücken'],['Latziehen einarmig','Rücken'],['Trizepsdrücken einarmig','Trizeps'],['Schulterdrücken Kurzhantel einarmig','Schultern'],['Einbeiniges Kreuzheben Kurzhantel','Beinbeuger'],['Beinbeuger einbeinig','Beinbeuger'],['Beinstrecker einbeinig','Quadrizeps']];
 const MEALTYPES=['Frühstück','Mittagessen','Abendessen','Snack'];
 const LS='satzbuch.v1';
-const CORE_KEYS=['meta','exercises','templates','goals','active','rest','plan','water','supps','suppLog','foods','measures','exRest','remind','settings','targets','weeklyGoal','friends','mealTpls','bw','cardio','steps','fast','caff','alc','prep','sore','duels','pauses','events','tasks'];
+const CORE_KEYS=['meta','exercises','templates','goals','active','rest','plan','water','supps','suppLog','foods','measures','exRest','remind','settings','targets','weeklyGoal','friends','mealTpls','bw','cardio','steps','fast','caff','alc','prep','sore','duels','pauses','events','tasks','screen'];
 const EQS=['Langhantel','Kurzhantel','Maschine','Smithmaschine','Kabel','Körpergewicht','Sonstiges'];
 const ACCENTS=[['lav','Lavendel','#B7A1F7'],['blue','Blau','#5E8FF0'],['green','Grün','#3DB884'],['orange','Orange','#F08A4B'],['rose','Rosé','#EC6FA2'],['mint','Mint','#3FD0C9',3],['gold','Gold','#E0B341',6],['red','Rot','#E5566B',10],['ice','Eis','#62B6E8',15],['lime','Limette','#9BD34A',18],['violet','Violett','#9B6BFF',22],['copper','Kupfer','#D07A4A',30]];
 const MONF=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
@@ -788,7 +810,7 @@ function defaultState(){
     water:{},supps:[{id:'s1',name:'Kreatin',dose:'5 g'},{id:'s2',name:'Vitamin D',dose:'1000 IE'},{id:'s3',name:'Omega-3',dose:'1 Kapsel'}],suppLog:{},
     foods:FOODS.map((x,i)=>({id:'f'+i,name:x[0],kcal:x[1],p:x[2],c:x[3],f:x[4]})),
     measures:[],settings:{accent:'lav',mode:'system',sound:'klingel',vib:true,notify:true,remember:true,name:''},friends:[],targets:[],weeklyGoal:3,
-    workouts:[],recovery:[],meals:[],mealTpls:[],bw:[],cardio:[],steps:{},fast:{start:0,goal:16,log:[]},caff:[],alc:[],prep:[],sore:{},duels:[],pauses:[],events:[],tasks:[]
+    workouts:[],recovery:[],meals:[],mealTpls:[],bw:[],cardio:[],steps:{},fast:{start:0,goal:16,log:[]},caff:[],alc:[],prep:[],sore:{},duels:[],pauses:[],events:[],tasks:[],screen:[]
   };
 }
 function seedDemo(s){
@@ -2370,7 +2392,7 @@ function sheetHtml(){
   }else if(s.type==='summary'){
     b=summaryHtml(s);
   }
-  if(!b)b=(s.type==='sync'?syncSheet(s):'')||lifeSheet(s)||sheetMore(s);
+  if(!b)b=(s.type==='sync'?syncSheet(s):'')||lifeSheet(s)||focusSheet(s)||sheetMore(s);
   return'<div class="scrim" data-act="close-sheet"></div><section class="sheet" role="dialog" aria-modal="true">'+b+'</section>';
 }
 function pickerList(){
@@ -2459,15 +2481,17 @@ function dayAgenda(day){
   if(tk.length)h+='<div class="tks">'+tk.map(taskRow).join('')+'</div>';
   return h||'<p class="empty">Nichts geplant.</p>';
 }
-function lifeSeg(){return'<div class="seg" role="group" aria-label="Ansicht">'+[['heute','Heute'],['kal','Kalender'],['todo','Aufgaben']].map(t=>'<button data-act="life-tab" data-v="'+t[0]+'" aria-pressed="'+((ui.lifeTab||'heute')===t[0])+'">'+t[1]+'</button>').join('')+'</div>'}
+function lifeSeg(){return'<div class="seg" role="group" aria-label="Ansicht">'+[['heute','Heute'],['kal','Kalender'],['todo','Aufgaben'],['fokus','Fokus']].map(t=>'<button data-act="life-tab" data-v="'+t[0]+'" aria-pressed="'+((ui.lifeTab||'heute')===t[0])+'">'+t[1]+'</button>').join('')+'</div>'}
 function vLife(){
   const v=ui.lifeTab||'heute',nm=SET().name;
-  const title=v==='heute'?(nm?'Hallo '+esc(nm):'Heute'):v==='kal'?'Kalender':'Aufgaben';
-  return'<h2>'+title+'</h2>'+lifeSeg()+(v==='kal'?lifeCal():v==='todo'?lifeTodo():lifeToday());
+  const title=v==='heute'?(nm?'Hallo '+esc(nm):'Heute'):v==='kal'?'Kalender':v==='fokus'?'Fokus':'Aufgaben';
+  if(v==='fokus')focusRefresh();
+  return'<h2>'+title+'</h2>'+lifeSeg()+(v==='kal'?lifeCal():v==='todo'?lifeTodo():v==='fokus'?lifeFocus():lifeToday());
 }
 function lifeToday(){
   const t=today(),wk=weekStart(t),we=addDays(wk,6);
   let h='<p class="small muted lead">'+WDF[parseDay(t).getDay()]+', '+parseDay(t).getDate()+'. '+MONF[parseDay(t).getMonth()]+'</p>';
+  h+=disciplineCard();
   /* Tag */
   h+='<section><div class="sec-h"><h3>Dein Tag</h3><div class="row"><button class="link" data-act="ev-new" data-day="'+t+'">+ Termin</button><button class="link" data-act="task-new" data-day="'+t+'">+ Aufgabe</button></div></div><div class="card agenda">'+dayAgenda(t)+'</div></section>';
   /* Körper */
@@ -3727,6 +3751,8 @@ document.addEventListener('click',function(ev){
   if(act.startsWith('sync-')){syncAct(act,el);return}
   if(motAct(act,el))return;
   if(act.startsWith('pt-')){ptAct(act,el);return}
+  if(act.startsWith('fc-')){focusAct(act,el);return}
+  if(act==='life-focus'){ui.lifeTab='fokus';ui.tab='life';location.hash='#life';render();window.scrollTo(0,0);return}
   if(lifeAct(act,el)){if(undoSnap&&JSON.stringify(state)!==undoSnap)offerUndo(UNDO_ACTS[act],undoSnap);return}
   switch(act){
     case'undo':undoLast();break;
@@ -4000,6 +4026,7 @@ document.addEventListener('click',function(ev){
 document.addEventListener('input',function(ev){
   const t=ev.target;
   if(t.dataset.rps){applyRest(t.dataset.rps,RSTEPS[+t.value],false);return}
+  if(t.id==='fcq'&&ui.sheet&&ui.sheet.type==='fcapps'){ui.sheet.draft.q=t.value;$('#fcl').innerHTML=fcList(t.value);return}
   if(t.id==='pq'&&ui.picker){ui.picker.q=t.value;$('#plist').innerHTML=ui.picker.target==='food'?foodPickerList():pickerList();return}
   if(t.dataset.a==='wnote'&&state.active){state.active.note=t.value;save();return}
   if(t.dataset.a==='exnote'&&state.active){state.active.exercises[+t.closest('[data-ex]').dataset.ex].note=t.value;save();return}
@@ -4044,6 +4071,7 @@ document.addEventListener('change',function(ev){
   if(t.dataset.pl!==undefined&&ui.sheet&&ui.sheet.type==='plan'){ui.sheet.draft.plan[t.dataset.pl]=t.value;return}
   if(t.dataset.xc&&ui.sheet&&ui.sheet.draft&&ui.sheet.draft.extra){const x=ui.sheet.draft.extra,k=t.dataset.xc;x[k]=Object.assign({t:(REM.find(r=>r[0]===k)||[])[2]},x[k],{on:t.checked});return}
   if(t.dataset.xt&&ui.sheet&&ui.sheet.draft&&ui.sheet.draft.extra){const x=ui.sheet.draft.extra,k=t.dataset.xt;x[k]=Object.assign({},x[k],{t:t.value});return}
+  if((t.dataset.fc||t.dataset.fca!=null)&&focusChange(t))return;
   if(t.dataset.bed){state.settings.bed=t.value||'23:00';save();render();return}
   if(t.dataset.gearOn&&state.settings){state.settings.gearOn=t.checked;save();return}
   if(t.dataset.rps){save();return}
@@ -4083,7 +4111,7 @@ document.addEventListener('touchend',e=>{
   if(j<0||j>=TABS.length)return;
   ui.slide=dx<0?'l':'r';location.hash=TABS[j][0];
 },{passive:true});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state&&state.active)wake(true);tick();if(!document.hidden&&state)hcRefresh().then(()=>hcSync({}))});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state&&state.active)wake(true);tick();if(!document.hidden&&state)hcRefresh().then(()=>hcSync({}));if(!document.hidden&&state)focusRefresh(true)});
 
 /* ---------- Rückgängig ---------- */
 const UNDO_ACTS={'ev-del':'Termin gelöscht','ev-skip':'Termin entfernt','task-del':'Aufgabe gelöscht','task-clear':'Erledigte gelöscht','rm-set':'Satz entfernt','rm-ex':'Übung entfernt','cancel-workout':'Training verworfen','del-tpl':'Vorlage gelöscht','del-wk':'Training gelöscht','food-del':'Mahlzeit gelöscht','ex-del':'Übung gelöscht','goal-del':'Ziel gelöscht','meas-del':'Messung gelöscht','supp-del':'Supplement gelöscht','foods-del':'Lebensmittel gelöscht','friend-del':'Freund entfernt','bw-del':'Gewicht gelöscht','mtpl-del':'Vorlage gelöscht','cardio-del':'Cardio-Einheit gelöscht','caff-del':'Eintrag gelöscht','alc-del':'Eintrag gelöscht','prep-del':'Meal-Prep gelöscht','duel-del':'Duell gelöscht','demo-remove':'Beispieldaten entfernt','import-apply':'Backup eingespielt'};
@@ -4105,6 +4133,216 @@ async function restNative(end){
     const ex=ui.rest&&ui.rest.exId?tl(exById(ui.rest.exId).name):'';
     await G.restStart({end:end,title:tl('Pause läuft'),body:ex?tl('Danach weiter mit')+' '+ex:tl('Tippe hier, um zur App zu wechseln.'),channel:tl('Pausen-Timer')});
   }catch(e){}
+}
+
+/* ---------- Fokus: Bildschirmzeit und Sperren ---------- */
+const SOCIAL=[['com.zhiliaoapp.musically','TikTok'],['com.ss.android.ugc.trill','TikTok'],['com.instagram.android','Instagram'],['com.google.android.youtube','YouTube'],['com.snapchat.android','Snapchat'],
+  ['com.facebook.katana','Facebook'],['com.twitter.android','X'],['com.reddit.frontpage','Reddit'],['tv.twitch.android.app','Twitch'],['com.pinterest','Pinterest'],['com.instagram.barcelona','Threads'],['com.bereal.ft','BeReal']];
+const SOCIALSET=new Set(SOCIAL.map(x=>x[0]));
+const FC={st:null,apps:null,last:0,busy:false,stats:null};
+function FCFG(){return Object.assign({on:false,apps:[],reels:{ig:false,yt:false},focus:[],strict:false,unlock:5,wait:20,max:3,goal:120,social:45},(state.settings&&state.settings.focus)||{})}
+function setFCFG(o){state.settings.focus=Object.assign(FCFG(),o);save();focusPush()}
+function devId(){let d=localStorage.getItem('gt.dev');if(!d){d=Math.random().toString(36).slice(2,8);localStorage.setItem('gt.dev',d)}return d}
+async function focusPush(){
+  const G=GN();if(!G||!G.focusSet)return;const c=FCFG();
+  try{await G.focusSet({cfg:JSON.stringify({on:c.on,apps:c.apps.map(a=>({p:a.p,m:a.m,min:a.min})),reels:c.reels,focus:c.focus.map(f=>({d:f.d,f:f.f,t:f.t})),strict:c.strict,unlock:c.unlock,wait:c.wait,max:c.max})})}catch(e){}
+}
+async function focusRefresh(force){
+  const G=GN();if(!G||!G.focusStatus||FC.busy)return;
+  if(!force&&Date.now()-FC.last<60000)return;
+  FC.busy=true;FC.last=Date.now();
+  try{
+    FC.st=await G.focusStatus();focusPush();
+    if(FC.st.usage){
+      const r=await G.focusUsage({days:7}),dev=devId(),b=(r.stats&&r.stats.b)||{};FC.stats=r.stats||null;
+      let ch=false;state.screen=state.screen||[];
+      (r.days||[]).forEach(d=>{
+        const apps=(d.apps||[]).filter(a=>a.p!=='de.gymtracker.app');
+        const rec={id:d.day+'_'+dev,day:d.day,dev:dev,m:Math.round(apps.reduce((s,a)=>s+a.ms,0)/60000),so:Math.round(apps.filter(a=>SOCIALSET.has(a.p)).reduce((s,a)=>s+a.ms,0)/60000),
+          top:apps.slice(0,8).map(a=>[a.l,Math.round(a.ms/60000),a.p]),b:b[d.day]||0};
+        const i=state.screen.findIndex(x=>x.id===rec.id);
+        if(i<0){if(rec.m>0||rec.b>0){state.screen.push(rec);ch=true}}
+        else if(JSON.stringify(state.screen[i])!==JSON.stringify(rec)){state.screen[i]=rec;ch=true}
+      });
+      const cut=addDays(today(),-120),n0=state.screen.length;state.screen=state.screen.filter(x=>x.day>=cut);if(state.screen.length!==n0)ch=true;
+      if(ch)save();
+    }
+  }catch(e){}
+  FC.busy=false;
+  if(ui.tab==='life')render();
+}
+/* Bildschirmzeit eines Tages, summiert über alle Geräte */
+function screenDay(day){
+  const rs=(state.screen||[]).filter(x=>x.day===day);if(!rs.length)return null;
+  const top={};rs.forEach(r=>(r.top||[]).forEach(a=>{const k=a[2]||a[0];top[k]=top[k]||{l:a[0],m:0,p:a[2]};top[k].m+=a[1]}));
+  return{m:rs.reduce((s,r)=>s+r.m,0),so:rs.reduce((s,r)=>s+(r.so||0),0),b:rs.reduce((s,r)=>s+(r.b||0),0),top:Object.values(top).sort((a,b)=>b.m-a.m),devs:rs.length};
+}
+const hm=m=>m>=60?Math.floor(m/60)+' Std. '+(m%60?m%60+' Min.':''):m+' Min.';
+function focusApps(){return FCFG().apps}
+function lifeFocus(){
+  const c=FCFG(),G=GN(),nat=!!(G&&G.focusStatus),st=FC.st||{},t=today(),sd=screenDay(t);
+  let h='';
+  if(!nat)h+='<div class="card warnc"><b>Nur in der Android-App</b><p class="small" style="margin:4px 0 0">Bildschirmzeit messen und Apps sperren geht nur in der installierten App auf dem Handy. Hier siehst du die Werte, die das Handy synchronisiert hat.</p></div>';
+  else if(!st.usage||!st.service){
+    h+='<section><h3>Einrichten</h3><div class="card col fsetup">'+
+      '<div class="fstep'+(st.usage?' ok':'')+'"><span class="qchk">'+(st.usage?'✓':'1')+'</span><div class="grow"><b>Bildschirmzeit freigeben</b><small>Android-Einstellung „Nutzungsdatenzugriff“. Damit sieht die App, wie lange du welche App nutzt.</small></div>'+(st.usage?'':'<button class="btn sm primary" data-act="fc-open" data-v="usage">Öffnen</button>')+'</div>'+
+      '<div class="fstep'+(st.service?' ok':'')+'"><span class="qchk">'+(st.service?'✓':'2')+'</span><div class="grow"><b>Sperr-Dienst einschalten</b><small>Bedienungshilfen → Installierte Apps → „Gym Tracker Fokus“ → An. Nur so kann die App andere Apps und Reels sperren.</small></div>'+(st.service?'':'<button class="btn sm primary" data-act="fc-open" data-v="service">Öffnen</button>')+'</div>'+
+      (st.service?'':'<p class="small muted" style="margin:0">Ist der Schalter grau („Eingeschränkte Einstellung“)? Dann: App-Info öffnen → ⋮ oben rechts → „Eingeschränkte Einstellungen zulassen“ und noch mal versuchen.</p><button class="btn sm" data-act="fc-open" data-v="app">App-Info öffnen</button>')+
+      '<button class="btn sm ghost" data-act="fc-check">Erneut prüfen</button></div></section>';
+  }
+  /* Heute */
+  const g=c.goal,m=sd?sd.m:0,pct=clamp(m/g*100,0,100),over=m>g;
+  h+='<section><div class="sec-h"><h3>Bildschirmzeit heute</h3>'+(sd&&sd.devs>1?'<small>'+sd.devs+' Geräte</small>':'')+'</div><div class="card col">';
+  if(!sd)h+='<p class="empty" style="margin:0">Noch keine Daten'+(nat?(st.usage?' für heute.':'. Gib zuerst den Nutzungsdatenzugriff frei.'):'. Öffne die App auf dem Handy, dann erscheinen die Werte hier.')+'</p>';
+  else{
+    h+='<div class="stbig"><b class="'+(over?'bad':'')+'">'+hm(m)+'</b><span>von '+hm(g)+' Ziel</span></div><div class="track'+(over?' over':'')+'"><i style="width:'+pct+'%"></i></div>'+
+      '<div class="stats"><div class="stat"><b class="'+(sd.so>c.social?'bad':'')+'">'+hm(sd.so)+'</b><span>Social Media (Ziel '+c.social+' Min.)</span></div><div class="stat"><b>'+sd.b+'×</b><span>widerstanden</span></div></div>'+
+      (sd.top.length?'<div class="label">Meiste Zeit</div>'+sd.top.slice(0,6).map(a=>{const r=c.apps.find(x=>x.p===a.p);return'<div class="mac"><div class="h"><span>'+esc(a.l)+(r?' <span class="pill">'+(r.m==='block'?'gesperrt':'Limit '+r.min+' Min.')+'</span>':'')+'</span><span>'+hm(a.m)+'</span></div><div class="track"><i style="width:'+clamp(a.m/Math.max(1,sd.top[0].m)*100,0,100)+'%;'+(SOCIALSET.has(a.p)?'background:var(--warn)':'')+'"></i></div></div>'}).join(''):'');
+  }
+  h+='</div></section>';
+  /* Woche */
+  const days=[...Array(7)].map((_,i)=>addDays(t,i-6)),vals=days.map(d=>{const x=screenDay(d);return x?x.m:null});
+  if(vals.some(v=>v!=null)){
+    const mx=Math.max(g,...vals.map(v=>v||0)),W=320,H=120;
+    h+='<section><div class="sec-h"><h3>Letzte 7 Tage</h3><small>Ø '+hm(Math.round(vals.filter(v=>v!=null).reduce((a,b)=>a+b,0)/vals.filter(v=>v!=null).length))+'</small></div><div class="card"><svg class="chart" viewBox="0 0 '+W+' '+(H+18)+'" role="img" aria-label="Bildschirmzeit pro Tag">'+
+      vals.map((v,i)=>{const bh=v?v/mx*H:0,x=i*(W/7)+8,w=W/7-16;return(v!=null?'<rect x="'+x+'" y="'+(H-bh)+'" width="'+w+'" height="'+Math.max(2,bh)+'" rx="5" fill="'+(v>g?'var(--bad)':'var(--accent)')+'" opacity="'+(days[i]===t?1:.75)+'"/>':'')+'<text x="'+(x+w/2)+'" y="'+(H+14)+'" text-anchor="middle" class="ax">'+WD[parseDay(days[i]).getDay()]+'</text>'}).join('')+
+      '<line x1="0" x2="'+W+'" y1="'+(H-g/mx*H)+'" y2="'+(H-g/mx*H)+'" stroke="var(--warn)" stroke-dasharray="4 4"/></svg><p class="small muted" style="margin:4px 0 0">Gestrichelt: dein Tagesziel. Rot: darüber.</p></div></section>';
+  }
+  /* Sperren */
+  h+='<section><div class="sec-h"><h3>Sperren</h3></div><div class="card col">'+
+    '<label class="swrow"><div><b>Sperren aktiv</b><small class="muted" style="display:block">Hauptschalter für alle Regeln unten.</small></div><input type="checkbox" class="chkbox" data-fc="on"'+(c.on?' checked':'')+'></label>'+
+    '<div class="label">Reels & Shorts</div>'+
+    '<label class="swrow"><div><b>Instagram-Reels sperren</b><small class="muted" style="display:block">Feed, Storys und Nachrichten bleiben offen.</small></div><input type="checkbox" class="chkbox" data-fc="reels.ig"'+(c.reels.ig?' checked':'')+'></label>'+
+    '<label class="swrow"><div><b>YouTube-Shorts sperren</b><small class="muted" style="display:block">Normale Videos bleiben offen.</small></div><input type="checkbox" class="chkbox" data-fc="reels.yt"'+(c.reels.yt?' checked':'')+'></label>'+
+    '<div class="sec-h"><div class="label">Apps</div><button class="link" data-act="fc-add">+ App</button></div>'+
+    (c.apps.length?c.apps.map((a,i)=>{const u=sd&&sd.top.find(x=>x.p===a.p);return'<div class="fapp"><div class="grow"><b>'+esc(a.l)+'</b><small>'+(u?'heute '+hm(u.m):'heute –')+'</small></div>'+
+      '<select class="sel sm" data-fca="'+i+'" aria-label="Regel für '+esc(a.l)+'"><option value="block"'+(a.m==='block'?' selected':'')+'>Ganz sperren</option>'+[15,30,45,60,90].map(n=>'<option value="'+n+'"'+(a.m==='limit'&&a.min===n?' selected':'')+'>Limit '+n+' Min./Tag</option>').join('')+'<option value="focus"'+(a.m==='focus'?' selected':'')+'>Nur in Fokuszeiten</option></select>'+
+      '<button class="x" data-act="fc-del" data-i="'+i+'" aria-label="Entfernen">×</button></div>'}).join(''):'<p class="small muted" style="margin:0">Noch keine Apps. TikTok ganz sperren und Instagram auf 30 Minuten begrenzen ist ein guter Start.</p>')+
+    '<button class="btn sm" data-act="fc-social">Social-Media-Apps vorschlagen</button></div></section>';
+  /* Fokuszeiten */
+  h+='<section><div class="sec-h"><h3>Fokuszeiten</h3><button class="link" data-act="fc-ft">+ Zeit</button></div><div class="card col">'+
+    (c.focus.length?c.focus.map((f,i)=>'<button class="meal lrow" data-act="fc-ft" data-i="'+i+'"><div class="grow"><b>'+esc(f.n||'Fokus')+'</b><small>'+f.f+' bis '+f.t+' Uhr · '+daysTxt(f.d)+'</small></div><span aria-hidden="true">›</span></button>').join(''):'<p class="small muted" style="margin:0">In Fokuszeiten sind alle Apps aus der Liste gesperrt, auch die mit Limit. Ideal für Schlafenszeit, Schule und Lernen.</p>')+
+    (c.focus.length?'':'<div class="chips wrap"><button class="chip" data-act="fc-preset" data-v="sleep">+ Schlafenszeit 22:30–07:00</button><button class="chip" data-act="fc-preset" data-v="school">+ Schule Mo–Fr 08:00–13:15</button></div>')+'</div></section>';
+  /* Ziele und Strenge */
+  h+='<section><h3>Ziele und Freigabe</h3><div class="card col">'+
+    '<div class="label">Tagesziel Bildschirmzeit</div><div class="chips">'+[60,90,120,180,240].map(n=>'<button class="chip" data-act="fc-goal" data-v="'+n+'" aria-pressed="'+(c.goal===n)+'">'+hm(n)+'</button>').join('')+'</div>'+
+    '<div class="label">Ziel Social Media</div><div class="chips">'+[15,30,45,60,90].map(n=>'<button class="chip" data-act="fc-soc" data-v="'+n+'" aria-pressed="'+(c.social===n)+'">'+n+' Min.</button>').join('')+'</div>'+
+    '<label class="swrow"><div><b>Strenger Modus</b><small class="muted" style="display:block">Keine Freigabe auf dem Sperrbildschirm. Ändern nur hier in der App.</small></div><input type="checkbox" class="chkbox" data-fc="strict"'+(c.strict?' checked':'')+'></label>'+
+    (c.strict?'':'<p class="small muted" style="margin:0">Ohne strengen Modus kannst du '+c.max+'× am Tag für '+c.unlock+' Min. freigeben, nach '+c.wait+' s Wartezeit. Die Wartezeit bricht den Impuls.</p><div class="chips"><button class="chip" data-act="fc-max" data-v="1" aria-pressed="'+(c.max===1)+'">1× pro Tag</button><button class="chip" data-act="fc-max" data-v="3" aria-pressed="'+(c.max===3)+'">3× pro Tag</button><button class="chip" data-act="fc-wait" data-v="'+(c.wait===20?60:20)+'">Wartezeit '+(c.wait===20?'60':'20')+' s</button></div>')+
+    '</div></section>';
+  return h;
+}
+function daysTxt(d){d=(d||[]).slice().sort();if(d.length===7)return'täglich';if(d.join()==='1,2,3,4,5')return'Mo–Fr';if(d.join()==='6,7')return'Wochenende';return d.map(x=>WD[x%7]).join(', ')}
+function fcList(q){
+  q=(q||'').toLowerCase();const have=new Set(FCFG().apps.map(a=>a.p));
+  const list=(FC.apps||[]).filter(a=>!have.has(a.p)&&(!q||a.l.toLowerCase().includes(q)));
+  return FC.apps==null?'<p class="empty">Lade Apps …</p>':list.length?'<div class="card">'+list.slice(0,80).map(a=>'<button class="meal lrow" data-act="fc-pick" data-p="'+esc(a.p)+'" data-l="'+esc(a.l)+'"><div class="grow"><b>'+esc(a.l)+'</b>'+(SOCIALSET.has(a.p)?'<small>Social Media</small>':'')+'</div><span aria-hidden="true">+</span></button>').join('')+'</div>':'<p class="empty">Keine Treffer.</p>';
+}
+function focusSheet(s){
+  const d=s.draft;
+  if(s.type==='fcapps')return hdr('App sperren')+'<input class="in l" type="search" id="fcq" placeholder="App suchen" value="'+esc(d.q||'')+'"><div id="fcl">'+fcList(d.q)+'</div>';
+  if(s.type==='fcft'){
+    return hdr(d.i!=null?'Fokuszeit bearbeiten':'Neue Fokuszeit')+'<label class="field"><span>Name</span><input class="in l" data-d="n" value="'+esc(d.n||'')+'" placeholder="z. B. Lernzeit"></label>'+
+      '<div class="g2"><label class="field"><span>Von</span><input class="in l" type="time" data-d="f" value="'+esc(d.f)+'"></label><label class="field"><span>Bis</span><input class="in l" type="time" data-d="t" value="'+esc(d.t)+'"></label></div>'+
+      '<div class="label">Tage</div><div class="chips wrap">'+[1,2,3,4,5,6,7].map(x=>'<button class="chip" data-act="fc-day" data-v="'+x+'" aria-pressed="'+d.d.includes(x)+'">'+WD[x%7]+'</button>').join('')+'</div>'+
+      '<p class="small muted" style="margin:0">Über Mitternacht geht auch, z. B. 22:30 bis 07:00. Die Zeit zählt dann ab dem gewählten Tag.</p>'+
+      '<div class="row"><button class="btn primary grow" data-act="fc-ft-save">Speichern</button>'+(d.i!=null?'<button class="btn danger" data-act="fc-ft-del" data-confirm="1">Löschen</button>':'')+'</div>';
+  }
+  return'';
+}
+async function focusAct(act,el){
+  const c=FCFG(),G=GN();
+  switch(act){
+    case'fc-open':if(G&&G.focusOpen){await G.focusOpen({what:el.dataset.v});ui.fcWait=true}return true;
+    case'fc-check':await focusRefresh(true);toast(FC.st&&FC.st.usage&&FC.st.service?'Alles eingerichtet':'Noch nicht alles freigegeben');return true;
+    case'fc-add':ui.sheet={type:'fcapps',draft:{q:''}};renderSheets();if(G&&G.focusApps&&!FC.apps){try{FC.apps=(await G.focusApps()).apps}catch(e){FC.apps=[]}renderSheets()}else if(!G)FC.apps=FC.apps||SOCIAL.filter((x,i)=>i!==1).map(x=>({p:x[0],l:x[1]}));renderSheets();return true;
+    case'fc-pick':{const p=el.dataset.p,l=el.dataset.l;c.apps.push({p:p,l:l,m:/musically|trill/.test(p)?'block':'limit',min:30});setFCFG({apps:c.apps});ui.sheet=null;render();toast(l+' hinzugefügt');return true}
+    case'fc-del':c.apps.splice(+el.dataset.i,1);setFCFG({apps:c.apps});render();return true;
+    case'fc-social':{
+      let have=FC.apps;if(G&&G.focusApps&&!have){try{have=FC.apps=(await G.focusApps()).apps}catch(e){have=[]}}
+      const inst=have?new Set(have.map(a=>a.p)):null,cur=new Set(c.apps.map(a=>a.p));let n=0;
+      SOCIAL.forEach(s=>{if(cur.has(s[0])||(inst&&!inst.has(s[0]))||(!inst&&s[0]==='com.ss.android.ugc.trill'))return;c.apps.push({p:s[0],l:s[1],m:/musically|trill/.test(s[0])?'block':'limit',min:30});n++});
+      setFCFG({apps:c.apps});render();toast(n?n+' Apps hinzugefügt. TikTok ganz gesperrt, Rest 30 Min./Tag':'Keine weiteren Social-Media-Apps gefunden');return true}
+    case'fc-preset':{const f=el.dataset.v==='sleep'?{n:'Schlafenszeit',f:'22:30',t:'07:00',d:[1,2,3,4,5,6,7]}:{n:'Schule',f:'08:00',t:'13:15',d:[1,2,3,4,5]};c.focus.push(f);setFCFG({focus:c.focus});render();return true}
+    case'fc-ft':{const i=el.dataset.i!=null?+el.dataset.i:null,f=i!=null?c.focus[i]:{n:'',f:'16:00',t:'18:00',d:[1,2,3,4,5]};ui.sheet={type:'fcft',draft:Object.assign({i:i},JSON.parse(JSON.stringify(f)))};renderSheets();return true}
+    case'fc-day':{const d=ui.sheet.draft,v=+el.dataset.v;d.d=d.d.includes(v)?d.d.filter(x=>x!==v):d.d.concat(v);renderSheets();return true}
+    case'fc-ft-save':{const d=ui.sheet.draft;if(!/^\d\d:\d\d$/.test(d.f||'')||!/^\d\d:\d\d$/.test(d.t||'')||d.f===d.t){toast('Gib eine gültige Von- und Bis-Zeit ein');return true}if(!d.d.length){toast('Wähle mindestens einen Tag');return true}
+      const f={n:(d.n||'').trim()||'Fokus',f:d.f,t:d.t,d:d.d.slice().sort()};if(d.i!=null)c.focus[d.i]=f;else c.focus.push(f);setFCFG({focus:c.focus});ui.sheet=null;render();return true}
+    case'fc-ft-del':c.focus.splice(ui.sheet.draft.i,1);setFCFG({focus:c.focus});ui.sheet=null;render();return true;
+    case'fc-goal':setFCFG({goal:+el.dataset.v});render();return true;
+    case'fc-soc':setFCFG({social:+el.dataset.v});render();return true;
+    case'fc-max':setFCFG({max:+el.dataset.v});render();return true;
+    case'fc-wait':setFCFG({wait:+el.dataset.v});render();return true;
+  }
+  return false;
+}
+function focusChange(el){
+  if(el.dataset.fc){const c=FCFG(),k=el.dataset.fc,v=el.checked;
+    if(k.startsWith('reels.')){c.reels=Object.assign({},c.reels,{[k.slice(6)]:v});setFCFG({reels:c.reels})}else setFCFG({[k]:v});
+    if(v&&(k==='on'||k.startsWith('reels.'))&&FC.st&&!FC.st.service)toast('Schalte noch den Sperr-Dienst ein (oben unter Einrichten)');
+    render();return true}
+  if(el.dataset.fca!=null){const c=FCFG(),a=c.apps[+el.dataset.fca],v=el.value;if(!a)return true;if(v==='block'||v==='focus'){a.m=v}else{a.m='limit';a.min=+v}setFCFG({apps:c.apps});render();return true}
+  return false;
+}
+
+/* ---------- Durchziehen: Übersicht über alle Bereiche ---------- */
+function dayScores(d){
+  const t=today(),past=d<t,isT=d===t,o={};
+  /* Gym: geplanter Tag ohne Training = verpasst, Training = geschafft, Ruhetag = neutral */
+  const wk=state.workouts.some(w=>w.day===d),planned=state.plan&&state.plan[parseDay(d).getDay()];
+  o.gym=wk?1:(planned&&past?0:null);
+  /* Ernährung */
+  const ms=dayMeals(d),G=state.goals;
+  if(ms.length){const T=totals(ms),kOk=!G.kcal||Math.abs(T.kcal-G.kcal)<=G.kcal*0.1,pOk=!G.p||T.p>=G.p*0.9;o.food=kOk&&pOk?1:(isT?null:(kOk||pOk?0.5:0.25))}else o.food=past?0:null;
+  /* Schlaf */
+  const rec=state.recovery.find(r=>r.day===d),hs=(state.hcData&&state.hcData.sleep||{})[d],sl=rec&&rec.sleep?rec.sleep:hs;
+  o.sleep=sl?(sl>=7?1:sl>=6?0.5:0):null;
+  /* Wasser */
+  const ml=(state.water||{})[d]||0,wg=G.water||3000;o.water=ml>=wg?1:(isT?(ml?null:null):(ml>=wg*0.7?0.5:0));
+  if(isT&&ml>=wg)o.water=1;
+  /* Supplements */
+  if(state.supps.length){const lg=((state.suppLog||{})[d]||[]).filter(id=>state.supps.some(s=>s.id===id)).length;o.supps=lg>=state.supps.length?1:(isT?null:(lg?0.5:0))}
+  /* Aufgaben: fällig an dem Tag */
+  const due=(state.tasks||[]).filter(x=>x.due===d);
+  if(due.length){const ok=due.filter(x=>x.done&&(!x.doneAt||ymd(x.doneAt)<=d)).length;o.tasks=ok===due.length?1:(isT?null:ok/due.length)}else o.tasks=null;
+  /* Bildschirmzeit */
+  const sd=screenDay(d),c=FCFG();
+  if(sd&&sd.m>0)o.screen=sd.m<=c.goal?(isT?null:1):(sd.m<=c.goal*1.25?0.5:0);else o.screen=null;
+  if(isT&&sd&&sd.m>c.goal)o.screen=sd.m<=c.goal*1.25?0.5:0;
+  return o;
+}
+const AREAS=[['gym','Gym','🏋️','#train'],['food','Ernährung','🥗','#food'],['sleep','Schlaf','😴','#recovery'],['water','Wasser','💧','#food'],['supps','Supplements','💊','#food'],['tasks','Aufgaben','✅',''],['screen','Handyzeit','📵','']];
+function disciplineData(wk){
+  const days=[...Array(7)].map((_,i)=>addDays(wk,i)),t=today(),sc=days.map(d=>d<=t?dayScores(d):{});
+  const rows=AREAS.map(a=>{
+    const v=sc.map(o=>o[a[0]]),known=v.filter(x=>x!=null);
+    let pct=known.length?known.reduce((x,y)=>x+y,0)/known.length*100:null;
+    if(a[0]==='gym'){const n=state.workouts.filter(w=>w.day>=wk&&w.day<=days[6]).length,g=state.weeklyGoal||3;const el=Math.min(7,Math.round((parseDay(t)-parseDay(wk))/864e5)+1);
+      const exp=Math.max(1,Math.round(g*Math.min(7,el)/7));pct=Math.min(100,n/(t>days[6]?g:Math.max(exp,n||1))*100);if(t<=days[6]&&n===0&&el<3)pct=null}
+    return{k:a[0],n:a[1],ic:a[2],href:a[3],v:v,pct:pct};
+  }).filter(r=>r.k!=='supps'||state.supps.length);
+  const act=rows.filter(r=>r.pct!=null),score=act.length?Math.round(act.reduce((a,r)=>a+r.pct,0)/act.length):null;
+  return{days:days,rows:rows,score:score};
+}
+function disciplineCard(){
+  const wk=weekStart(today()),D=disciplineData(wk),P=disciplineData(addDays(wk,-7)),t=today();
+  const cell=v=>v==null?'<i class="dc na"></i>':'<i class="dc '+(v>=1?'ok':v>=0.5?'mid':'no')+'"></i>';
+  const r=40,C=2*Math.PI*r,sc=D.score;
+  const weak=D.rows.filter(x=>x.pct!=null).sort((a,b)=>a.pct-b.pct)[0],strong=D.rows.filter(x=>x.pct!=null).sort((a,b)=>b.pct-a.pct)[0];
+  const diff=sc!=null&&P.score!=null?sc-P.score:null;
+  const tip={gym:'Plane dein nächstes Training fest im Kalender ein.',food:'Trag jede Mahlzeit ein und triff Kalorien ±10 % und Protein.',sleep:'7+ Stunden: Handy 30 Min. vor dem Schlafen weg, Fokuszeit nutzen.',water:'Stell dir eine volle Flasche sichtbar hin.',supps:'Supplements immer zur gleichen Mahlzeit nehmen.',tasks:'Erledige Fälliges zuerst, bevor du Neues anfängst.',screen:'Sperr TikTok und begrenz Instagram unter Planer → Fokus.'};
+  let h='<section><div class="sec-h"><h3>Durchziehen</h3><small>diese Woche</small></div><div class="card disc">'+
+    '<div class="disc-top"><svg class="dring" viewBox="0 0 100 100" role="img" aria-label="Score '+(sc==null?'–':sc)+' von 100"><circle cx="50" cy="50" r="'+r+'" class="bg"/><circle cx="50" cy="50" r="'+r+'" class="fg" stroke-dasharray="'+((sc||0)/100*C).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 50 50)" style="stroke:'+(sc==null?'var(--line)':sc>=80?'var(--good)':sc>=55?'var(--accent)':'var(--warn)')+'"/><text x="50" y="56" class="n">'+(sc==null?'–':sc)+'</text></svg>'+
+    '<div class="grow"><b>'+(sc==null?'Noch zu wenig Daten':sc>=85?'Du ziehst richtig durch':sc>=70?'Solide Woche':sc>=50?'Da geht noch mehr':'Zeit, die Zügel anzuziehen')+'</b>'+
+    (diff!=null?'<small class="'+(diff>=0?'good':'bad')+'">'+(diff>=0?'▲ +':'▼ ')+diff+' zur Vorwoche</small>':'')+
+    (strong&&strong.pct>=80?'<small>Stärke: '+strong.n+' ('+Math.round(strong.pct)+' %)</small>':'')+
+    (weak&&weak.pct<70?'<small>Schwachstelle: <b>'+weak.n+'</b> ('+Math.round(weak.pct)+' %)</small>':'')+'</div></div>'+
+    '<div class="dgrid"><span></span>'+D.days.map(d=>'<span class="dh'+(d===t?' today':'')+'">'+WD[parseDay(d).getDay()].slice(0,2)+'</span>').join('')+'<span class="dh">%</span>'+
+    D.rows.map(x=>(x.href?'<a href="'+x.href+'" class="dn">':'<button class="dn" data-act="'+(x.k==='screen'?'life-focus':'life-tab')+'" data-v="'+(x.k==='screen'?'fokus':'todo')+'">')+'<span aria-hidden="true">'+x.ic+'</span>'+x.n+(x.href?'</a>':'</button>')+
+      x.v.map(cell).join('')+'<span class="dp '+(x.pct==null?'':x.pct>=80?'good':x.pct>=55?'':'bad')+'">'+(x.pct==null?'–':Math.round(x.pct))+'</span>').join('')+'</div>'+
+    (weak&&weak.pct<70?'<p class="small dtip"><b>Coach:</b> '+tip[weak.k]+'</p>':'')+
+    '<p class="small muted" style="margin:0">Grün geschafft, gelb halb, rot verpasst, grau keine Daten oder noch offen. Gym zählt nach Wochenziel und Wochenplan.</p></div></section>';
+  return h;
 }
 
 /* ---------- Health Connect ---------- */
@@ -4296,6 +4534,7 @@ function applyLang(){
   if(PT.code){if(state.active)ptStart();else ptStop(true)}
   if(ui.restored)toast('Daten aus dem Auto-Backup wiederhergestellt');
   if(GN())hcRefresh().then(()=>{renderSheets();hcSync({})});
+  if(GN()){focusPush();focusRefresh(true)}
 })();
 })();
 </script>

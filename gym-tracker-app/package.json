@@ -1,6 +1,6 @@
 {
   "name": "gym-tracker",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "private": true,
   "description": "Gym Tracker: Planer, Kalender, Aufgaben, Training, Erholung und Makros",
   "dependencies": {

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gn_block_desc">Gym Tracker Fokus sperrt die Apps, die du in Gym Tracker unter Planer → Fokus auswählst, sowie auf Wunsch Instagram-Reels und YouTube-Shorts. Dafür erkennt der Dienst, welche App und welcher Bereich gerade offen ist. Es werden keine Inhalte gespeichert oder gesendet, nur ein Zähler, wie oft gesperrt wurde.</string>
+</resources>

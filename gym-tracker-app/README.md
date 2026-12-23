@@ -2,6 +2,18 @@
 
 Gym-Tracker und Lebens-Planer fürs Handy: Kalender, Aufgaben (Schule, Arbeit, Volleyball, Privat), Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Trainingsvergleich, Kalender, Fortschritt, Körpermaße, Erholung, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, App-Icon und Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Abzeichen, Fortschrittsfotos und Farbwahl.
 
+Neu in 1.12.0: **Fokus gegen Doomscrolling und Durchziehen-Übersicht**
+
+- **Durchziehen** (Planer → Heute, ganz oben): Wochen-Score von 0 bis 100 über Gym, Ernährung, Schlaf, Wasser, Supplements, Aufgaben und Handyzeit. Pro Tag ein Feld (grün, gelb, rot), Vergleich zur Vorwoche, Stärke, Schwachstelle und ein konkreter Coach-Tipp.
+- **Fokus** (Planer → Fokus): Bildschirmzeit heute und der letzten 7 Tage, meistgenutzte Apps, Social-Media-Zeit und wie oft du widerstanden hast.
+- **Apps sperren**: ganz, mit Tageslimit (15 bis 90 Minuten) oder nur in Fokuszeiten. „Social-Media-Apps vorschlagen“ sperrt TikTok ganz und begrenzt den Rest auf 30 Minuten.
+- **Reels und Shorts sperren**: nur der Kurzvideo-Bereich von Instagram und YouTube wird blockiert, Feed, Nachrichten und normale Videos bleiben offen.
+- **Fokuszeiten** wie Schlafenszeit oder Schule, auch über Mitternacht.
+- **Freigabe mit Hürde**: 20 oder 60 Sekunden warten, dann 5 Minuten frei, höchstens 1 oder 3 Mal am Tag. Im strengen Modus gibt es gar keine Freigabe.
+- Die Bildschirmzeit wird mit dem Tablet synchronisiert, wenn die Synchronisierung an ist.
+
+Einrichtung auf dem Handy (einmalig, die App führt durch): „Nutzungsdatenzugriff“ für Gym Tracker erlauben und unter Bedienungshilfen den Dienst „Gym Tracker Fokus“ einschalten. Weil die APK nicht aus dem Play Store kommt, zeigt Android 13 und neuer den Schalter erst grau („Eingeschränkte Einstellung“). Dann unter App-Info → ⋮ → „Eingeschränkte Einstellungen zulassen“ freigeben. Der Dienst speichert und sendet keine Inhalte, nur einen Zähler, wie oft gesperrt wurde.
+
 Neu in 1.11.0: **Motivation und gemeinsames Training**
 
 - **Level-System neu**: Ränge alle 10 Level (Bronze, Silber, Gold, Platin, Diamant, Meister, Legende) mit Wappen, neue Titel bis Level 50 und mehr Punktequellen (Quests, Ziel-Meilensteine, Volleyball-Termine, erledigte Aufgaben). Unter „Woher kommen meine Punkte?“ siehst du die Aufteilung.

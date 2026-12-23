@@ -1,6 +1,6 @@
 # Gym
 
-Gym Tracker: Android-App fürs Training, Essen und Erholung, mit Planer für Kalender, Aufgaben, Schule, Arbeit und Volleyball, Level-System mit Quests und freischaltbarem Spind sowie Trainingspartner-Modus. Der Code liegt im Ordner [`gym-tracker-app`](gym-tracker-app/README.md).
+Gym Tracker: Android-App fürs Training, Essen und Erholung, mit Planer für Kalender, Aufgaben, Schule, Arbeit und Volleyball, Level-System mit Quests und freischaltbarem Spind , Trainingspartner-Modus sowie Fokus-Modus gegen Doomscrolling (TikTok, Reels, Shorts sperren) mit Durchziehen-Übersicht. Der Code liegt im Ordner [`gym-tracker-app`](gym-tracker-app/README.md).
 
 **App herunterladen:** rechts unter **Releases** die neueste `gym-tracker-v….apk` laden und installieren.
 
