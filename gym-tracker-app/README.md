@@ -2,6 +2,13 @@
 
 Gym-Tracker und Lebens-Planer fürs Handy: Kalender, Aufgaben (Schule, Arbeit, Volleyball, Privat), Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Trainingsvergleich, Kalender, Fortschritt, Körpermaße, Erholung, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, App-Icon und Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Abzeichen, Fortschrittsfotos und Farbwahl.
 
+Neu in 1.14.0: **Essen neu gestaltet und flüssigere App**
+
+- **Tagebuch** mit festen Karten für Frühstück, Mittagessen, Abendessen und Snack. Mit „+“ direkt in die richtige Mahlzeit eintragen, Einträge antippen zum Bearbeiten (Menge, Mahlzeit, Werte).
+- **Vorlagen** als eigener Bereich: Gerichte separat anlegen, Zutaten aus der Datenbank, per Barcode, online oder von Hand, Mengen in Gramm anpassen, einer Mahlzeit zuordnen (oder „Jede Mahlzeit“).
+- Vorlage eintragen: Mahlzeit und Portionen (0,5 bis 3×) wählen. In jeder Mahlzeit-Karte gibt es „Vorlage“ und „Als Vorlage merken“.
+- **Weichere Animationen**: Fenster gleiten rein und raus, Balken und Ringe laufen sanft auf neue Werte, neue Einträge blenden ein, gelöschte klappen zu, Hinweise gleiten statt aufzuploppen.
+
 Neu in 1.13.0: **Web-App fürs iPhone und neues Icon**
 
 - **Gym Tracker auf dem iPhone/iPad**: In Safari https://toniammersee.github.io/Gym/ öffnen → Teilen → „Zum Home-Bildschirm“. Läuft dann im Vollbild und auch offline. Mit der Synchronisierung (gleiches Konto) hast du dieselben Daten wie auf Android.
