@@ -2,6 +2,13 @@
 
 Gym-Tracker und Lebens-Planer fürs Handy: Kalender, Aufgaben (Schule, Arbeit, Volleyball, Privat), Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Trainingsvergleich, Kalender, Fortschritt, Körpermaße, Erholung, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, App-Icon und Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Abzeichen, Fortschrittsfotos und Farbwahl.
 
+Neu in 1.13.0: **Web-App fürs iPhone und neues Icon**
+
+- **Gym Tracker auf dem iPhone/iPad**: In Safari https://toniammersee.github.io/Gym/ öffnen → Teilen → „Zum Home-Bildschirm“. Läuft dann im Vollbild und auch offline. Mit der Synchronisierung (gleiches Konto) hast du dieselben Daten wie auf Android.
+- Barcode-Scanner funktioniert jetzt auch im Browser auf dem iPhone (mitgelieferter Scanner, ohne Internet).
+- Neues App-Icon: Aufwärtskurve.
+- Auf dem iPhone nicht möglich: Apps sperren und Bildschirmzeit messen (lässt Apple nur App-Store-Apps zu), Apple Health, Pausen-Timer im Sperrbildschirm und geplante Erinnerungen. Der Fokus-Tab zeigt dort die Werte vom Android-Handy.
+
 Neu in 1.12.0: **Fokus gegen Doomscrolling und Durchziehen-Übersicht**
 
 - **Durchziehen** (Planer → Heute, ganz oben): Wochen-Score von 0 bis 100 über Gym, Ernährung, Schlaf, Wasser, Supplements, Aufgaben und Handyzeit. Pro Tag ein Feld (grün, gelb, rot), Vergleich zur Vorwoche, Stärke, Schwachstelle und ein konkreter Coach-Tipp.
@@ -89,6 +96,10 @@ npx -y firebase-tools@latest deploy --only firestore,auth --project gymapp-55e4e
 In der App: oben auf **Nur lokal** tippen. Auf dem ersten Gerät (dem mit deinen Daten) **Konto erstellen**, auf dem zweiten mit derselben E-Mail **Anmelden** und **Cloud-Daten übernehmen** wählen. Oben rechts steht dann „Synchronisiert“. Fotos werden nicht abgeglichen.
 
 Testen ohne echtes Projekt: `npx -y firebase-tools@latest emulators:start --project demo-gym` startet Auth und Firestore lokal mit denselben Regeln.
+
+## Web-App (PWA)
+
+Der Ordner `www` wird bei jedem Push auf main mit `.github/workflows/pages.yml` auf GitHub Pages veröffentlicht (https://toniammersee.github.io/Gym/). Einmalig im Repository unter Settings → Pages bei „Source“ **GitHub Actions** wählen. `www/sw.js` hält die App offline bereit; die Seite selbst wird immer zuerst frisch geladen, Updates kommen also sofort an.
 
 ## Hinweise
 
