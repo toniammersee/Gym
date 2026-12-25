@@ -1,0 +1,4 @@
+barcode-detector.js: barcode-detector 3.2.6 (Sec-ant), MIT-Lizenz, https://github.com/Sec-ant/barcode-detector
+zxing_reader.wasm: zxing-wasm 3.1.9 (Sec-ant), MIT-Lizenz, https://github.com/Sec-ant/zxing-wasm
+  enthält zxing-cpp, Apache-2.0-Lizenz, https://github.com/zxing-cpp/zxing-cpp
+Wird nur im Browser benutzt (z. B. iPhone), wenn es keinen eingebauten Barcode-Scanner gibt.

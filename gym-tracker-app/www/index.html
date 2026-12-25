@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0F0E17">
+<meta name="description" content="Training, Planer, Essen, Schlaf und Fokus in einer App">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gym Tracker">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Gym Tracker</title>
 <style>
 :root{color-scheme:light dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -652,6 +660,7 @@ body.has-dock .toast{bottom:calc(190px + env(safe-area-inset-bottom,0px))}
 .tsel:disabled{opacity:.5}
 
 /* Fokus & Durchziehen */
+.ioshint{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));margin-bottom:14px}
 .warnc{border-color:color-mix(in srgb,var(--warn) 50%,var(--line))}
 .fsetup .fstep{display:flex;gap:10px;align-items:center}
 .fstep .grow{display:flex;flex-direction:column;gap:2px}.fstep small{color:var(--muted);font-size:12px}
@@ -2488,10 +2497,16 @@ function vLife(){
   if(v==='fokus')focusRefresh();
   return'<h2>'+title+'</h2>'+lifeSeg()+(v==='kal'?lifeCal():v==='todo'?lifeTodo():v==='fokus'?lifeFocus():lifeToday());
 }
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const STANDALONE=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+function iosHint(){
+  if(!IOS||STANDALONE()||window.Capacitor||localStorage.getItem('gt.iosHint'))return'';
+  return'<div class="card ioshint"><div class="row" style="justify-content:space-between;align-items:flex-start"><b>Als App installieren</b><button class="x" data-act="ios-hint-off" aria-label="Schließen">×</button></div><p class="small" style="margin:4px 0 0">Tippe unten in Safari auf <b>Teilen</b> <span aria-hidden="true">⬆︎</span> und dann auf <b>„Zum Home-Bildschirm“</b>. Dann läuft Gym Tracker im Vollbild, auch ohne Internet, und deine Daten bleiben sicher gespeichert.</p></div>';
+}
 function lifeToday(){
   const t=today(),wk=weekStart(t),we=addDays(wk,6);
   let h='<p class="small muted lead">'+WDF[parseDay(t).getDay()]+', '+parseDay(t).getDate()+'. '+MONF[parseDay(t).getMonth()]+'</p>';
-  h+=disciplineCard();
+  h+=iosHint()+disciplineCard();
   /* Tag */
   h+='<section><div class="sec-h"><h3>Dein Tag</h3><div class="row"><button class="link" data-act="ev-new" data-day="'+t+'">+ Termin</button><button class="link" data-act="task-new" data-day="'+t+'">+ Aufgabe</button></div></div><div class="card agenda">'+dayAgenda(t)+'</div></section>';
   /* Körper */
@@ -3593,6 +3608,19 @@ async function lookupBarcode(code){
     stopScan();ui.picker=null;renderSheets();toast('Gefunden: '+nm);
   }catch(e){scanMsg('Keine Verbindung zu Open Food Facts. Das klappt nur in der installierten App mit Internet.')}
 }
+/* Barcode im Browser: eingebauter BarcodeDetector (Chrome) oder mitgelieferter Scanner (z. B. iPhone) */
+let WEBDET=null;
+async function webDetector(){
+  if(WEBDET)return WEBDET;
+  const F=['ean_13','ean_8','upc_a','upc_e'];
+  try{if('BarcodeDetector' in window){const ok=await BarcodeDetector.getSupportedFormats();if(ok.includes('ean_13'))return WEBDET=new BarcodeDetector({formats:F})}}catch(e){}
+  try{
+    if(!window.BarcodeDetectionAPI)await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='vendor/barcode-detector.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
+    const A=window.BarcodeDetectionAPI;
+    A.prepareZXingModule({overrides:{locateFile:(path,prefix)=>path.endsWith('.wasm')?new URL('vendor/'+path,location.href).href:prefix+path}});
+    return WEBDET=new A.BarcodeDetector({formats:F});
+  }catch(e){return null}
+}
 async function startScan(){
   const C=CAP(),BS=C&&C.BarcodeScanner;
   if(BS){
@@ -3607,9 +3635,11 @@ async function startScan(){
     }
     return;
   }
-  if(!('BarcodeDetector' in window)||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){scanMsg('Kamera-Scan ist hier nicht verfügbar. Tippe die Nummer unter dem Strichcode ein.');return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){scanMsg('Kamera-Scan ist hier nicht verfügbar. Tippe die Nummer unter dem Strichcode ein.');return}
+  scanMsg('Kamera wird gestartet …');
+  const det=await webDetector();
+  if(!det){scanMsg('Kamera-Scan ist hier nicht verfügbar. Tippe die Nummer unter dem Strichcode ein.');return}
   try{
-    const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});
     scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
     const v=$('#scanvid');v.srcObject=scanStream;v.hidden=false;await v.play();scanMsg('Halte den Strichcode ins Bild.');
     scanTimer=setInterval(async()=>{try{const r=await det.detect(v);if(r.length){const c=r[0].rawValue;stopScan();lookupBarcode(c)}}catch(e){}},300);
@@ -3752,6 +3782,7 @@ document.addEventListener('click',function(ev){
   if(motAct(act,el))return;
   if(act.startsWith('pt-')){ptAct(act,el);return}
   if(act.startsWith('fc-')){focusAct(act,el);return}
+  if(act==='ios-hint-off'){localStorage.setItem('gt.iosHint','1');render();return}
   if(act==='life-focus'){ui.lifeTab='fokus';ui.tab='life';location.hash='#life';render();window.scrollTo(0,0);return}
   if(lifeAct(act,el)){if(undoSnap&&JSON.stringify(state)!==undoSnap)offerUndo(UNDO_ACTS[act],undoSnap);return}
   switch(act){
@@ -4535,6 +4566,10 @@ function applyLang(){
   if(ui.restored)toast('Daten aus dem Auto-Backup wiederhergestellt');
   if(GN())hcRefresh().then(()=>{renderSheets();hcSync({})});
   if(GN()){focusPush();focusRefresh(true)}
+  if(!window.Capacitor&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+    if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  }
 })();
 })();
 </script>
