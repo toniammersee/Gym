@@ -84,6 +84,15 @@ Android installiert eine neue APK nur über die alte, wenn beide mit demselben S
 
 Ohne dieses Secret bricht der Bau auf `main` ab, damit keine APK mit fremdem Schlüssel entsteht. Gib den Schlüssel nicht weiter und bewahre eine Kopie sicher auf.
 
+Den Schlüssel erzeugst du einmalig so (Passwort und Alias müssen genau so bleiben):
+
+```
+keytool -genkeypair -keystore gym-tracker.keystore -storetype PKCS12 -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 12000 -dname "CN=Gym Tracker"
+base64 -w0 gym-tracker.keystore   # dieser Text kommt ins Secret
+```
+
+`scripts/prepare-android.sh` setzt den Schlüssel ausdrücklich als Signatur, und die CI prüft nach jedem Bau, ob die APK damit signiert ist. Ist das Secret kaputt, schlägt der Bau fehl, statt still einen neuen Schlüssel zu nehmen.
+
 ## Synchronisierung einrichten
 
 Backend ist das Firebase-Projekt **gymapp-55e4e** (Authentication mit E-Mail/Passwort und Firestore). Die Konfiguration liegt im Repository:
