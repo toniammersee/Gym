@@ -45,7 +45,8 @@ jobs:
             cp "$KS" ~/.android/debug.keystore
             echo "GT_KEYSTORE=$KS" >> "$GITHUB_ENV"
             echo "Signaturschlüssel aus dem Secret übernommen. Öffentlicher Fingerabdruck:"
-            keytool -list -v -keystore "$KS" -storepass android 2>&1 | grep -E "Alias|SHA256:" | head -4 || true
+            echo "Größe: $(wc -c < "$KS") Bytes, Typ: $(file -b "$KS" | cut -c1-60)"
+            keytool -list -v -keystore "$KS" -storepass android 2>&1 | grep -E "Alias|SHA256:|Keystore-Typ|Keystore type|keytool error|Fehler" | head -6 || true
           elif [ "$IS_RELEASE" = "true" ]; then
             echo "::error::Das Secret ANDROID_KEYSTORE_BASE64 fehlt. Ohne festen Schlüssel ließe sich die neue APK nicht über die alte installieren. Lege das Secret an (siehe README) und starte den Bau neu."
             exit 1
