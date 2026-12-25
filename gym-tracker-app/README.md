@@ -2,6 +2,8 @@
 
 Gym-Tracker und Lebens-Planer fürs Handy: Kalender, Aufgaben (Schule, Arbeit, Volleyball, Privat), Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Trainingsvergleich, Kalender, Fortschritt, Körpermaße, Erholung, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, App-Icon und Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Abzeichen, Fortschrittsfotos und Farbwahl.
 
+Neu in 1.14.1: **Fester Signaturschlüssel.** Ab dieser Version lassen sich Updates einfach über die installierte App installieren. Einmalig muss die alte Version deinstalliert werden (vorher synchronisieren oder exportieren).
+
 Neu in 1.14.0: **Essen neu gestaltet und flüssigere App**
 
 - **Tagebuch** mit festen Karten für Frühstück, Mittagessen, Abendessen und Snack. Mit „+“ direkt in die richtige Mahlzeit eintragen, Einträge antippen zum Bearbeiten (Menge, Mahlzeit, Werte).
