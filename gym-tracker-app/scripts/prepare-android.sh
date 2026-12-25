@@ -26,4 +26,27 @@ if [ -f google-services.json ]; then
   node scripts/firebase-config.js
 fi
 
+# Fester Signaturschlüssel (in der CI aus dem Secret, Pfad in GT_KEYSTORE).
+# Ohne ihn erzeugt Gradle bei jedem Bau einen neuen Debug-Schlüssel, und Updates scheitern mit „Konflikt“.
+if [ -n "${GT_KEYSTORE:-}" ] && [ -f "$GT_KEYSTORE" ] && ! grep -q "signingConfigs.gt" android/app/build.gradle; then
+  cat >> android/app/build.gradle <<'GRADLE'
+
+android {
+    signingConfigs {
+        gt {
+            storeFile file(System.getenv("GT_KEYSTORE"))
+            storePassword System.getenv("GT_STOREPASS") ?: "android"
+            keyAlias System.getenv("GT_KEYALIAS") ?: "androiddebugkey"
+            keyPassword System.getenv("GT_KEYPASS") ?: "android"
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.gt }
+        release { signingConfig signingConfigs.gt }
+    }
+}
+GRADLE
+  echo "Signatur: fester Schlüssel aus $GT_KEYSTORE"
+fi
+
 npx cap sync android

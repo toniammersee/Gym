@@ -40,8 +40,13 @@ jobs:
         run: |
           mkdir -p ~/.android
           if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
-            echo "Signaturschlüssel aus dem Secret übernommen."
+            KS="$RUNNER_TEMP/gt-release.keystore"
+            echo "$KEYSTORE_B64" | base64 -d > "$KS"
+            cp "$KS" ~/.android/debug.keystore
+            echo "GT_KEYSTORE=$KS" >> "$GITHUB_ENV"
+            echo "Signaturschlüssel aus dem Secret übernommen. Öffentlicher Fingerabdruck:"
+            echo "Größe: $(wc -c < "$KS") Bytes, Typ: $(file -b "$KS" | cut -c1-60)"
+            keytool -list -v -keystore "$KS" -storepass android 2>&1 | grep -E "Alias|SHA256:|Keystore-Typ|Keystore type|keytool error|Fehler" | head -6 || true
           elif [ "$IS_RELEASE" = "true" ]; then
             echo "::error::Das Secret ANDROID_KEYSTORE_BASE64 fehlt. Ohne festen Schlüssel ließe sich die neue APK nicht über die alte installieren. Lege das Secret an (siehe README) und starte den Bau neu."
             exit 1
@@ -60,6 +65,18 @@ jobs:
           cd android
           ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/gym-tracker-v$VERSION.apk"
+
+      # Sicherheitsnetz: Die APK muss mit dem festen Schlüssel signiert sein, sonst klappt kein Update.
+      - name: Signatur prüfen
+        if: env.GT_KEYSTORE != ''
+        run: |
+          AS=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          APK_FP=$("$AS" verify --print-certs "$GITHUB_WORKSPACE/gym-tracker-v$VERSION.apk" | grep -m1 "SHA-256 digest" | awk '{print $NF}' | tr -d ':' | tr a-f A-F)
+          KS_FP=$(keytool -list -v -keystore "$GT_KEYSTORE" -storepass android | grep -m1 "SHA256:" | awk '{print $NF}' | tr -d ':' | tr a-f A-F)
+          echo "APK: $APK_FP"
+          echo "Schlüssel: $KS_FP"
+          if [ "$APK_FP" != "$KS_FP" ]; then echo "::error::Die APK ist nicht mit dem festen Schlüssel signiert."; exit 1; fi
+          echo "Signatur passt."
 
       - name: APK hochladen
         uses: actions/upload-artifact@v4
