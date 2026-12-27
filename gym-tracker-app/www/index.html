@@ -1415,7 +1415,8 @@ function dayQuests(d,I){
   I=I||dayIdx();const tr=!!(state.plan&&state.templates.find(x=>x.id===state.plan[parseDay(d).getDay()]))||!!I.wd[d];
   const out=[];
   if(tr)out.push({id:'train',t:'Training',xp:20,cur:Math.min(1,I.wd[d]||0),max:1,go:'#train'});
-  {const sg=stepGoal();out.push({id:'steps',t:'Schritte',xp:10,cur:Math.min(sg,stepsOn(d)),max:sg,act:'steps-open',btn:'Eintragen'})}
+  {const sg=stepGoal(),auto=hcOn()&&state.settings.hc&&(HC.granted||{}).steps!==false;
+   out.push({id:'steps',t:'Schritte',xp:10,cur:stepsOn(d),max:sg,act:GN()?(auto?'hc-sync':'steps-link'):'steps-open',btn:GN()?(auto?'↻':'Verbinden'):'Eintragen',auto:GN()&&auto})}
   if(pGoal()>0)out.push({id:'prot',t:'Protein',xp:15,cur:Math.min(pGoal(),Math.round(I.prot[d]||0)),max:pGoal(),u:'g',go:'#food'});
   const g=(state.goals&&state.goals.water)||3000;out.push({id:'water',t:'Wasser',xp:10,cur:Math.min(g,(state.water||{})[d]||0),max:g,u:'ml',act:'life-water'});
   if(state.supps.length){const l=(state.suppLog||{})[d]||[];out.push({id:'supp',t:'Supplements',xp:10,cur:state.supps.filter(s=>l.includes(s.id)).length,max:state.supps.length,go:'#food'})}
@@ -1534,7 +1535,7 @@ function streakCard(big){
 function dqCard(){
   const qs=dayQuests(today()),n=qs.filter(q=>q.done).length,all=n===qs.length;
   return'<section class="goals-today"><div class="sec-h"><h3>Zu erledigen</h3><small>'+(all?'Alles geschafft ✓':n+' von '+qs.length+' erreicht')+'</small></div><div class="card gt-list">'+qs.map(q=>{
-    const pct=clamp(q.cur/q.max*100,0,100),cv=q.max===1?(q.done?'erledigt':'offen'):fmt(q.cur)+' / '+fmt(q.max)+(q.u?' '+q.u:'');
+    const pct=clamp(q.cur/q.max*100,0,100),cv=(q.max===1?(q.done?'erledigt':'offen'):fmt(q.cur)+' / '+fmt(q.max)+(q.u?' '+q.u:''))+(q.auto?' · auto':'');
     const right=q.done?'<span class="gt-xp">+'+q.xp+'</span>':q.act?'<button class="btn sm" data-act="'+q.act+'" data-n="250">'+(q.btn||'+250 ml')+'</button>':q.go?'<a class="gt-go" href="'+q.go+'" aria-label="'+esc(q.t)+' öffnen">›</a>':'';
     return'<div class="gt'+(q.done?' done':'')+'"><span class="qchk" aria-hidden="true">'+(q.done?'✓':'')+'</span><div class="grow"><div class="gt-h"><b>'+esc(q.t)+'</b><small>'+cv+'</small></div><div class="track"><i style="width:'+pct+'%"></i></div></div>'+right+'</div>';
   }).join('')+'</div></section>';
@@ -3041,6 +3042,10 @@ function sheetMore(s){
   if(s.type==='tplimp')return hdr('Plan einlesen')+'<label class="field"><span>Code einfügen</span><textarea class="in ta" data-d="code" placeholder="GP1.…" aria-label="Plan-Code">'+esc(d.code)+'</textarea></label><button class="btn primary" data-act="tplimp-do">Plan einlesen</button>';
   if(s.type==='pause')return hdr('Pause einlegen')+'<p class="small muted" style="margin:0">Deine Wochenserie bleibt in dieser Zeit geschützt, und die Trainingserinnerungen pausieren.</p><div class="seg" role="group" aria-label="Art">'+['Urlaub','Krank'].map(k=>'<button data-act="pause-kind" data-v="'+k+'" aria-pressed="'+(d.kind===k)+'">'+k+'</button>').join('')+'</div><div class="g2"><label class="field"><span>Von</span><input class="in l" type="date" data-d="from" value="'+esc(d.from)+'"></label><label class="field"><span>Bis</span><input class="in l" type="date" data-d="to" value="'+esc(d.to)+'"></label></div><button class="btn primary" data-act="pause-save">Pause starten</button>';
   if(s.type==='cardio')return hdr('Cardio eintragen')+'<label class="field"><span>Datum</span><input class="in l" type="date" data-d="day" value="'+esc(d.day)+'"></label><label class="field"><span>Art</span><select class="sel" data-d="type">'+CARDIO.map(c=>'<option'+(c===d.type?' selected':'')+'>'+c+'</option>').join('')+'</select></label><div class="g2"><label class="field"><span>Dauer (Minuten)</span><input class="in l" inputmode="numeric" data-d="min" value="'+esc(d.min)+'"></label><label class="field"><span>Strecke (km, optional)</span><input class="in l" inputmode="decimal" data-d="km" value="'+esc(d.km)+'"></label></div><button class="btn primary" data-act="cardio-save">Speichern</button>';
+  if(s.type==='stepslink')return hdr('Schritte automatisch')+'<p style="margin:0">Upcurve holt deine Schritte über <b>Health Connect</b>. Das ist Androids Sammelstelle für Gesundheitsdaten. Dort landen die Schritte von:</p>'+
+    '<div class="chips wrap"><span class="pill">Google Fit</span><span class="pill">Samsung Health</span><span class="pill">Fitbit</span><span class="pill">Garmin Connect</span><span class="pill">Mi Fitness / Zepp</span><span class="pill">Pixel Watch</span></div>'+
+    '<div class="card stack"><b>So geht’s</b><ol class="small" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px"><li>Tippe unten auf „Verbinden“ und erlaube <b>Schritte</b> (gern auch Schlaf, Gewicht, Ruhepuls).</li><li>Bei <b>Google Fit</b>: In Fit unter Profil → Einstellungen → „Mit Health Connect synchronisieren“ einschalten.</li><li>Fertig. Die Schritte kommen beim Öffnen der App von selbst.</li></ol></div>'+
+    '<button class="btn primary block" data-act="steps-link-go">Verbinden</button><button class="btn ghost block" data-act="steps-open">Lieber von Hand eintragen</button>';
   if(s.type==='steps')return hdr('Schritte eintragen')+'<label class="field"><span>Datum</span><input class="in l" type="date" data-d="day" value="'+esc(d.day)+'"></label><label class="field"><span>Schritte (Gesamt für den Tag)</span><input class="in l" inputmode="numeric" data-d="n" value="'+esc(d.n)+'"></label><div class="chips">'+[1000,2000,5000].map(v=>'<button class="chip sm" data-act="steps-add" data-v="'+v+'">+'+fmt(v)+'</button>').join('')+'</div>'+(hcOn()?'':'<p class="small muted" style="margin:0">Tipp: Mit Health Connect (Einstellungen) kommen die Schritte automatisch aus deiner Uhr oder Schritt-App.</p>')+'<label class="field"><span>Tagesziel</span><input class="in l" inputmode="numeric" data-d="goal" value="'+esc(d.goal)+'"></label><button class="btn primary" data-act="steps-save">Speichern</button>';
   if(s.type==='lib')return hdr('Übungsbibliothek')+'<input class="in l" type="search" data-d="q" placeholder="Übung oder Muskel suchen" aria-label="Bibliothek durchsuchen" value="'+esc(d.q)+'"><div class="card" id="liblist">'+libListHtml(d.q)+'</div>';
   if(s.type==='exinfo')return infoSheet(d);
@@ -5073,6 +5078,8 @@ document.addEventListener('click',function(ev){
     case'hc-on':{const v=!hcOn();state.settings.hcOn=v;if(!v)state.settings.hc=false;save();if(v)hcRefresh().then(()=>renderSheets());renderSheets();break}
     case'hc-connect':hcConnect();break;
     case'hc-sync':hcSync({manual:true});break;
+    case'steps-link':ui.sheet={type:'stepslink'};renderSheets();break;
+    case'steps-link-go':state.settings.hcOn=true;save();ui.sheet=null;render();hcConnect();break;
     case'hc-settings':{const G=GN();if(G)G.hcSettings().catch(()=>toast('Health Connect konnte nicht geöffnet werden'));break}
     case'backups-open':openBackups();break;
     case'backup-load':loadBackup(el.dataset.n);break;
@@ -5236,7 +5243,7 @@ async function hcConnect(){
 async function hcSync(o){
   o=o||{};
   const G=GN();if(!G||!state||!state.settings.hc||!hcOn()||HC.busy)return;
-  if(!o.manual&&!o.force&&Date.now()-HC.last<20*60000)return;
+  if(!o.manual&&!o.force&&Date.now()-HC.last<5*60000)return;
   HC.busy=true;
   try{
     const r=await G.hcRead({days:o.manual?30:14});
@@ -5269,7 +5276,7 @@ async function hcSync(o){
 }
 function hcSection(sw){
   if(!GN())return'';
-  const tg='<div class="swrow"><div><b>Health Connect und Uhr</b><small class="muted" style="display:block">Schritte, Gewicht, Schlaf und Ruhepuls von Handy oder Uhr übernehmen.</small></div><button class="switch" role="switch" data-act="hc-on" aria-checked="'+hcOn()+'" aria-label="Health Connect und Uhr"></button></div>';
+  const tg='<div class="swrow"><div><b>Health Connect und Uhr</b><small class="muted" style="display:block">Schritte, Gewicht, Schlaf und Ruhepuls aus Google Fit, Samsung Health, Fitbit, Garmin oder deiner Uhr übernehmen.</small></div><button class="switch" role="switch" data-act="hc-on" aria-checked="'+hcOn()+'" aria-label="Health Connect und Uhr"></button></div>';
   if(!hcOn())return'<section><div class="label">Uhr und Gesundheitsdaten</div><div class="card stack">'+tg+'</div></section>';
   const on=state.settings.hc,g=HC.granted||{};
   const names=[['steps','Schritte'],['weight','Gewicht'],['sleep','Schlaf'],['rhr','Ruhepuls'],['workouts','Trainings eintragen']].filter(x=>g[x[0]]).map(x=>x[1]);
@@ -5348,7 +5355,7 @@ function trText(s){
 }
 /* Ganzer Text -> Text mit Zahlen als # -> in Teilstücke zerlegen (· , ( ) : …) und jedes ganz übersetzen.
    Erst ganz zum Schluss einzelne bekannte Wörter ersetzen. Markennamen bleiben. */
-const KEEP=/^(gymapp-.*|👣 #|Banner|Plasma|→ Gold|🏃 Cardio|# s|t|LEVEL|Quests|Up|curve|Upcurve|UPCURVE|Health Connect|Firebase|Google|Instagram|YouTube|TikTok|Spotify|Whey|HIIT|Push|Pull|Snack|Feedback|Okay|Level|Streak|Dips|Plank|Shrugs|Crunches|Kickbacks|Step-ups|Hyperextensions|Face Pulls)$/;
+const KEEP=/^(gymapp-.*|👣 #|Google Fit|Samsung Health|Fitbit|Garmin Connect|Pixel Watch|Mi Fitness \/ Zepp|# \/ # · auto|Banner|Plasma|→ Gold|🏃 Cardio|# s|t|LEVEL|Quests|Up|curve|Upcurve|UPCURVE|Health Connect|Firebase|Google|Instagram|YouTube|TikTok|Spotify|Whey|HIIT|Push|Pull|Snack|Feedback|Okay|Level|Streak|Dips|Plank|Shrugs|Crunches|Kickbacks|Step-ups|Hyperextensions|Face Pulls)$/;
 function trExact(t){
   const D=I18N.dict;
   if(D[t]!=null)return D[t];
