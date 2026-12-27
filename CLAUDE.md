@@ -1,29 +1,38 @@
-# Gym Tracker – Hinweise für Claude
+# Upcurve – Hinweise für Claude
 
 Antworte auf Deutsch: direkt, praktisch, kurz. Bei Training und Ernährung als ehrlicher Coach.
 
 ## Was das ist
 
-Eine Life-Manager-App fürs Handy: Planer/Kalender, Aufgaben, Training, Volleyball, Essen, Schlaf, Supplements, Schule, Arbeit, Fokus (Doomscroll-Sperre).
+Upcurve (früher Gym Tracker): reine Gym-App fürs Handy mit Training, Essen, Schlaf/Erholung, Supplements, Tages-Streak, Quests und Level. Planer, Aufgaben, Volleyball und Fokus-Sperre wurden in 2.0.0 entfernt, ihr Code in 2.1.0 (die alten Daten bleiben gespeichert und zählen für die Punkte). Freunde und gemeinsames Training laufen über das Firebase-Konto.
 
 - Android-App mit **Capacitor 6** (App-ID `de.gymtracker.app`), dazu eine **PWA** für iPhone unter https://toniammersee.github.io/Gym/
 - Alles liegt in `gym-tracker-app/`
 
 ## Aufbau
 
-- `www/index.html`: die ganze App in **einer Datei** (HTML + CSS + JS, ca. 4500 Zeilen, ein IIFE, kein Framework, kein Build-Schritt)
+- `www/index.html`: die ganze App in **einer Datei** (HTML + CSS + JS, ca. 4900 Zeilen, ein IIFE, kein Framework, kein Build-Schritt)
   - Zustand `state` in localStorage `satzbuch.v1`; `save()` speichert und synchronisiert
   - `render()` zeichnet die aktuelle Ansicht, `renderSheets()` die Bottom-Sheets (`ui.sheet={type,draft}`)
   - Ein delegierter Klick-Handler auf `[data-act]`; Präfixe: `sync-`, `pt-` (Trainingspartner), `fc-` (Fokus), `fd-` (Essen), dann der große `switch`
   - Eingaben in Sheets über `data-d`; Rückgängig über `undoSnap`/`offerUndo`/`UNDO_ACTS`
   - Helfer: `toast()`, `hdr()`, `esc`, `fmt`, `num`, `r1`, `RM()` (reduzierte Bewegung)
-  - Tabs: `TABS` (Planer, Training, Verlauf, Fortschritt, Erholung, Essen)
+  - Tabs: `TABS` in der Reihenfolge food, train, home (Mitte), recovery, profile; train hat Unter-Tabs Training/Verlauf/Fortschritt über `ui.trainTab`. Start immer auf `#home` (außer ein Training läuft). Alte Hashes `#life/#log/#progress` leiten über `TAB_ALIAS` um
+  - Einstellungen: Sheet `settings` mit Übersicht und Unterseiten über `ui.setPage` (Aktion `set-page`)
+  - Freunde (`fr-`): Block „Freunde über das Konto“; Freundesliste in `state.fl`, Zwischenspeicher `FR`. Gemeinsames Training (`pt-`) über `PT`, Einladungen mit Vorlage als Text (`tplStr`/`tplParse`), Vergleich nach dem Training in `w.ptCmp`
+  - Einrichtung beim ersten Start und fertige Pläne (`onb-`, `PLANS`, `installPlan`); Wochenrückblick in `scheduleLife()`
+  - Streak/Tagesziele/Kraft-Meilensteine/Prestige: Block „Upcurve:“ vor `vTrainMain()`; Punkte in `xpInfo()`. Alles wird aus den Daten berechnet, nichts extra gespeichert (außer `state.prestige`). Keine Quests mehr: `dayQuests()` liefert feste Tagesziele, `dayQuestXp()` zählt sie plus Wochenziel ab `GYM_SINCE`; alte Wochen-Quests sind vor `GYM_SINCE` eingefroren
+  - Level oben auf jeder Seite: `#lvtop`, gezeichnet in `lvTopPaint()` aus `render()`
+  - Übungskarte im Training: Details im ⋯-Sheet `exmenu` (`exMenuSheet`). Maschinen: `ex.ratio` (Übersetzung, gespeichert wird immer das echte Gewicht, Eingabe/Anzeige am Stapel) und `ex.mstep` (Plattengröße für den Vorschlag). Einseitig: eine Wdh-Zahl, `repsR` wird gleich gesetzt
+  - Beispieldaten nur noch mit `?demo=1` (für Tests); beim Laden ohne den Parameter werden `demo`-Einträge entfernt. Dunkel ist Standard (`settings.darkMig`)
+  - Mahlzeit-Fotos in IndexedDB (`gymtracker-photos`, id `m:<mealId>`, `kind:'meal'`), nicht synchronisiert; `meal.ph=1` markiert
+  - Widget (Android): `plugins/gym-native/.../UpcurveWidget.kt`, Daten per `GymNative.widgetUpdate()` aus `widgetPush()`; Schalter `settings.widget`. Health Connect nur mit `hcOn()`
 - `www/sw.js`: Service Worker (nur Web). Cache-Name `gt-v<Version>` bei jeder Version anheben
 - `www/firebase-config.js`: erzeugt von `node scripts/firebase-config.js` aus `google-services.json`
-- `i18n/en.tsv`: Englisch, Spalten `Deutsch<TAB>Englisch`; Zahlen im Text als `#`. Nach Änderungen `node scripts/build-lang.js` (erzeugt `www/lang-en.js`). Keine doppelten Schlüssel, Schlüssel nie mit `#` beginnen
-- `plugins/gym-native/`: eigenes Capacitor-Plugin (Kotlin): Pausentimer, Health Connect, Fokus-Sperre (`BlockService` = AccessibilityService)
+- `i18n/en.tsv`: Englisch, Spalten `Deutsch<TAB>Englisch`; Zahlen im Text als `#`. Nach Änderungen `node scripts/build-lang.js` (erzeugt `www/lang-en.js`). Keine doppelten Schlüssel. Kommentare sind Zeilen mit `#` am Anfang ohne Tab. Platzhalter: `#` für Zahlen, `{}` für Namen (Reihenfolge im Englischen gleich lassen)
+- `plugins/gym-native/`: eigenes Capacitor-Plugin (Kotlin): Pausentimer, Health Connect
 - `scripts/prepare-android.sh`: erzeugt den `android/`-Ordner (nicht eingecheckt) und setzt den festen Signaturschlüssel
-- `firestore.rules`: Sync unter `users/{uid}/gt/{head|c_*}`, Trainingspartner unter `partner/{code}/m/{uid}`. Firebase-Projekt `gymapp-55e4e`, Login per E-Mail/Passwort
+- `firestore.rules`: Sync unter `users/{uid}/gt/{head|c_*}`, Trainingspartner unter `partner/{code}/m/{uid}`, Freunde unter `codes/{code}` (Code → uid), `pub/{uid}` (öffentliches Profil ohne E-Mail) und `inv/{an}/f/{von}` (Anfragen und Einladungen). Regeln lokal testen: Firestore-Emulator-JAR aus `~/.cache/firebase/emulators` mit `--rules firestore.rules` starten und per REST mit unsignierten Tokens prüfen. Firebase-Projekt `gymapp-55e4e`, Login per E-Mail/Passwort
 
 ## Lokal entwickeln (schnellster Weg)
 
@@ -50,4 +59,3 @@ Testen mit Playwright (headless Chromium, Viewport 390×844, `locale: 'de-DE'`):
 
 1. **Handy-Updates ohne neue APK**: Android-App lädt die Oberfläche von der PWA-Adresse (Capacitor `server.url`), damit Web-Änderungen ohne Neuinstallation ankommen. Achtung: andere Adresse = anderer localStorage, vorher Sync/Export sicherstellen
 2. **Claude-Connector** (remote MCP-Server als Firebase-Funktion, Blaze-Tarif nötig): Login mit dem Gym-Tracker-Konto (OAuth), Lesen aller Daten, Schreiben von Essen, Wasser, Aufgaben/Terminen, Schlaf/Gewicht, Trainingsvorlagen. Liest/schreibt das Sync-Format in `users/{uid}/gt/*`
-3. **Übersichtlichere App**: Vorschlag 4 Tabs (Heute, Training mit Verlauf/Fortschritt, Essen, Mehr). Vorher fragen, was den Nutzer am meisten stört

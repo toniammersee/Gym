@@ -1,6 +1,39 @@
-# Gym Tracker
+# Upcurve
 
-Gym-Tracker und Lebens-Planer fürs Handy: Kalender, Aufgaben (Schule, Arbeit, Volleyball, Privat), Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Trainingsvergleich, Kalender, Fortschritt, Körpermaße, Erholung, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, App-Icon und Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Abzeichen, Fortschrittsfotos und Farbwahl.
+Gym-App fürs Handy (früher „Gym Tracker“): Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Verlauf und Trainingsvergleich, Fortschritt, Körpermaße, Erholung und Schlaf, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Tages-Streak, Level mit Prestige, Quests, Abzeichen, Fortschrittsfotos und Farbwahl.
+
+Neu in 2.2.0: **Punkte fürs Erreichen, schlankeres Training, Rangliste**
+
+- **Keine Quests mehr**: Punkte gibt es fürs Erreichen. Tagesziele (Training, Protein, Wasser, Supplements) und Wochenziel. Frühere Quest-Punkte bleiben erhalten.
+- **Heute**: „Zu erledigen“ steht ganz oben. **Level** mit Fortschritt oben auf jeder Seite.
+- **Übungskarten schlanker**: Verschieben, Austauschen, Superset, Einseitig und Notiz stecken im ⋯-Menü. Einseitige Übungen haben nur eine Wdh-Zahl (pro Seite).
+- **Maschinen**: Plattengröße und Übersetzung (z. B. Kabelzug 2:1) pro Übung. Du trägst ein, was am Stapel steht, die App rechnet das echte Gewicht.
+- **Pausenleiste** mit −15 s, +30 s und Überspringen. Steigerungs-Vorschlag nur noch als dezente Zeile.
+- **Design**: dunkel als Standard, einheitliche Karten. Keine Beispieldaten mehr.
+- **Freunde**: Rangliste nach Woche, Level oder Streak und eine kleine Zeile, wer zuletzt trainiert hat (abschaltbar).
+- **Meine Woche teilen** als Story-Bild, **Foto zu Mahlzeiten** (bleibt auf dem Gerät), **Widget** für den Startbildschirm (Android, optional).
+- **Health Connect und Uhr** nur, wenn in den Einstellungen eingeschaltet.
+
+Neu in 2.1.0: **Freunde, gemeinsam trainieren, aufgeräumte Einstellungen**
+
+- **Leiste neu**: Heute in der Mitte, Training links daneben, Profil ganz rechts. Die App startet immer auf Heute (außer ein Training läuft).
+- **Einstellungen** als übersichtliche Liste mit Unterseiten: Profil und Ziele, Training, Ernährung, Erinnerungen, Konto und Freunde, Aussehen und Sprache, Daten und Backup.
+- **Freunde über das Konto**: eigener Freundescode, Freunde sehen sich automatisch gegenseitig. Liste mit Level, Streak und Trainings der Woche, Vergleich Seite an Seite (Punkte, Streak, Volumen, Bestwerte).
+- **Zusammen trainieren**: Freund antippen, Vorlage wählen, Einladung geht raus. Der andere sieht sie auf Heute und tippt „Mitmachen“: sein Training startet mit derselben Vorlage und ist live verbunden. Übungen des Partners lassen sich auch später übernehmen.
+- **Vergleich nach dem Training**: Sätze, Volumen, Rekorde und bester Satz je gemeinsamer Übung, wird nachgeladen, solange der andere noch trainiert.
+- **Einrichtung beim ersten Start**: Name, Ziel, Gewicht und Trainingstage ergeben Kalorien, Protein, Wasser, Wochenziel und einen passenden Plan.
+- **Fertige Pläne**: Ganzkörper, Oberkörper/Unterkörper, Push/Pull/Beine.
+- **Wochenrückblick** am Sonntag um 19 Uhr als Benachrichtigung (App).
+- Alter Planer- und Fokus-Code entfernt.
+
+Neu in 2.0.0: **Upcurve, die reine Gym-App**
+
+- **Neuer Name und neue Tabs**: Heute, Training (mit Verlauf und Fortschritt), Essen, Erholung, Profil.
+- **Raus**: Planer mit Kalender, Aufgaben, Schule, Arbeit und Volleyball sowie die Fokus-Sperre. Die App braucht dadurch keine Bedienungshilfen- und Nutzungsdaten-Berechtigung mehr. Alte Einträge bleiben gespeichert und zählen weiter für deine Punkte.
+- **Tages-Streak** 🔥: Ein Tag zählt, wenn du trainierst oder an einem Ruhetag dein Proteinziel schaffst. Jede Woche mit erfülltem Wochenziel bringt einen Streak-Schutz ❄ (max. 2), der einen verpassten Tag rettet. Meilensteine bei 3, 7, 14, 30, 60, 100, 200 und 365 Tagen.
+- **Tages-Quests**: drei kleine Aufgaben pro Tag (Training, Proteinziel, Wasser, Mahlzeiten, Supplements, Schlaf, Gewicht) mit Tagesbonus.
+- **Kraft-Meilensteine** für Bankdrücken, Kniebeugen, Kreuzheben, Schulterdrücken, Langhantelrudern, Klimmzüge und Dips.
+- **Level bis 100** mit neuen Titeln, **Prestige** ab Level 50, neue Spind-Belohnungen (Flammenring, Prestige-Stern, Glut, Eis). Der Level-Aufstieg zeigt auch neue Streak- und Kraft-Meilensteine.
 
 Neu in 1.14.1: **Fester Signaturschlüssel.** Ab dieser Version lassen sich Updates einfach über die installierte App installieren. Einmalig muss die alte Version deinstalliert werden (vorher synchronisieren oder exportieren).
 

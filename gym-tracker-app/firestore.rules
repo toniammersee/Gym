@@ -22,8 +22,41 @@ rules_version = '2';
 //     - cheer: int, 0..100000    Zähler fürs Anfeuern
 //     - ts:    int, > 0          Zeitpunkt der letzten Änderung (Client, ms)
 //     - fin:   bool              Training beendet
+//     - tpl:   string, <= 1500   (optional) Übungen als Vorlage "Name*Sätze*Wdh|..."
+//     - top:   string, <= 600    (optional) bester Satz je Übung für den Vergleich
 //   Es gibt kein Dokument partner/{code}; die Sammlung partner ist nicht auflistbar.
 //   Keine E-Mail oder andere private Daten in partner/*.
+//
+// Sammlung: codes/{code}   (Freundescode -> Konto)
+//   code: 8 Zeichen wie oben
+//   - u: string, 1..128   Auth-UID des Besitzers (= Ersteller, unveränderlich)
+//   Nur einzeln abrufbar (kein Auflisten), nie änderbar oder löschbar.
+//
+// Sammlung: pub/{uid}   (öffentliches Profil für Freunde, keine E-Mail)
+//   - n:    string, 1..24      Anzeigename
+//   - code: string             eigener Freundescode (codes/{code}.u muss uid sein)
+//   - lv:   int, 1..1000       Level
+//   - xp:   int, 0..1e9        Punkte
+//   - ps:   int, 0..100        Prestige
+//   - st:   int, 0..100000     aktuelle Streak (Tage)
+//   - sb:   int, 0..100000     längste Streak
+//   - wk:   int, 0..100        Trainings diese Woche
+//   - wv:   int, 0..1e8        Volumen diese Woche (kg)
+//   - wg:   int, 1..14         Wochenziel
+//   - pr:   string, <= 600     Bestwerte "id:wert;..."
+//   - lt:   string, <= 80, optional  letztes Training "JJJJ-MM-TT|Name|Volumen"
+//   - ts:   int, > 0           letzte Änderung (Client, ms)
+//   Nur einzeln abrufbar (kein Auflisten aller Nutzer).
+//
+// Sammlung: inv/{an}/f/{von}   (Freundschaftsanfrage oder Einladung zum Training)
+//   von: Auth-UID des Absenders (jeder schreibt nur unter seiner eigenen UID)
+//   - k:    'f' (Freund) oder 't' (Training)
+//   - n:    string, 1..24      Name des Absenders
+//   - code: string             '' oder Partner-Code
+//   - tpl:  string, <= 1500    Vorlage des Absenders
+//   - tn:   string, <= 40      Name des Trainings
+//   - ts:   int, > 0
+//   Lesen nur der Empfänger; löschen Empfänger oder Absender.
 //
 // Alles andere ist verboten (Standard: kein Zugriff).
 // ===============================================================
@@ -70,7 +103,9 @@ service cloud.firestore {
 
     function isValidMember(d) {
       return d.keys().hasAll(['n', 'ex', 'last', 'sets', 'vol', 'prs', 'feed', 'cheer', 'ts', 'fin'])
-        && d.keys().hasOnly(['n', 'ex', 'last', 'sets', 'vol', 'prs', 'feed', 'cheer', 'ts', 'fin'])
+        && d.keys().hasOnly(['n', 'ex', 'last', 'sets', 'vol', 'prs', 'feed', 'cheer', 'ts', 'fin', 'tpl', 'top'])
+        && (!('tpl' in d) || (d.tpl is string && d.tpl.size() <= 1500))
+        && (!('top' in d) || (d.top is string && d.top.size() <= 600))
         && d.n is string && d.n.size() >= 1 && d.n.size() <= 24
         && d.ex is string && d.ex.size() <= 60
         && d.last is string && d.last.size() <= 40
@@ -90,6 +125,63 @@ service cloud.firestore {
       allow create, update: if isOwner(memberId) && validCode(code)
         && isValidMember(request.resource.data);
       allow delete: if isOwner(memberId) && validCode(code);
+    }
+
+    // ---------- Freunde ----------
+    function isValidCodeDoc(d) {
+      return d.keys().hasOnly(['u']) && d.keys().hasAll(['u'])
+        && d.u is string && d.u == request.auth.uid;
+    }
+
+    match /codes/{code} {
+      allow get: if isAuthenticated() && validCode(code);
+      // Anlegen nur für sich selbst; danach unveränderlich.
+      allow create: if isAuthenticated() && validCode(code)
+        && isValidCodeDoc(request.resource.data);
+    }
+
+    function isValidPub(uid, d) {
+      return d.keys().hasAll(['n', 'code', 'lv', 'xp', 'ps', 'st', 'sb', 'wk', 'wv', 'wg', 'pr', 'ts'])
+        && d.keys().hasOnly(['n', 'code', 'lv', 'xp', 'ps', 'st', 'sb', 'wk', 'wv', 'wg', 'pr', 'ts', 'lt'])
+        // Optional: letztes Training "JJJJ-MM-TT|Name|Volumen" für den kleinen Freunde-Feed
+        && (!('lt' in d) || (d.lt is string && d.lt.size() <= 80))
+        && d.n is string && d.n.size() >= 1 && d.n.size() <= 24
+        && d.code is string && validCode(d.code)
+        // Der Code muss wirklich diesem Konto gehören.
+        && get(/databases/$(database)/documents/codes/$(d.code)).data.u == uid
+        && d.lv is int && d.lv >= 1 && d.lv <= 1000
+        && d.xp is int && d.xp >= 0 && d.xp <= 1000000000
+        && d.ps is int && d.ps >= 0 && d.ps <= 100
+        && d.st is int && d.st >= 0 && d.st <= 100000
+        && d.sb is int && d.sb >= 0 && d.sb <= 100000
+        && d.wk is int && d.wk >= 0 && d.wk <= 100
+        && d.wv is int && d.wv >= 0 && d.wv <= 100000000
+        && d.wg is int && d.wg >= 1 && d.wg <= 14
+        && d.pr is string && d.pr.size() <= 600
+        && d.ts is int && d.ts > 0;
+    }
+
+    match /pub/{uid} {
+      allow get: if isAuthenticated();
+      allow create, update: if isOwner(uid) && isValidPub(uid, request.resource.data);
+      allow delete: if isOwner(uid);
+    }
+
+    function isValidInv(d) {
+      return d.keys().hasAll(['k', 'n', 'code', 'tpl', 'tn', 'ts'])
+        && d.keys().hasOnly(['k', 'n', 'code', 'tpl', 'tn', 'ts'])
+        && d.k in ['f', 't']
+        && d.n is string && d.n.size() >= 1 && d.n.size() <= 24
+        && d.code is string && (d.code == '' || validCode(d.code))
+        && d.tpl is string && d.tpl.size() <= 1500
+        && d.tn is string && d.tn.size() <= 40
+        && d.ts is int && d.ts > 0;
+    }
+
+    match /inv/{to}/f/{from} {
+      allow read: if isOwner(to);
+      allow create, update: if isOwner(from) && from != to && isValidInv(request.resource.data);
+      allow delete: if isOwner(to) || isOwner(from);
     }
   }
 }
