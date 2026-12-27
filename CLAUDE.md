@@ -4,27 +4,30 @@ Antworte auf Deutsch: direkt, praktisch, kurz. Bei Training und Ernährung als e
 
 ## Was das ist
 
-Upcurve (früher Gym Tracker): reine Gym-App fürs Handy mit Training, Essen, Schlaf/Erholung, Supplements, Tages-Streak, Quests und Level. Planer, Aufgaben, Volleyball und Fokus-Sperre wurden in 2.0.0 entfernt (Daten bleiben gespeichert und zählen für die Punkte; der alte Code dafür steckt noch inaktiv in `index.html`).
+Upcurve (früher Gym Tracker): reine Gym-App fürs Handy mit Training, Essen, Schlaf/Erholung, Supplements, Tages-Streak, Quests und Level. Planer, Aufgaben, Volleyball und Fokus-Sperre wurden in 2.0.0 entfernt, ihr Code in 2.1.0 (die alten Daten bleiben gespeichert und zählen für die Punkte). Freunde und gemeinsames Training laufen über das Firebase-Konto.
 
 - Android-App mit **Capacitor 6** (App-ID `de.gymtracker.app`), dazu eine **PWA** für iPhone unter https://toniammersee.github.io/Gym/
 - Alles liegt in `gym-tracker-app/`
 
 ## Aufbau
 
-- `www/index.html`: die ganze App in **einer Datei** (HTML + CSS + JS, ca. 4500 Zeilen, ein IIFE, kein Framework, kein Build-Schritt)
+- `www/index.html`: die ganze App in **einer Datei** (HTML + CSS + JS, ca. 4900 Zeilen, ein IIFE, kein Framework, kein Build-Schritt)
   - Zustand `state` in localStorage `satzbuch.v1`; `save()` speichert und synchronisiert
   - `render()` zeichnet die aktuelle Ansicht, `renderSheets()` die Bottom-Sheets (`ui.sheet={type,draft}`)
   - Ein delegierter Klick-Handler auf `[data-act]`; Präfixe: `sync-`, `pt-` (Trainingspartner), `fc-` (Fokus), `fd-` (Essen), dann der große `switch`
   - Eingaben in Sheets über `data-d`; Rückgängig über `undoSnap`/`offerUndo`/`UNDO_ACTS`
   - Helfer: `toast()`, `hdr()`, `esc`, `fmt`, `num`, `r1`, `RM()` (reduzierte Bewegung)
-  - Tabs: `TABS` (home=Heute, train=Training mit Unter-Tabs Training/Verlauf/Fortschritt über `ui.trainTab`, food, recovery, profile); alte Hashes `#life/#log/#progress` leiten über `TAB_ALIAS` um
+  - Tabs: `TABS` in der Reihenfolge food, train, home (Mitte), recovery, profile; train hat Unter-Tabs Training/Verlauf/Fortschritt über `ui.trainTab`. Start immer auf `#home` (außer ein Training läuft). Alte Hashes `#life/#log/#progress` leiten über `TAB_ALIAS` um
+  - Einstellungen: Sheet `settings` mit Übersicht und Unterseiten über `ui.setPage` (Aktion `set-page`)
+  - Freunde (`fr-`): Block „Freunde über das Konto“; Freundesliste in `state.fl`, Zwischenspeicher `FR`. Gemeinsames Training (`pt-`) über `PT`, Einladungen mit Vorlage als Text (`tplStr`/`tplParse`), Vergleich nach dem Training in `w.ptCmp`
+  - Einrichtung beim ersten Start und fertige Pläne (`onb-`, `PLANS`, `installPlan`); Wochenrückblick in `scheduleLife()`
   - Streak/Tages-Quests/Kraft-Meilensteine/Prestige: Block „Upcurve:“ vor `vTrainMain()`; Punkte in `xpInfo()`. Alles wird aus den Daten berechnet, nichts extra gespeichert (außer `state.prestige`)
 - `www/sw.js`: Service Worker (nur Web). Cache-Name `gt-v<Version>` bei jeder Version anheben
 - `www/firebase-config.js`: erzeugt von `node scripts/firebase-config.js` aus `google-services.json`
 - `i18n/en.tsv`: Englisch, Spalten `Deutsch<TAB>Englisch`; Zahlen im Text als `#`. Nach Änderungen `node scripts/build-lang.js` (erzeugt `www/lang-en.js`). Keine doppelten Schlüssel, Schlüssel nie mit `#` beginnen
 - `plugins/gym-native/`: eigenes Capacitor-Plugin (Kotlin): Pausentimer, Health Connect
 - `scripts/prepare-android.sh`: erzeugt den `android/`-Ordner (nicht eingecheckt) und setzt den festen Signaturschlüssel
-- `firestore.rules`: Sync unter `users/{uid}/gt/{head|c_*}`, Trainingspartner unter `partner/{code}/m/{uid}`. Firebase-Projekt `gymapp-55e4e`, Login per E-Mail/Passwort
+- `firestore.rules`: Sync unter `users/{uid}/gt/{head|c_*}`, Trainingspartner unter `partner/{code}/m/{uid}`, Freunde unter `codes/{code}` (Code → uid), `pub/{uid}` (öffentliches Profil ohne E-Mail) und `inv/{an}/f/{von}` (Anfragen und Einladungen). Regeln lokal testen: Firestore-Emulator-JAR aus `~/.cache/firebase/emulators` mit `--rules firestore.rules` starten und per REST mit unsignierten Tokens prüfen. Firebase-Projekt `gymapp-55e4e`, Login per E-Mail/Passwort
 
 ## Lokal entwickeln (schnellster Weg)
 

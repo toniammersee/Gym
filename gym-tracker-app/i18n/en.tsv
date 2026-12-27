@@ -1739,7 +1739,7 @@ Als App installieren	Install as an app
 Tippe unten in Safari auf	In Safari, tap
 und dann auf	and then
 „Zum Home-Bildschirm“	"Add to Home Screen"
-. Dann läuft Gym Tracker im Vollbild, auch ohne Internet, und deine Daten bleiben sicher gespeichert.	. Gym Tracker then runs full screen, even offline, and your data stays safely stored.
+. Dann läuft Upcurve im Vollbild, auch ohne Internet, und deine Daten bleiben sicher gespeichert.	. Upcurve then runs full screen, even offline, and your data stays safely stored.
 Kamera wird gestartet …	Starting camera …
 Tagebuch	Diary
 Noch nichts eingetragen	Nothing logged yet
@@ -1846,3 +1846,110 @@ Frühere Bereiche: Volleyball	Former sections: volleyball
 Frühere Bereiche: Aufgaben	Former sections: tasks
 Punkte aus Training, Rekorden, Quests, Streak, Kraft-Meilensteinen, Zielen, Abzeichen und Ernährung. Details stehen oben unter „Woher kommen meine Punkte?“.	Points from training, records, quests, streak, strength milestones, goals, badges and nutrition. Details are above under "Where do my points come from?".
 ⚙︎ Einstellungen	⚙︎ Settings
+Überspringen	Skip
+Willkommen bei Upcurve	Welcome to Upcurve
+Vier kurze Angaben, dann passen Ziele, Wochenziel und Trainingsplan zu dir. Alles lässt sich später in den Einstellungen ändern.	Four quick answers and your goals, weekly target and training plan will fit you. You can change everything later in Settings.
+Wie heißt du?	What's your name?
+Name für dich und deine Freunde	Name for you and your friends
+Dein Ziel	Your goal
+Abnehmen	Lose weight
+Fett verlieren, Kraft halten	Lose fat, keep strength
+Fit bleiben	Stay fit
+Gewicht halten, stärker werden	Keep weight, get stronger
+Muskeln aufbauen	Build muscle
+Mehr Masse und Kraft	More size and strength
+Körpergewicht (kg)	Body weight (kg)
+Wie oft willst du pro Woche trainieren?	How often do you want to train per week?
+Trainingsplan	Training plan
+Ganzkörper	Full body
+Oberkörper / Unterkörper	Upper / lower
+Push / Pull / Beine	Push / pull / legs
+Eigene Vorlagen	My own templates
+Ich baue meine Pläne selbst	I'll build my own plans
+#× pro Woche · Einsteiger, wenig Zeit	#× per week · beginners, little time
+#× pro Woche · Fortgeschrittene Einsteiger	#× per week · advanced beginners
+#–#× pro Woche · Fortgeschrittene, viel Volumen	#–#× per week · advanced, lots of volume
+Deine Startwerte	Your starting values
+# kcal · # g Protein · # ml Wasser · # Trainings pro Woche	# kcal · # g protein · # ml water · # workouts per week
+Los geht’s	Let's go
+Alles eingerichtet. Viel Erfolg!	All set. Good luck!
+Ganzkörper A	Full body A
+Ganzkörper B	Full body B
+Oberkörper A	Upper A
+Oberkörper B	Upper B
+Unterkörper A	Lower A
+Unterkörper B	Lower B
+Ganzkörper A:	Full body A:
+Ganzkörper B:	Full body B:
+Oberkörper A:	Upper A:
+Oberkörper B:	Upper B:
+Unterkörper A:	Lower A:
+Unterkörper B:	Lower B:
+Push:	Push:
+Pull:	Pull:
+Beine:	Legs:
+Start: Ganzkörper A	Start: Full body A
+Fertige Pläne	Ready-made plans
+Fügt die Vorlagen zu deinen hinzu. Gleichnamige Vorlagen werden ersetzt.	Adds the templates to yours. Templates with the same name are replaced.
+# Vorlagen hinzugefügt	# templates added
+Profil und Ziele	Profile and goals
+Name, Wochenziel, Kalorien und Protein	Name, weekly goal, calories and protein
+Pausen, Ton, Übungen, Pläne	Rest, sound, exercises, plans
+Ziele, Lebensmittel, Supplements	Goals, foods, supplements
+Erinnerungen	Reminders
+Wochenplan und Hinweise	Weekly plan and notifications
+Konto und Freunde	Account and friends
+Synchronisierung, Freunde	Sync, friends
+Synchronisierung, Freunde, Health Connect	Sync, friends, Health Connect
+Aussehen und Sprache	Look and language
+Hell, dunkel, Farbe, Sprache	Light, dark, colour, language
+Daten und Backup	Data and backup
+Sichern, einlesen, exportieren	Back up, import, export
+‹ Einstellungen	‹ Settings
+Name	Name
+noch keiner	none yet
+Ändern	Change
+Wochenziel	Weekly goal
+# Trainings pro Woche	# workouts per week
+Kalorien, Protein und Wasser	Calories, protein and water
+Einrichtung neu durchgehen	Run setup again
+Listen und Pläne	Lists and plans
+Equipment	Equipment
+Wochenplan und Trainings-Erinnerung	Weekly plan and workout reminder
+Wochenrückblick am Sonntag	Weekly recap on Sunday
+Trainings, Streak und Protein-Schnitt der Woche als Benachrichtigung um # Uhr.	Workouts, streak and average protein of the week as a notification at # pm.
+Synchronisierung: an (	Sync: on (
+Deine Woche bei Upcurve	Your week at Upcurve
+Wochenziel geschafft: 	Weekly goal reached: 
+Mit einem Konto siehst du Level, Streak und Trainings deiner Freunde live und könnt zusammen trainieren.	With an account you see your friends' level, streak and workouts live and can train together.
++ Hinzufügen	+ Add
+Noch keine Freunde. Tippe auf „Hinzufügen“ und schick deinen Code.	No friends yet. Tap "Add" and send your code.
+Für Freunde brauchst du ein Konto (Synchronisierung). Dein Freund braucht auch eins.	Friends need an account (sync). Your friend needs one too.
+Dein Name	Your name
+So sehen dich deine Freunde	How your friends see you
+Dein Freundescode	Your friend code
+Code von einem Freund	A friend's code
+Dein Freund sieht dich danach automatisch auch. Geteilt werden nur Name, Level, Punkte, Streak, Trainings und Volumen dieser Woche und deine Bestwerte bei den großen Übungen.	Your friend will automatically see you too. Only name, level, points, streak, this week's workouts and volume and your best lifts on the big exercises are shared.
+# hinzugefügt	# added
+Der Freundescode hat # Zeichen.	The friend code has # characters.
+Das ist dein eigener Code.	That's your own code.
+Zu diesem Code gibt es kein Konto.	There's no account for this code.
+Ist schon in deiner Liste.	Already in your list.
+Kein freier Code gefunden. Versuch es nochmal.	No free code found. Please try again.
+Einladung gesendet	Invite sent
+Mitmachen	Join
+Ablehnen	Decline
+Zusammen trainieren	Train together
+👥 Zusammen trainieren	👥 Train together
+Aus Freunden entfernen	Remove from friends
+Längste Streak	Longest streak
+Trainings diese Woche	Workouts this week
+Volumen diese Woche	Volume this week
+Grün ist jeweils vorne. Bestwerte: schwerstes Gewicht bzw. meiste Wiederholungen.	Green is ahead. Bests: heaviest weight or most reps.
+Welches Training macht ihr? 	Which workout are you doing? 
+Freund einladen	Invite a friend
+Einladen	Invite
+Gemeinsames Training	Joint workout
+Übungen übernommen	exercises added
+Alle Übungen hast du schon	You already have all exercises
+Wochenziel geschafft	Weekly goal reached

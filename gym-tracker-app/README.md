@@ -2,6 +2,18 @@
 
 Gym-App fürs Handy (früher „Gym Tracker“): Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Verlauf und Trainingsvergleich, Fortschritt, Körpermaße, Erholung und Schlaf, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Tages-Streak, Level mit Prestige, Quests, Abzeichen, Fortschrittsfotos und Farbwahl.
 
+Neu in 2.1.0: **Freunde, gemeinsam trainieren, aufgeräumte Einstellungen**
+
+- **Leiste neu**: Heute in der Mitte, Training links daneben, Profil ganz rechts. Die App startet immer auf Heute (außer ein Training läuft).
+- **Einstellungen** als übersichtliche Liste mit Unterseiten: Profil und Ziele, Training, Ernährung, Erinnerungen, Konto und Freunde, Aussehen und Sprache, Daten und Backup.
+- **Freunde über das Konto**: eigener Freundescode, Freunde sehen sich automatisch gegenseitig. Liste mit Level, Streak und Trainings der Woche, Vergleich Seite an Seite (Punkte, Streak, Volumen, Bestwerte).
+- **Zusammen trainieren**: Freund antippen, Vorlage wählen, Einladung geht raus. Der andere sieht sie auf Heute und tippt „Mitmachen“: sein Training startet mit derselben Vorlage und ist live verbunden. Übungen des Partners lassen sich auch später übernehmen.
+- **Vergleich nach dem Training**: Sätze, Volumen, Rekorde und bester Satz je gemeinsamer Übung, wird nachgeladen, solange der andere noch trainiert.
+- **Einrichtung beim ersten Start**: Name, Ziel, Gewicht und Trainingstage ergeben Kalorien, Protein, Wasser, Wochenziel und einen passenden Plan.
+- **Fertige Pläne**: Ganzkörper, Oberkörper/Unterkörper, Push/Pull/Beine.
+- **Wochenrückblick** am Sonntag um 19 Uhr als Benachrichtigung (App).
+- Alter Planer- und Fokus-Code entfernt.
+
 Neu in 2.0.0: **Upcurve, die reine Gym-App**
 
 - **Neuer Name und neue Tabs**: Heute, Training (mit Verlauf und Fortschritt), Essen, Erholung, Profil.
