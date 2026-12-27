@@ -45,6 +45,9 @@ rules_version = '2';
 //   - wg:   int, 1..14         Wochenziel
 //   - pr:   string, <= 600     Bestwerte "id:wert;..."
 //   - lt:   string, <= 80, optional  letztes Training "JJJJ-MM-TT|Name|Volumen"
+//   - av:   string, <= 30000, optional  Profilbild "data:image/jpeg;base64,..." oder leer
+//   - cs:   string, <= 80, optional  Aussehen "Rahmen|Banner|Titel"
+//   - lh:   string, <= 1500, optional  Monatsbestwerte "bench:2601=80,...;squat:..."
 //   - ts:   int, > 0           letzte Änderung (Client, ms)
 //   Nur einzeln abrufbar (kein Auflisten aller Nutzer).
 //
@@ -142,9 +145,15 @@ service cloud.firestore {
 
     function isValidPub(uid, d) {
       return d.keys().hasAll(['n', 'code', 'lv', 'xp', 'ps', 'st', 'sb', 'wk', 'wv', 'wg', 'pr', 'ts'])
-        && d.keys().hasOnly(['n', 'code', 'lv', 'xp', 'ps', 'st', 'sb', 'wk', 'wv', 'wg', 'pr', 'ts', 'lt'])
+        && d.keys().hasOnly(['n', 'code', 'lv', 'xp', 'ps', 'st', 'sb', 'wk', 'wv', 'wg', 'pr', 'ts', 'lt', 'av', 'cs', 'lh'])
         // Optional: letztes Training "JJJJ-MM-TT|Name|Volumen" für den kleinen Freunde-Feed
         && (!('lt' in d) || (d.lt is string && d.lt.size() <= 80))
+        // Optional: Profilbild als kleines JPEG (Data-URL) und Aussehen "Rahmen|Banner|Titel"
+        && (!('av' in d) || (d.av is string && d.av.size() <= 30000
+              && (d.av == '' || d.av.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$'))))
+        && (!('cs' in d) || (d.cs is string && d.cs.size() <= 80))
+        // Optional: Monatsbestwerte der großen Übungen "bench:2601=80,…;squat:…" für Kopf an Kopf
+        && (!('lh' in d) || (d.lh is string && d.lh.size() <= 1500))
         && d.n is string && d.n.size() >= 1 && d.n.size() <= 24
         && d.code is string && validCode(d.code)
         // Der Code muss wirklich diesem Konto gehören.
