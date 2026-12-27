@@ -2,6 +2,14 @@
 
 Gym-App fürs Handy (früher „Gym Tracker“): Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Verlauf und Trainingsvergleich, Fortschritt, Körpermaße, Erholung und Schlaf, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Tages-Streak, Level mit Prestige, Quests, Abzeichen, Fortschrittsfotos und Farbwahl.
 
+Neu in 2.6.0: **Profil und Spind neu, Bild zuschneiden, Einstellungen aufgeräumt**
+
+- **Profilbild zuschneiden**: verschieben, zoomen, drehen. Profil direkt am Kopf bearbeiten (Bild, Name, Titel).
+- **Profil aufgeräumt**: Level im Kopf, Reiter Übersicht / Erfolge / Spind; die Abzeichen-Sammlung ist raus (Punkte bleiben).
+- **Spind neu**: Vorschau gesperrter Teile, Seltenheit (Gewöhnlich bis Legendär), neue animierte Rahmen und Banner, Aura, Namensfarbe (auch für Freunde sichtbar), eigene Effekte für Abhaken, Rekord und Level-Aufstieg, Saison-Teile, Sets.
+- **Kreatin & Supplements** direkt auf Heute abhaken.
+- **Einstellungen** in 5 Gruppen, Versionsnummer und „Was ist neu“.
+
 Neu in 2.5.0: **Erholung neu, Vorher/Nachher, Profilbild repariert**
 
 - **Erholung komplett neu**: Erholungswert von 0 bis 100 mit klarer Ansage (hart, normal, locker) und dem passenden Training für heute.
