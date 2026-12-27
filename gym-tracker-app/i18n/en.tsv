@@ -169,7 +169,7 @@ Magerquark	Low-fat quark
 Hüttenkäse	Cottage cheese
 Hähnchenbrust	Chicken breast
 Ei	Egg
-Thunfisch (Dose, im Saft)	Tuna (canned in water)
+Thunfisch (Dose, im Saft)	Tuna (canned, in water)
 Lachs	Salmon
 Reis, gekocht	Rice, cooked
 Nudeln, gekocht	Pasta, cooked
@@ -261,7 +261,7 @@ Sätze ·	sets ·
 Bereich	Section
 Kraft	Strength
 Körper	Body
-Punkte	Points
+Punkte	points
 Punkte bis Level	points to level
 Punkte diese Woche	points this week
 Wochen Serie	week streak
@@ -367,7 +367,7 @@ Neues Level erreicht	New level reached
 Neue Bestwerte	New bests
 Trainierte Muskeln	Muscles trained
 trainierte Muskeln	muscles trained
-Kräftige Farbe: Hauptmuskel. Blasse Farbe: arbeitet nebenbei mit.	Strong colour: main muscle. Pale colour: works along.
+Kräftige Farbe: Hauptmuskel. Blasse Farbe: arbeitet nebenbei mit.	Strong colour: main muscle. Pale colour: also involved.
 Noch zu wenig Verlauf für eine Auswertung. Nach ein paar Trainings werden die Hinweise genauer.	Not enough history for an analysis yet. After a few workouts the tips get more precise.
 Als Vorlage speichern	Save as template
 Fertig	Done
@@ -1394,8 +1394,6 @@ Körper heute	Body today
 + Termin	+ Event
 + Aufgabe	+ Task
 Aufgaben	Tasks
-Kalender	Calendar
-Diese Woche	This week
 Prüfungen & Abgaben	Exams & deadlines
 Prüfung	Exam
 Abgabe	Deadline
@@ -1423,8 +1421,6 @@ Wiederholen bis	Repeat until
 Wiederholen	Repeat
 Beginn (leer = ganztags)	Start (empty = all day)
 Ende	End
-Bereich	Area
-Erinnerung	Reminder
 Keine	None
 Zur Startzeit	At start time
 15 Min. vorher	15 min before
@@ -1438,7 +1434,6 @@ Hoch	High
 Fällig am	Due on
 Überfällig	Overdue
 Nächste 7 Tage	Next 7 days
-Später	Later
 Ohne Datum	No date
 Erledigt	Done
 Erledigte löschen	Delete done
@@ -1474,14 +1469,12 @@ Offline	Offline
 Handy und Tablet	Phone and tablet
 Synchronisierung einrichten	Set up sync
 Synchronisierung: an	Sync: on
-Übernehmen	Apply
 firebaseConfig hier einfügen	Paste firebaseConfig here
 Anmelden	Sign in
 Konto erstellen	Create account
 Abmelden	Sign out
 Angemeldet	Signed in
 Konto erstellt	Account created
-Jetzt abgleichen	Sync now
 Gleicht ab…	Syncing…
 Noch nicht abgeglichen.	Not synced yet.
 Passwort (mind. 6 Zeichen)	Password (at least 6 characters)
@@ -1824,9 +1817,8 @@ Essen ›	Food ›
 Kraft-Meilensteine	Strength milestones
 noch nichts	nothing yet
 Nächster: # kg (+# Punkte)	Next: # kg (+# points)
-Nächster: # Wdh. (+# Punkte)	Next: # reps (+# points)
+Nächster: # Wdh. (+# Punkte)	Next: # rep(s) (+# points)
 Alle geschafft 🏆	All done 🏆
-# von #	# of #
 erledigt	done
 offen	open
 Du kannst wieder bei Level # starten und bekommst einen Prestige-Stern. Abzeichen, Spind und Rekorde bleiben.	You can start again at level # and earn a prestige star. Badges, locker and records stay.
@@ -1953,3 +1945,60 @@ Gemeinsames Training	Joint workout
 Übungen übernommen	exercises added
 Alle Übungen hast du schon	You already have all exercises
 Wochenziel geschafft	Weekly goal reached
+Kalorien	Calories
+Level #, # Punkte	Level #, # points
+# Punkte	# points
+· # Punkte	· # points
+# Punkte bis Level #	# points to level #
+# bis Level # · # Wochen Serie	# to level # · #-week run
+# Wochen Serie	#-week run
+# Wochen Serie · #/# diese Woche	#-week run · #/# this week
+Seit # Wochen trainierst du mindestens zweimal pro Woche ohne leichte Woche.	You've trained at least twice a week for # weeks without a light week.
+zuletzt {}	last {}
+Geschätztes #RM von {}	Estimated #RM for {}
+Geschätztes #RM pro Training	Estimated #RM per workout
+Ø # Trainings pro Woche (letzte # Wochen)	Avg # workouts per week (last # weeks)
+noch # kg bis {}	# kg to {}
+Grobe Richtwerte aus bekannten Kraftstandards, gerechnet mit # kg Körpergewicht. Sie sind eine Orientierung, kein Urteil.	Rough guide values from common strength standards, based on # kg body weight. A reference point, not a verdict.
+Noch zu wenig Daten (# Trainings mit Essens-Eintrag am Vortag). Trag Mahlzeiten ein: Ab je drei Trainings mit hoher und niedriger Zufuhr vergleicht die App für dich.	Not enough data yet (# workouts with food logged the day before). Log your meals: once there are three workouts each with high and low intake, the app compares them for you.
+nebenbei	secondary
+# neuer Bestwert: {}. Dein Fortschritt ist messbar.	# new best: {}. Your progress is measurable.
+# neue Bestwerte: {}. Dein Fortschritt ist messbar.	# new bests: {}. Your progress is measurable.
+Volumen etwa wie beim letzten „{}“. Für Fortschritt steigere nächstes Mal bei einer Übung das Gewicht oder eine Wiederholung.	Volume about the same as your last "{}". To progress, add weight or one rep on one exercise next time.
+{}: alle Sätze mit # oder mehr Wdh. geschafft. Nächstes Mal # kg probieren.	{}: all sets done with # or more reps. Try # kg next time.
+{}: erst # Sätze in # Tagen. Für Muskelaufbau gelten # bis # pro Woche. Du kannst noch # bis # ergänzen.	{}: only # sets in # days. For muscle growth aim for # to # per week. You can add # to # more.
+{} in ca. # Std.	{} in about # h
+Dieselben Muskeln wieder trainieren frühestens am {} ab # Uhr.	Train the same muscles again from {} at # at the earliest.
+{}, {} laut Wochenplan.	{}: {} per your weekly plan.
+einseitig	single-side
+Gesamt # kg mit # kg Stange.	Total # kg with a # kg bar.
+kg zuletzt, {}	kg last time, {}
+Trag Läufe, Radfahrten oder deine Schritte ein. Die Schritte trägst du von Hand ein.	Log runs, rides or your steps. Steps are entered by hand.
+Stand {}. Die Änderung gilt gegenüber der Messung davor.	As of {}. The change is compared with the previous measurement.
+💡 Was passt noch?	💡 What still fits?
+🎯 Ziele	🎯 Goals
+🥫 Lebensmittel	🥫 Foods
+Dir fehlen noch # g Protein	You still need # g protein
+{} # g · # g P	{}: # g · # g P
+Fasten starten (# h)	Start fast (# h)
+# von # Einträgen haben diese Angaben. Per Barcode oder Online-Suche kommen sie automatisch mit.	# of # entries have this info. It's added automatically via barcode or online search.
+erholt	recovered
+bereit	ready
+Bereit: {}.	Ready: {}.
+Letzte # Tage	Last # days
+noch # Tag	# day left
+noch # Tage	# days left
+# von # freigeschaltet	# of # unlocked
+Wochenziel: # Trainings pro Woche	Weekly goal: # workouts per week
+Firebase-Projekt:	Firebase project:
+. Melde dich auf allen Geräten mit	. Sign in on all devices with
+demselben	the same
+Konto an. Beim ersten Mal „Konto erstellen“, danach „Anmelden“.	account. The first time tap "Create account", after that "Sign in".
+E-Mail	Email
+Maßstab: Männer (änderst du bei den Kraft-Standards). Taille und Hüfte nehme ich aus deinen Körpermaßen.	Scale: men (change it in the strength standards). Waist and hips come from your body measurements.
+Unter # mg ab etwa # Uhr.	Below # mg from about # o'clock.
+Zum Schlafen um # Uhr wären noch etwa # mg aktiv. Das kann den Schlaf stören.	At bedtime (#) about # mg would still be active. That can disturb your sleep.
+# Uhr	#:00
+Heute etwa # kcal aus Alkohol. Sie sind nicht in der Essens-Bilanz.	About # kcal from alcohol today. They are not included in your food balance.
+{} in ca. # Std.. Dieselben Muskeln wieder trainieren frühestens am {} ab # Uhr.	{} in about # h. Train the same muscles again from {} at #:00 at the earliest.
+Brust # · Taille # · Oberarm # · Oberschenkel #	Chest # · waist # · upper arm # · thigh #

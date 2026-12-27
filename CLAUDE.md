@@ -24,7 +24,7 @@ Upcurve (früher Gym Tracker): reine Gym-App fürs Handy mit Training, Essen, Sc
   - Streak/Tages-Quests/Kraft-Meilensteine/Prestige: Block „Upcurve:“ vor `vTrainMain()`; Punkte in `xpInfo()`. Alles wird aus den Daten berechnet, nichts extra gespeichert (außer `state.prestige`)
 - `www/sw.js`: Service Worker (nur Web). Cache-Name `gt-v<Version>` bei jeder Version anheben
 - `www/firebase-config.js`: erzeugt von `node scripts/firebase-config.js` aus `google-services.json`
-- `i18n/en.tsv`: Englisch, Spalten `Deutsch<TAB>Englisch`; Zahlen im Text als `#`. Nach Änderungen `node scripts/build-lang.js` (erzeugt `www/lang-en.js`). Keine doppelten Schlüssel, Schlüssel nie mit `#` beginnen
+- `i18n/en.tsv`: Englisch, Spalten `Deutsch<TAB>Englisch`; Zahlen im Text als `#`. Nach Änderungen `node scripts/build-lang.js` (erzeugt `www/lang-en.js`). Keine doppelten Schlüssel. Kommentare sind Zeilen mit `#` am Anfang ohne Tab. Platzhalter: `#` für Zahlen, `{}` für Namen (Reihenfolge im Englischen gleich lassen)
 - `plugins/gym-native/`: eigenes Capacitor-Plugin (Kotlin): Pausentimer, Health Connect
 - `scripts/prepare-android.sh`: erzeugt den `android/`-Ordner (nicht eingecheckt) und setzt den festen Signaturschlüssel
 - `firestore.rules`: Sync unter `users/{uid}/gt/{head|c_*}`, Trainingspartner unter `partner/{code}/m/{uid}`, Freunde unter `codes/{code}` (Code → uid), `pub/{uid}` (öffentliches Profil ohne E-Mail) und `inv/{an}/f/{von}` (Anfragen und Einladungen). Regeln lokal testen: Firestore-Emulator-JAR aus `~/.cache/firebase/emulators` mit `--rules firestore.rules` starten und per REST mit unsignierten Tokens prüfen. Firebase-Projekt `gymapp-55e4e`, Login per E-Mail/Passwort
