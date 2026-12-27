@@ -1380,8 +1380,11 @@ function dayIdx(){
   return DXC;
 }
 function pGoal(){return(state.goals&&state.goals.p)||0}
-function dayOk(d,I){I=I||dayIdx();return!!I.wd[d]||(pGoal()>0&&(I.prot[d]||0)>=pGoal())}
-/* Streak: ein Tag zählt mit Training oder (Ruhetag) erreichtem Proteinziel.
+const STEP_SINCE='2026-12-27';/* Ab hier braucht ein Ruhetag Protein- UND Schrittziel; davor reicht Protein */
+const stepGoal=()=>num(state.settings.stepGoal)||8000;
+const stepsOn=d=>(state.steps||{})[d]||0;
+function dayOk(d,I){I=I||dayIdx();return!!I.wd[d]||(pGoal()>0&&(I.prot[d]||0)>=pGoal()&&(d<STEP_SINCE||stepsOn(d)>=stepGoal()))}
+/* Streak: ein Tag zählt mit Training oder (Ruhetag) erreichtem Protein- und Schrittziel.
    Jede Woche mit erfülltem Wochenziel bringt einen Streak-Schutz (max. 2). Pausenzeiten unterbrechen nicht. */
 let STC=null;
 function dailyStreak(){
@@ -1412,6 +1415,7 @@ function dayQuests(d,I){
   I=I||dayIdx();const tr=!!(state.plan&&state.templates.find(x=>x.id===state.plan[parseDay(d).getDay()]))||!!I.wd[d];
   const out=[];
   if(tr)out.push({id:'train',t:'Training',xp:20,cur:Math.min(1,I.wd[d]||0),max:1,go:'#train'});
+  {const sg=stepGoal();out.push({id:'steps',t:'Schritte',xp:10,cur:Math.min(sg,stepsOn(d)),max:sg,act:'steps-open',btn:'Eintragen'})}
   if(pGoal()>0)out.push({id:'prot',t:'Protein',xp:15,cur:Math.min(pGoal(),Math.round(I.prot[d]||0)),max:pGoal(),u:'g',go:'#food'});
   const g=(state.goals&&state.goals.water)||3000;out.push({id:'water',t:'Wasser',xp:10,cur:Math.min(g,(state.water||{})[d]||0),max:g,u:'ml',act:'life-water'});
   if(state.supps.length){const l=(state.suppLog||{})[d]||[];out.push({id:'supp',t:'Supplements',xp:10,cur:state.supps.filter(s=>l.includes(s.id)).length,max:state.supps.length,go:'#food'})}
@@ -1511,21 +1515,27 @@ const PRESTIGE_LV=50;
 function PRS(){return Object.assign({n:0,base:0},state.prestige||{})}
 
 /* ---------- Upcurve: Ansichten Heute, Training, Profil ---------- */
+function restMsg(miss){
+  const sm=Math.max(0,stepGoal()-stepsOn(today())),need=[];
+  if(pGoal()>0&&miss>0)need.push('noch '+fmt(miss)+' g Protein');
+  if(sm>0)need.push('noch '+fmt(sm)+' Schritte');
+  return need.length?'Ruhetag? Protein- und Schrittziel sichern den Tag ('+need.join(', ')+').':'Ruhetag gesichert.';
+}
 function streakCard(big){
   const s=dailyStreak(),t=today(),wk=weekStart(t),I=dayIdx(),miss=Math.max(0,pGoal()-(I.prot[t]||0));
   const dots=[0,1,2,3,4,5,6].map(i=>{const d=addDays(wk,i),st=d>t?'fut':(s.st[d]||'miss');
     return'<span class="sd '+st+(d===t?' now':'')+'" title="'+dayLabel(d)+'"><i>'+(st==='ok'?'✓':st==='frz'?'❄':st==='pause'?'·':'')+'</i><small>'+WD[parseDay(d).getDay()]+'</small></span>'}).join('');
-  const msg=s.todayOk?'Heute gesichert. Stark!':I.wd[t]?'Heute gesichert.':(plannedTpl(t)?'Heute steht Training an. Damit sicherst du den Tag.':'Ruhetag? Dann sichert dein Proteinziel den Tag'+(pGoal()>0?' (noch '+fmt(miss)+' g).':'.'));
+  const msg=s.todayOk?'Heute gesichert. Stark!':I.wd[t]?'Heute gesichert.':(plannedTpl(t)?'Heute steht Training an. Damit sicherst du den Tag.':restMsg(miss));
   const nx=STREAK_MS.find(m=>s.cur<m[0]);
   return'<a class="card streak'+(s.todayOk?' ok':'')+(big?' big':'')+'" href="#profile" aria-label="Streak '+s.cur+' Tage"><div class="st-top"><span class="st-fl" aria-hidden="true">🔥</span><div class="grow"><b class="st-n">'+s.cur+'<small> '+(s.cur===1?'Tag':'Tage')+'</small></b><small>'+esc(msg)+'</small></div>'+
     '<span class="st-fr" title="Streak-Schutz">❄ '+s.fr+'/2</span></div><div class="st-week">'+dots+'</div>'+
-    (big?'<p class="small muted" style="margin:0">Ein Tag zählt, wenn du trainierst oder an einem Ruhetag dein Proteinziel schaffst. Jede Woche mit '+(state.weeklyGoal||3)+' Trainings bringt einen Streak-Schutz ❄ (max. 2): Der rettet einen verpassten Tag. Längste Streak: '+s.best+' Tage.'+(nx?' Nächster Meilenstein: '+nx[0]+' Tage (+'+nx[1]+' Punkte).':'')+'</p>':'')+'</a>';
+    (big?'<p class="small muted" style="margin:0">Ein Tag zählt, wenn du trainierst oder an einem Ruhetag dein Proteinziel und dein Schrittziel ('+fmt(stepGoal())+') schaffst. Jede Woche mit '+(state.weeklyGoal||3)+' Trainings bringt einen Streak-Schutz ❄ (max. 2): Der rettet einen verpassten Tag. Längste Streak: '+s.best+' Tage.'+(nx?' Nächster Meilenstein: '+nx[0]+' Tage (+'+nx[1]+' Punkte).':'')+'</p>':'')+'</a>';
 }
 function dqCard(){
   const qs=dayQuests(today()),n=qs.filter(q=>q.done).length,all=n===qs.length;
   return'<section class="goals-today"><div class="sec-h"><h3>Zu erledigen</h3><small>'+(all?'Alles geschafft ✓':n+' von '+qs.length+' erreicht')+'</small></div><div class="card gt-list">'+qs.map(q=>{
     const pct=clamp(q.cur/q.max*100,0,100),cv=q.max===1?(q.done?'erledigt':'offen'):fmt(q.cur)+' / '+fmt(q.max)+(q.u?' '+q.u:'');
-    const right=q.done?'<span class="gt-xp">+'+q.xp+'</span>':q.act?'<button class="btn sm" data-act="'+q.act+'" data-n="250">+250 ml</button>':q.go?'<a class="gt-go" href="'+q.go+'" aria-label="'+esc(q.t)+' öffnen">›</a>':'';
+    const right=q.done?'<span class="gt-xp">+'+q.xp+'</span>':q.act?'<button class="btn sm" data-act="'+q.act+'" data-n="250">'+(q.btn||'+250 ml')+'</button>':q.go?'<a class="gt-go" href="'+q.go+'" aria-label="'+esc(q.t)+' öffnen">›</a>':'';
     return'<div class="gt'+(q.done?' done':'')+'"><span class="qchk" aria-hidden="true">'+(q.done?'✓':'')+'</span><div class="grow"><div class="gt-h"><b>'+esc(q.t)+'</b><small>'+cv+'</small></div><div class="track"><i style="width:'+pct+'%"></i></div></div>'+right+'</div>';
   }).join('')+'</div></section>';
 }
@@ -2093,7 +2103,7 @@ function vRecovery(){
   const mr=muscleRecovery(),tr=mr.filter(x=>x.pct!=null&&x.hrs<96),mus=tr.length?Math.round(tr.reduce((a,x)=>a+x.pct,0)/tr.length):100,sg=recSuggest();
   let h='<h2>Erholung</h2><section class="card rhero"><div class="rh-top"><svg class="rring" viewBox="0 0 120 120" role="img" aria-label="Erholungswert '+(sc==null?'offen':sc)+'"><circle cx="60" cy="60" r="52" class="bg"/>'+(sc==null?'':'<circle cx="60" cy="60" r="52" class="fg" style="stroke:'+col+'" stroke-dasharray="'+((sc||0)/100*C).toFixed(1)+' '+C.toFixed(1)+'"/>')+'<text x="60" y="66" font-size="34" font-weight="800">'+(sc==null?'?':sc)+'</text><text x="60" y="84" font-size="10" style="fill:var(--muted)">von 100</text></svg>'+
     '<div class="grow"><b class="rh-v" style="color:'+col+'">'+verdict[0]+'</b><p class="small muted" style="margin:4px 0 0">'+verdict[1]+'</p></div></div>'+
-    (r?'<div class="rh-f"><span>😴 '+fmt(num(r.sleep),1)+' h</span><span>⚡ '+['','Leer','Müde','Okay','Gut','Voll'][r.energy||3]+'</span><span>💪 Muskeln '+mus+' %</span></div>':'')+
+    (r?'<div class="rh-f"><span>😴 '+fmt(num(r.sleep),1)+' h</span><span>⚡ '+['','Leer','Müde','Okay','Gut','Voll'][r.energy||3]+'</span><span>💪 Muskeln '+mus+' %</span><span>👣 '+fmt(stepsOn(today()))+'</span></div>':'')+
     (sg&&(sc==null||sc>=50)?'<div class="rh-s"><div class="grow"><small class="muted">Heute passt</small><b>'+esc(sg.t.name)+'</b><small class="muted">'+'<span>'+sg.ms.slice(0,3).map(tl).join(', ')+'</span> · <span>'+Math.round(sg.v)+' % erholt</span></small></div><button class="btn primary sm" data-act="start-tpl" data-id="'+esc(sg.t.id)+'">Starten</button></div>':'')+'</section>';
   // Check-in
   const hd=state.hcData||{},sl=r?num(r.sleep):((hd.sleep&&hd.sleep[today()])||7.5);
@@ -3031,7 +3041,7 @@ function sheetMore(s){
   if(s.type==='tplimp')return hdr('Plan einlesen')+'<label class="field"><span>Code einfügen</span><textarea class="in ta" data-d="code" placeholder="GP1.…" aria-label="Plan-Code">'+esc(d.code)+'</textarea></label><button class="btn primary" data-act="tplimp-do">Plan einlesen</button>';
   if(s.type==='pause')return hdr('Pause einlegen')+'<p class="small muted" style="margin:0">Deine Wochenserie bleibt in dieser Zeit geschützt, und die Trainingserinnerungen pausieren.</p><div class="seg" role="group" aria-label="Art">'+['Urlaub','Krank'].map(k=>'<button data-act="pause-kind" data-v="'+k+'" aria-pressed="'+(d.kind===k)+'">'+k+'</button>').join('')+'</div><div class="g2"><label class="field"><span>Von</span><input class="in l" type="date" data-d="from" value="'+esc(d.from)+'"></label><label class="field"><span>Bis</span><input class="in l" type="date" data-d="to" value="'+esc(d.to)+'"></label></div><button class="btn primary" data-act="pause-save">Pause starten</button>';
   if(s.type==='cardio')return hdr('Cardio eintragen')+'<label class="field"><span>Datum</span><input class="in l" type="date" data-d="day" value="'+esc(d.day)+'"></label><label class="field"><span>Art</span><select class="sel" data-d="type">'+CARDIO.map(c=>'<option'+(c===d.type?' selected':'')+'>'+c+'</option>').join('')+'</select></label><div class="g2"><label class="field"><span>Dauer (Minuten)</span><input class="in l" inputmode="numeric" data-d="min" value="'+esc(d.min)+'"></label><label class="field"><span>Strecke (km, optional)</span><input class="in l" inputmode="decimal" data-d="km" value="'+esc(d.km)+'"></label></div><button class="btn primary" data-act="cardio-save">Speichern</button>';
-  if(s.type==='steps')return hdr('Schritte eintragen')+'<label class="field"><span>Datum</span><input class="in l" type="date" data-d="day" value="'+esc(d.day)+'"></label><label class="field"><span>Schritte</span><input class="in l" inputmode="numeric" data-d="n" value="'+esc(d.n)+'"></label><label class="field"><span>Tagesziel</span><input class="in l" inputmode="numeric" data-d="goal" value="'+esc(d.goal)+'"></label><button class="btn primary" data-act="steps-save">Speichern</button>';
+  if(s.type==='steps')return hdr('Schritte eintragen')+'<label class="field"><span>Datum</span><input class="in l" type="date" data-d="day" value="'+esc(d.day)+'"></label><label class="field"><span>Schritte (Gesamt für den Tag)</span><input class="in l" inputmode="numeric" data-d="n" value="'+esc(d.n)+'"></label><div class="chips">'+[1000,2000,5000].map(v=>'<button class="chip sm" data-act="steps-add" data-v="'+v+'">+'+fmt(v)+'</button>').join('')+'</div>'+(hcOn()?'':'<p class="small muted" style="margin:0">Tipp: Mit Health Connect (Einstellungen) kommen die Schritte automatisch aus deiner Uhr oder Schritt-App.</p>')+'<label class="field"><span>Tagesziel</span><input class="in l" inputmode="numeric" data-d="goal" value="'+esc(d.goal)+'"></label><button class="btn primary" data-act="steps-save">Speichern</button>';
   if(s.type==='lib')return hdr('Übungsbibliothek')+'<input class="in l" type="search" data-d="q" placeholder="Übung oder Muskel suchen" aria-label="Bibliothek durchsuchen" value="'+esc(d.q)+'"><div class="card" id="liblist">'+libListHtml(d.q)+'</div>';
   if(s.type==='exinfo')return infoSheet(d);
   if(s.type==='mtpl'||s.type==='mtpluse'||s.type==='mtplpick')return foodSheet2(s);
@@ -5030,7 +5040,8 @@ document.addEventListener('click',function(ev){
     case'cardio-open':ui.sheet={type:'cardio',draft:{day:today(),type:'Laufen',min:'',km:''}};renderSheets();break;
     case'cardio-save':{const d=ui.sheet.draft,m=Math.round(num(d.min));if(!(m>0)){toast('Trag die Dauer in Minuten ein');return}state.cardio.push({id:uid(),ts:Date.now(),day:d.day||today(),type:d.type,min:m,km:num(d.km)||0});state.cardio.sort((a,b)=>a.day<b.day?-1:1);save();ui.sheet=null;render();toast('Cardio gespeichert');break}
     case'cardio-del':state.cardio=state.cardio.filter(x=>x.id!==el.dataset.id);save();render();break;
-    case'steps-open':ui.sheet={type:'steps',draft:{day:today(),n:'',goal:state.settings.stepGoal||8000}};renderSheets();break;
+    case'steps-open':ui.sheet={type:'steps',draft:{day:today(),n:stepsOn(today())||'',goal:stepGoal()}};renderSheets();break;
+    case'steps-add':{const d=ui.sheet.draft;d.n=Math.round(num(d.n))+(+el.dataset.v);renderSheets();break}
     case'steps-save':{const d=ui.sheet.draft,n=Math.round(num(d.n));if(!(n>0)){toast('Trag deine Schritte ein');return}state.steps[d.day||today()]=n;if(num(d.goal)>0)state.settings.stepGoal=Math.round(num(d.goal));save();ui.sheet=null;render();toast('Schritte gespeichert');break}
     case'food-tab':ui.foodTab=el.dataset.v;render();break;
     case'online-open':ui.picker={target:'online',q:'',res:[],loading:false,msg:''};renderSheets();break;
@@ -5337,7 +5348,7 @@ function trText(s){
 }
 /* Ganzer Text -> Text mit Zahlen als # -> in Teilstücke zerlegen (· , ( ) : …) und jedes ganz übersetzen.
    Erst ganz zum Schluss einzelne bekannte Wörter ersetzen. Markennamen bleiben. */
-const KEEP=/^(gymapp-.*|Banner|Plasma|→ Gold|🏃 Cardio|# s|t|LEVEL|Quests|Up|curve|Upcurve|UPCURVE|Health Connect|Firebase|Google|Instagram|YouTube|TikTok|Spotify|Whey|HIIT|Push|Pull|Snack|Feedback|Okay|Level|Streak|Dips|Plank|Shrugs|Crunches|Kickbacks|Step-ups|Hyperextensions|Face Pulls)$/;
+const KEEP=/^(gymapp-.*|👣 #|Banner|Plasma|→ Gold|🏃 Cardio|# s|t|LEVEL|Quests|Up|curve|Upcurve|UPCURVE|Health Connect|Firebase|Google|Instagram|YouTube|TikTok|Spotify|Whey|HIIT|Push|Pull|Snack|Feedback|Okay|Level|Streak|Dips|Plank|Shrugs|Crunches|Kickbacks|Step-ups|Hyperextensions|Face Pulls)$/;
 function trExact(t){
   const D=I18N.dict;
   if(D[t]!=null)return D[t];

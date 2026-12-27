@@ -8,6 +8,8 @@ Neu in 2.5.0: **Erholung neu, Vorher/Nachher, Profilbild repariert**
 - **Check-in in 10 Sekunden**: Schlaf mit + und −, Energie und Stimmung per Smiley. Speichert sofort.
 - **Neuer Körper**: durchgehende Figur vorne und hinten, Farbe fließend von „erholt sich“ bis „bereit“. Muskel antippen zeigt Details. Muskelkater-Eingabe entfernt.
 - **Schlaf**: 14 Nächte, Schnitt, Schlafziel und Schlafschuld der Woche.
+- **Schritte**: Schrittziel als Tagesziel unter „Zu erledigen“ (+10 Punkte), schnelles Eintragen mit +1.000/+2.000/+5.000, mit Health Connect automatisch.
+- **Streak am Ruhetag**: Proteinziel **und** Schrittziel sichern den Tag (gilt ab dem 27.12.2026, frühere Tage bleiben wie sie sind).
 - **Vorher/Nachher**: Fortschrittsfotos mit Schieberegler vergleichen.
 - **Sicherung sichtbar**: Im Profil steht, wann zuletzt automatisch gesichert wurde (oder dass noch kein Konto eingerichtet ist).
 - **Behoben**: Profilbild, Fortschritts- und Mahlzeit-Fotos kamen auf Android manchmal nicht an.

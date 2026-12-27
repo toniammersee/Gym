@@ -1798,8 +1798,8 @@ Gewicht eintragen	Log your weight
 Training abschließen	Finish a workout
 Profil	Profile
 Tages-Streak	Daily streak
-Ein Tag zählt, wenn du trainierst oder an einem Ruhetag dein Proteinziel schaffst. Jede Woche mit # Trainings bringt einen Streak-Schutz ❄ (max. #): Der rettet einen verpassten Tag. Längste Streak: # Tage. Nächster Meilenstein: # Tage (+# Punkte).	A day counts when you train, or hit your protein goal on a rest day. Every week with # workouts earns a streak freeze ❄ (max. #) that saves one missed day. Longest streak: # days. Next milestone: # days (+# points).
-Ein Tag zählt, wenn du trainierst oder an einem Ruhetag dein Proteinziel schaffst. Jede Woche mit # Trainings bringt einen Streak-Schutz ❄ (max. #): Der rettet einen verpassten Tag. Längste Streak: # Tage.	A day counts when you train, or hit your protein goal on a rest day. Every week with # workouts earns a streak freeze ❄ (max. #) that saves one missed day. Longest streak: # days.
+Ein Tag zählt, wenn du trainierst oder an einem Ruhetag dein Proteinziel und dein Schrittziel (#) schaffst. Jede Woche mit # Trainings bringt einen Streak-Schutz ❄ (max. #): Der rettet einen verpassten Tag. Längste Streak: # Tage. Nächster Meilenstein: # Tage (+# Punkte).	A day counts when you train, or hit your protein goal and your step goal (#) on a rest day. Every week with # workouts earns a streak freeze ❄ (max. #) that saves one missed day. Longest streak: # days. Next milestone: # days (+# points).
+Ein Tag zählt, wenn du trainierst oder an einem Ruhetag dein Proteinziel und dein Schrittziel (#) schaffst. Jede Woche mit # Trainings bringt einen Streak-Schutz ❄ (max. #): Der rettet einen verpassten Tag. Längste Streak: # Tage.	A day counts when you train, or hit your protein goal and your step goal (#) on a rest day. Every week with # workouts earns a streak freeze ❄ (max. #) that saves one missed day. Longest streak: # days.
 Heute gesichert. Stark!	Today is secured. Strong!
 Heute gesichert.	Today is secured.
 Heute steht Training an. Damit sicherst du den Tag.	Training is planned today. That secures the day.
@@ -2198,3 +2198,10 @@ Nebeneinander	Side by side
 Vorher und Nachher verschieben	Move before and after
 # Tage dazwischen. Zieh den Regler, um zwischen vorher und nachher zu wechseln.	# days apart. Drag the slider to switch between before and after.
 ↔ Erstes und neuestes Foto vergleichen	↔ Compare first and latest photo
+Ruhetag? Protein- und Schrittziel sichern den Tag (noch # g Protein, noch # Schritte).	Rest day? Protein and step goal secure the day (# g protein, # steps to go).
+Ruhetag? Protein- und Schrittziel sichern den Tag (noch # Schritte).	Rest day? Protein and step goal secure the day (# steps to go).
+Ruhetag? Protein- und Schrittziel sichern den Tag (noch # g Protein).	Rest day? Protein and step goal secure the day (# g protein to go).
+Ruhetag gesichert.	Rest day secured.
+Schritte (Gesamt für den Tag)	Steps (total for the day)
+Tipp: Mit Health Connect (Einstellungen) kommen die Schritte automatisch aus deiner Uhr oder Schritt-App.	Tip: With Health Connect (settings) your steps come in automatically from your watch or step app.
+👣 #	👣 #
