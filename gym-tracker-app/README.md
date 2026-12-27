@@ -1,6 +1,15 @@
-# Gym Tracker
+# Upcurve
 
-Gym-Tracker und Lebens-Planer fürs Handy: Kalender, Aufgaben (Schule, Arbeit, Volleyball, Privat), Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Trainingsvergleich, Kalender, Fortschritt, Körpermaße, Erholung, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, App-Icon und Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Abzeichen, Fortschrittsfotos und Farbwahl.
+Gym-App fürs Handy (früher „Gym Tracker“): Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Verlauf und Trainingsvergleich, Fortschritt, Körpermaße, Erholung und Schlaf, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Tages-Streak, Level mit Prestige, Quests, Abzeichen, Fortschrittsfotos und Farbwahl.
+
+Neu in 2.0.0: **Upcurve, die reine Gym-App**
+
+- **Neuer Name und neue Tabs**: Heute, Training (mit Verlauf und Fortschritt), Essen, Erholung, Profil.
+- **Raus**: Planer mit Kalender, Aufgaben, Schule, Arbeit und Volleyball sowie die Fokus-Sperre. Die App braucht dadurch keine Bedienungshilfen- und Nutzungsdaten-Berechtigung mehr. Alte Einträge bleiben gespeichert und zählen weiter für deine Punkte.
+- **Tages-Streak** 🔥: Ein Tag zählt, wenn du trainierst oder an einem Ruhetag dein Proteinziel schaffst. Jede Woche mit erfülltem Wochenziel bringt einen Streak-Schutz ❄ (max. 2), der einen verpassten Tag rettet. Meilensteine bei 3, 7, 14, 30, 60, 100, 200 und 365 Tagen.
+- **Tages-Quests**: drei kleine Aufgaben pro Tag (Training, Proteinziel, Wasser, Mahlzeiten, Supplements, Schlaf, Gewicht) mit Tagesbonus.
+- **Kraft-Meilensteine** für Bankdrücken, Kniebeugen, Kreuzheben, Schulterdrücken, Langhantelrudern, Klimmzüge und Dips.
+- **Level bis 100** mit neuen Titeln, **Prestige** ab Level 50, neue Spind-Belohnungen (Flammenring, Prestige-Stern, Glut, Eis). Der Level-Aufstieg zeigt auch neue Streak- und Kraft-Meilensteine.
 
 Neu in 1.14.1: **Fester Signaturschlüssel.** Ab dieser Version lassen sich Updates einfach über die installierte App installieren. Einmalig muss die alte Version deinstalliert werden (vorher synchronisieren oder exportieren).
 

@@ -1,10 +1,10 @@
-# Gym Tracker – Hinweise für Claude
+# Upcurve – Hinweise für Claude
 
 Antworte auf Deutsch: direkt, praktisch, kurz. Bei Training und Ernährung als ehrlicher Coach.
 
 ## Was das ist
 
-Eine Life-Manager-App fürs Handy: Planer/Kalender, Aufgaben, Training, Volleyball, Essen, Schlaf, Supplements, Schule, Arbeit, Fokus (Doomscroll-Sperre).
+Upcurve (früher Gym Tracker): reine Gym-App fürs Handy mit Training, Essen, Schlaf/Erholung, Supplements, Tages-Streak, Quests und Level. Planer, Aufgaben, Volleyball und Fokus-Sperre wurden in 2.0.0 entfernt (Daten bleiben gespeichert und zählen für die Punkte; der alte Code dafür steckt noch inaktiv in `index.html`).
 
 - Android-App mit **Capacitor 6** (App-ID `de.gymtracker.app`), dazu eine **PWA** für iPhone unter https://toniammersee.github.io/Gym/
 - Alles liegt in `gym-tracker-app/`
@@ -17,11 +17,12 @@ Eine Life-Manager-App fürs Handy: Planer/Kalender, Aufgaben, Training, Volleyba
   - Ein delegierter Klick-Handler auf `[data-act]`; Präfixe: `sync-`, `pt-` (Trainingspartner), `fc-` (Fokus), `fd-` (Essen), dann der große `switch`
   - Eingaben in Sheets über `data-d`; Rückgängig über `undoSnap`/`offerUndo`/`UNDO_ACTS`
   - Helfer: `toast()`, `hdr()`, `esc`, `fmt`, `num`, `r1`, `RM()` (reduzierte Bewegung)
-  - Tabs: `TABS` (Planer, Training, Verlauf, Fortschritt, Erholung, Essen)
+  - Tabs: `TABS` (home=Heute, train=Training mit Unter-Tabs Training/Verlauf/Fortschritt über `ui.trainTab`, food, recovery, profile); alte Hashes `#life/#log/#progress` leiten über `TAB_ALIAS` um
+  - Streak/Tages-Quests/Kraft-Meilensteine/Prestige: Block „Upcurve:“ vor `vTrainMain()`; Punkte in `xpInfo()`. Alles wird aus den Daten berechnet, nichts extra gespeichert (außer `state.prestige`)
 - `www/sw.js`: Service Worker (nur Web). Cache-Name `gt-v<Version>` bei jeder Version anheben
 - `www/firebase-config.js`: erzeugt von `node scripts/firebase-config.js` aus `google-services.json`
 - `i18n/en.tsv`: Englisch, Spalten `Deutsch<TAB>Englisch`; Zahlen im Text als `#`. Nach Änderungen `node scripts/build-lang.js` (erzeugt `www/lang-en.js`). Keine doppelten Schlüssel, Schlüssel nie mit `#` beginnen
-- `plugins/gym-native/`: eigenes Capacitor-Plugin (Kotlin): Pausentimer, Health Connect, Fokus-Sperre (`BlockService` = AccessibilityService)
+- `plugins/gym-native/`: eigenes Capacitor-Plugin (Kotlin): Pausentimer, Health Connect
 - `scripts/prepare-android.sh`: erzeugt den `android/`-Ordner (nicht eingecheckt) und setzt den festen Signaturschlüssel
 - `firestore.rules`: Sync unter `users/{uid}/gt/{head|c_*}`, Trainingspartner unter `partner/{code}/m/{uid}`. Firebase-Projekt `gymapp-55e4e`, Login per E-Mail/Passwort
 
@@ -50,4 +51,3 @@ Testen mit Playwright (headless Chromium, Viewport 390×844, `locale: 'de-DE'`):
 
 1. **Handy-Updates ohne neue APK**: Android-App lädt die Oberfläche von der PWA-Adresse (Capacitor `server.url`), damit Web-Änderungen ohne Neuinstallation ankommen. Achtung: andere Adresse = anderer localStorage, vorher Sync/Export sicherstellen
 2. **Claude-Connector** (remote MCP-Server als Firebase-Funktion, Blaze-Tarif nötig): Login mit dem Gym-Tracker-Konto (OAuth), Lesen aller Daten, Schreiben von Essen, Wasser, Aufgaben/Terminen, Schlaf/Gewicht, Trainingsvorlagen. Liest/schreibt das Sync-Format in `users/{uid}/gt/*`
-3. **Übersichtlichere App**: Vorschlag 4 Tabs (Heute, Training mit Verlauf/Fortschritt, Essen, Mehr). Vorher fragen, was den Nutzer am meisten stört

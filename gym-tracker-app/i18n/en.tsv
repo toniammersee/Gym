@@ -1520,7 +1520,7 @@ Wochenserie	Weekly streak
 Woher kommen meine Punkte?	Where do my points come from?
 Ziel-Meilensteine	Goal milestones
 Volleyball	Volleyball
-Training 50 + 4 je Satz + Volumen, Rekord 25, Quest 30 bis 60, Wochenbonus 40, Meilenstein 40 (Ziel 100), Abzeichen 15, Wochenserie 20, Volleyball-Termin 30, Aufgabe 5 (max. 4 am Tag), Essen 3 am Tag, Check-in 2.	Workout 50 + 4 per set + volume, record 25, quest 30 to 60, weekly bonus 40, milestone 40 (goal 100), badge 15, weekly streak 20, volleyball session 30, task 5 (max. 4 a day), food 3 a day, check-in 2.
+Training 50 + 4 je Satz + Volumen, Rekord 25, Quest 30 bis 60, Wochenbonus 40, Meilenstein 40 (Ziel 100), Abzeichen 15, Wochenserie 20, Streak-Tag 5 (Meilensteine 20 bis 1000), Tages-Quest 10 bis 20 (Bonus 15), Kraft-Meilenstein 40, Essen 3 am Tag, Check-in 2.	Workout 50 + 4 per set + volume, record 25, quest 30 to 60, weekly bonus 40, milestone 40 (goal 100), badge 15, weekly streak 20, streak day 5 (milestones 20 to 1000), daily quest 10 to 20 (bonus 15), strength milestone 40, food 3 a day, check-in 2.
 Wochen-Quests	Weekly quests
 Diese Woche # Trainings	# workouts this week
 Schaffe # Arbeitssätze	Complete # working sets
@@ -1793,3 +1793,56 @@ Zu Snack heute hinzufügen	Add to snack today
 Vorlage für Snack	Template for snack
 Mein Snack	My snack
 zu Snack hinzugefügt	added to snack
+Streak-Schutz	Streak freeze
+Tages-Quests	Daily quests
+Proteinziel (# g)	Protein goal (# g)
+Alle Supplements nehmen	Take all supplements
+Wasserziel schaffen	Hit your water goal
+Tagesbonus	Daily bonus
+3 Mahlzeiten eintragen	Log 3 meals
+Schlaf eintragen	Log your sleep
+Gewicht eintragen	Log your weight
+Training abschließen	Finish a workout
+Profil	Profile
+Tages-Streak	Daily streak
+Ein Tag zählt, wenn du trainierst oder an einem Ruhetag dein Proteinziel schaffst. Jede Woche mit # Trainings bringt einen Streak-Schutz ❄ (max. #): Der rettet einen verpassten Tag. Längste Streak: # Tage. Nächster Meilenstein: # Tage (+# Punkte).	A day counts when you train, or hit your protein goal on a rest day. Every week with # workouts earns a streak freeze ❄ (max. #) that saves one missed day. Longest streak: # days. Next milestone: # days (+# points).
+Ein Tag zählt, wenn du trainierst oder an einem Ruhetag dein Proteinziel schaffst. Jede Woche mit # Trainings bringt einen Streak-Schutz ❄ (max. #): Der rettet einen verpassten Tag. Längste Streak: # Tage.	A day counts when you train, or hit your protein goal on a rest day. Every week with # workouts earns a streak freeze ❄ (max. #) that saves one missed day. Longest streak: # days.
+Heute gesichert. Stark!	Today is secured. Strong!
+Heute gesichert.	Today is secured.
+Heute steht Training an. Damit sicherst du den Tag.	Training is planned today. That secures the day.
+Ruhetag? Dann sichert dein Proteinziel den Tag (noch # g).	Rest day? Then your protein goal secures the day (# g to go).
+Ruhetag? Dann sichert dein Proteinziel den Tag.	Rest day? Then your protein goal secures the day.
+Streak # Tage	Streak # days
+Training läuft	Workout in progress
+Weiter ›	Continue ›
+Heute erledigt ✓	Done today ✓
+Training starten ›	Start workout ›
+Leeres Training	Empty workout
+Starten ›	Start ›
+Ernährung heute	Nutrition today
+Essen ›	Food ›
+Kraft-Meilensteine	Strength milestones
+noch nichts	nothing yet
+Nächster: # kg (+# Punkte)	Next: # kg (+# points)
+Nächster: # Wdh. (+# Punkte)	Next: # reps (+# points)
+Alle geschafft 🏆	All done 🏆
+# von #	# of #
+erledigt	done
+offen	open
+Du kannst wieder bei Level # starten und bekommst einen Prestige-Stern. Abzeichen, Spind und Rekorde bleiben.	You can start again at level # and earn a prestige star. Badges, locker and records stay.
+Ab Level # kannst du erneut aufsteigen.	From level # you can climb again.
+Prestige # ★ Willkommen zurück auf Level #	Prestige # ★ Welcome back to level #
+Mythos	Myth
+Koloss	Colossus
+Unsterblich	Immortal
+Olympier	Olympian
+Upcurve-Ikone	Upcurve icon
+Flammenring	Ring of flames
+Prestige-Stern	Prestige star
+Glut	Embers
+# Tage Streak	# day streak
+# Tage Streak!	# day streak!
+Frühere Bereiche: Volleyball	Former sections: volleyball
+Frühere Bereiche: Aufgaben	Former sections: tasks
+Punkte aus Training, Rekorden, Quests, Streak, Kraft-Meilensteinen, Zielen, Abzeichen und Ernährung. Details stehen oben unter „Woher kommen meine Punkte?“.	Points from training, records, quests, streak, strength milestones, goals, badges and nutrition. Details are above under "Where do my points come from?".
+⚙︎ Einstellungen	⚙︎ Settings
