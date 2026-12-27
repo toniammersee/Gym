@@ -2,6 +2,19 @@
 
 Gym-App fürs Handy (früher „Gym Tracker“): Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Verlauf und Trainingsvergleich, Fortschritt, Körpermaße, Erholung und Schlaf, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Tages-Streak, Level mit Prestige, Quests, Abzeichen, Fortschrittsfotos und Farbwahl.
 
+Neu in 2.5.0: **Erholung neu, Vorher/Nachher, Profilbild repariert**
+
+- **Erholung komplett neu**: Erholungswert von 0 bis 100 mit klarer Ansage (hart, normal, locker) und dem passenden Training für heute.
+- **Check-in in 10 Sekunden**: Schlaf mit + und −, Energie und Stimmung per Smiley. Speichert sofort.
+- **Neuer Körper**: durchgehende Figur vorne und hinten, Farbe fließend von „erholt sich“ bis „bereit“. Muskel antippen zeigt Details. Muskelkater-Eingabe entfernt.
+- **Schlaf**: 14 Nächte, Schnitt, Schlafziel und Schlafschuld der Woche.
+- **Schritte automatisch** aus Google Fit, Samsung Health, Fitbit, Garmin & Co. über Health Connect: „Verbinden“ direkt an der Schritte-Zeile, danach kommen sie beim Öffnen der App von selbst. Schrittziel als Tagesziel (+10 Punkte), von Hand eintragen geht weiterhin.
+- **Mit Google anmelden**: Ein Tipp statt E-Mail und Passwort (Android über die Kontoauswahl vom Handy, iPhone/Web über das Google-Fenster). Gleiche Gmail-Adresse = gleiches Konto.
+- **Streak am Ruhetag**: Proteinziel **und** Schrittziel sichern den Tag (gilt ab dem 27.12.2026, frühere Tage bleiben wie sie sind).
+- **Vorher/Nachher**: Fortschrittsfotos mit Schieberegler vergleichen.
+- **Sicherung sichtbar**: Im Profil steht, wann zuletzt automatisch gesichert wurde (oder dass noch kein Konto eingerichtet ist).
+- **Behoben**: Profilbild, Fortschritts- und Mahlzeit-Fotos kamen auf Android manchmal nicht an.
+
 Neu in 2.4.0: **Erfolge, Kopf an Kopf, Zeitübungen**
 
 - **Erfolge** mit Bronze, Silber, Gold und Platin (Trainings, Tonnen, Tage-Streak, Rekorde, Wochenziel, Proteintage, Kraft-Meilensteine). Jede Stufe bringt Punkte.
