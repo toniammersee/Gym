@@ -2,6 +2,13 @@
 
 Gym-App fürs Handy (früher „Gym Tracker“): Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Verlauf und Trainingsvergleich, Fortschritt, Körpermaße, Erholung und Schlaf, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Tages-Streak, Level mit Prestige, Quests, Abzeichen, Fortschrittsfotos und Farbwahl.
 
+Neu in 2.3.0: **Profilbild, Banner und eigener Plan**
+
+- **Profilkopf** mit Profilbild, freigeschaltetem Rahmen, Banner und Titel. Freunde sehen dein Bild, Rahmen, Banner und Titel.
+- **Banner** als neue Kategorie im Spind (Abendrot bis Champion), freischaltbar über Level, Streak, Trainings, Rekorde und Prestige.
+- **Schloss** an allen gesperrten Farben und Spind-Teilen.
+- **Einrichtung**: „Eigenen Plan erstellen“ öffnet direkt den Vorlagen-Editor. Behoben: „Eigene Vorlagen“ ließ die Einrichtung abstürzen.
+
 Neu in 2.2.0: **Punkte fürs Erreichen, schlankeres Training, Rangliste**
 
 - **Keine Quests mehr**: Punkte gibt es fürs Erreichen. Tagesziele (Training, Protein, Wasser, Supplements) und Wochenziel. Frühere Quest-Punkte bleiben erhalten.

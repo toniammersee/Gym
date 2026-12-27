@@ -26,6 +26,7 @@ Upcurve (früher Gym Tracker): reine Gym-App fürs Handy mit Training, Essen, Sc
   - Übungskarte im Training: Details im ⋯-Sheet `exmenu` (`exMenuSheet`). Maschinen: `ex.ratio` (Übersetzung, gespeichert wird immer das echte Gewicht, Eingabe/Anzeige am Stapel) und `ex.mstep` (Plattengröße für den Vorschlag). Einseitig: eine Wdh-Zahl, `repsR` wird gleich gesetzt
   - Beispieldaten nur noch mit `?demo=1` (für Tests); beim Laden ohne den Parameter werden `demo`-Einträge entfernt. Dunkel ist Standard (`settings.darkMig`)
   - Mahlzeit-Fotos in IndexedDB (`gymtracker-photos`, id `m:<mealId>`, `kind:'meal'`), nicht synchronisiert; `meal.ph=1` markiert
+  - Profilkopf `profileHead()` mit `settings.avatar` (144 px JPEG als Data-URL, wird synchronisiert und an Freunde veröffentlicht). Kosmetik in `COS` (Kategorien in `COSCAT`, darunter `banner`), Auswahl in `settings.cos`. In `pub` stehen `av` (Bild) und `cs` ("Rahmen|Banner|Titel"); beim Anzeigen werden Rahmen/Banner gegen `COS` geprüft
   - Widget (Android): `plugins/gym-native/.../UpcurveWidget.kt`, Daten per `GymNative.widgetUpdate()` aus `widgetPush()`; Schalter `settings.widget`. Health Connect nur mit `hcOn()`
 - `www/sw.js`: Service Worker (nur Web). Cache-Name `gt-v<Version>` bei jeder Version anheben
 - `www/firebase-config.js`: erzeugt von `node scripts/firebase-config.js` aus `google-services.json`
