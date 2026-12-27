@@ -2109,7 +2109,6 @@ Bronze #, Silber #, Gold #, Platin # Punkte.	Bronze #, Silver #, Gold #, Platinu
 → Gold	→ Gold
 → Platin	→ Platinum
 Höchste Stufe erreicht	Highest tier reached
-Tonnen bewegt	Tons moved
 Erfolg Bronze: {}	Achievement Bronze: {}
 Erfolg Silber: {}	Achievement Silver: {}
 Erfolg Gold: {}	Achievement Gold: {}
@@ -2132,7 +2131,6 @@ Bester Satz pro Monat (Wiederholungen), letzte 12 Monate.	Best set per month (re
 Verlauf im Vergleich	Progress compared
 Portionen (Rezept)	Servings (recipe)
 Bei mehr als 1 trägst du später eine Portion ein, nicht den ganzen Topf.	With more than 1 you log one serving later, not the whole pot.
-pro Portion	per serving
 {} (# Portionen)	{} (# servings)
 Supplement-Erinnerung	Supplement reminder
 Erinnert dich nur, wenn an dem Tag noch ein Supplement offen ist, zum Beispiel Kreatin.	Only reminds you if a supplement is still open that day, for example creatine.
@@ -2143,7 +2141,60 @@ Hunderter	Hundred club
 Eisenring	Iron ring
 Ewige Flamme	Eternal flame
 Plasma	Plasma
-Legende	Legend
 Bankdrücken # kg	Bench press # kg
 # Tonnen gesamt	# tons total
 Ein Platin-Erfolg	One platinum achievement
+# 2.5.0
+Erholungswert offen	Recovery score open
+Erholungswert #	Recovery score #
+Wie geht’s dir heute?	How are you today?
+Trag unten kurz Schlaf, Energie und Stimmung ein. Dann weißt du, wie hart du heute trainieren kannst.	Quickly log sleep, energy and mood below. Then you know how hard to train today.
+Heute hart trainieren	Train hard today
+Du bist gut erholt. Neue Rekorde sind drin.	You're well recovered. New records are possible.
+Normal trainieren	Train normally
+Gewichte wie geplant, keine Rekordjagd.	Weights as planned, no record hunting.
+Spaziergang, Mobility oder leichtes Cardio. Morgen bist du stärker.	Walk, mobility or light cardio. You'll be stronger tomorrow.
+von #	of #
+Heute passt	Good fit today
+# % erholt	# % recovered
+Starten	Start
+Check-in	Check-in
+✓ heute erledigt	✓ done today
+# Sekunden	# seconds
+Weniger Schlaf	Less sleep
+Mehr Schlaf	More sleep
+Stimmung	Mood
+Energie # von #	Energy # of #
+Stimmung # von #	Mood # of #
+Müde	Tired
+Gut	Good
+Muskeln # %	Muscles # %
+Ruhepuls und Gewicht	Resting heart rate and weight
+z. B. #	e.g. #
+Dein Körper	Your body
+Belastung # Tage	Load # days
+erholt sich	recovering
+Je kräftiger die Farbe, desto mehr Sätze in den letzten # Tagen.	The stronger the color, the more sets in the last # days.
+Tippe einen Muskel an für Details.	Tap a muscle for details.
+Bereit	Ready
+Bereit in ca. # Std.	Ready in about # h
+Noch nicht trainiert	Not trained yet
+Kein Training in der Liste	No workout in the list
+Ziel # h	Goal # h
+Schnitt # Tage	# day average
+Schlafschuld diese Woche	Sleep debt this week
+Trag oben beim Check-in deinen Schlaf ein, dann siehst du hier deine Nächte.	Log your sleep in the check-in above to see your nights here.
+Tipp: Geh diese Woche an zwei Abenden # Minuten früher ins Bett. Schlaf ist der stärkste Hebel für Kraft und Muskelaufbau.	Tip: Go to bed # minutes earlier on two evenings this week. Sleep is the strongest lever for strength and muscle growth.
+Schlafziel:	Sleep goal:
+Erholungswert	Recovery score
+Nur auf diesem Handy gespeichert. Konto einrichten für automatische Sicherung	Only saved on this phone. Set up an account for automatic backup
+Automatisch gesichert	Automatically backed up
+Sicherung fehlgeschlagen, tippen zum Prüfen	Backup failed, tap to check
+vor # Min.	# min ago
+Bild entfernen	Remove picture
+Vorher / Nachher	Before / after
+Schieber	Slider
+Nebeneinander	Side by side
+Vorher und Nachher verschieben	Move before and after
+# Tage dazwischen. Zieh den Regler, um zwischen vorher und nachher zu wechseln.	# days apart. Drag the slider to switch between before and after.
+↔ Erstes und neuestes Foto vergleichen	↔ Compare first and latest photo
