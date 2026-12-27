@@ -8,6 +8,13 @@ import android.net.Uri
 import android.os.Build
 import androidx.activity.result.ActivityResult
 import androidx.core.app.NotificationCompat
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.NoCredentialException
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import androidx.core.app.NotificationManagerCompat
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
@@ -53,6 +60,37 @@ class GymNativePlugin : Plugin() {
     override fun handleOnDestroy() {
         scope.cancel()
         super.handleOnDestroy()
+    }
+
+    /* ---------------- Mit Google anmelden (Credential Manager) ---------------- */
+
+    @PluginMethod
+    fun googleSignIn(call: PluginCall) {
+        val clientId = call.getString("clientId")
+        if (clientId.isNullOrBlank()) { call.reject("clientId fehlt"); return }
+        val act = activity ?: run { call.reject("Keine Activity"); return }
+        scope.launch {
+            try {
+                val option = GetSignInWithGoogleOption.Builder(clientId).build()
+                val req = GetCredentialRequest.Builder().addCredentialOption(option).build()
+                val res = CredentialManager.create(act).getCredential(act, req)
+                val cred = res.credential
+                if (cred is CustomCredential && cred.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+                    val g = GoogleIdTokenCredential.createFrom(cred.data)
+                    val o = JSObject()
+                    o.put("idToken", g.idToken)
+                    o.put("email", g.id)
+                    o.put("name", g.displayName ?: "")
+                    call.resolve(o)
+                } else call.reject("Unerwartete Antwort", "BAD")
+            } catch (e: GetCredentialCancellationException) {
+                call.reject("Abgebrochen", "CANCEL")
+            } catch (e: NoCredentialException) {
+                call.reject("Kein Google-Konto auf dem Handy", "NONE")
+            } catch (e: Exception) {
+                call.reject(e.javaClass.simpleName + ": " + (e.message ?: ""), "ERR")
+            }
+        }
     }
 
     /* ---------------- Widget ---------------- */

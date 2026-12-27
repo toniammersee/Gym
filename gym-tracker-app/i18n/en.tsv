@@ -2216,3 +2216,18 @@ Fertig. Die Schritte kommen beim Öffnen der App von selbst.	Done. Your steps co
 Lieber von Hand eintragen	Enter by hand instead
 # / # · auto	# / # · auto
 Schritte, Gewicht, Schlaf und Ruhepuls aus Google Fit, Samsung Health, Fitbit, Garmin oder deiner Uhr übernehmen.	Import steps, weight, sleep and resting heart rate from Google Fit, Samsung Health, Fitbit, Garmin or your watch.
+Mit Google anmelden	Sign in with Google
+oder mit E-Mail	or with email
+Melde dich auf allen Geräten mit	Sign in on all your devices with the
+Konto an.	account.
+Google lädt nicht. Prüfe die Internetverbindung.	Google won't load. Check your internet connection.
+Keine Internetverbindung.	No internet connection.
+In Firebase ist die Anmeldung mit Google noch nicht aktiviert (Authentication → Anmeldemethode → Google).	Google sign-in isn't enabled in Firebase yet (Authentication → Sign-in method → Google).
+Zu dieser E-Mail gibt es schon ein Konto mit Passwort. Melde dich unten mit E-Mail und Passwort an.	There's already an account with a password for this email. Sign in below with email and password.
+Google lädt noch. Tippe gleich nochmal.	Google is still loading. Tap again in a moment.
+Google-Anmeldung fehlgeschlagen.	Google sign-in failed.
+Google-Anmeldung fehlgeschlagen (#).	Google sign-in failed (#).
+Das Google-Fenster wurde blockiert. Erlaube Pop-ups für diese Seite.	The Google window was blocked. Allow pop-ups for this site.
+Dafür brauchst du die neueste App-Version.	You need the latest app version for this.
+Auf dem Handy ist kein Google-Konto eingerichtet.	There's no Google account set up on this phone.
+Google-Anmeldung fehlgeschlagen: {}	Google sign-in failed: {}

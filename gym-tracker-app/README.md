@@ -9,6 +9,7 @@ Neu in 2.5.0: **Erholung neu, Vorher/Nachher, Profilbild repariert**
 - **Neuer Körper**: durchgehende Figur vorne und hinten, Farbe fließend von „erholt sich“ bis „bereit“. Muskel antippen zeigt Details. Muskelkater-Eingabe entfernt.
 - **Schlaf**: 14 Nächte, Schnitt, Schlafziel und Schlafschuld der Woche.
 - **Schritte automatisch** aus Google Fit, Samsung Health, Fitbit, Garmin & Co. über Health Connect: „Verbinden“ direkt an der Schritte-Zeile, danach kommen sie beim Öffnen der App von selbst. Schrittziel als Tagesziel (+10 Punkte), von Hand eintragen geht weiterhin.
+- **Mit Google anmelden**: Ein Tipp statt E-Mail und Passwort (Android über die Kontoauswahl vom Handy, iPhone/Web über das Google-Fenster). Gleiche Gmail-Adresse = gleiches Konto.
 - **Streak am Ruhetag**: Proteinziel **und** Schrittziel sichern den Tag (gilt ab dem 27.12.2026, frühere Tage bleiben wie sie sind).
 - **Vorher/Nachher**: Fortschrittsfotos mit Schieberegler vergleichen.
 - **Sicherung sichtbar**: Im Profil steht, wann zuletzt automatisch gesichert wurde (oder dass noch kein Konto eingerichtet ist).
