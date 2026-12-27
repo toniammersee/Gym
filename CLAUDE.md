@@ -21,7 +21,12 @@ Upcurve (früher Gym Tracker): reine Gym-App fürs Handy mit Training, Essen, Sc
   - Einstellungen: Sheet `settings` mit Übersicht und Unterseiten über `ui.setPage` (Aktion `set-page`)
   - Freunde (`fr-`): Block „Freunde über das Konto“; Freundesliste in `state.fl`, Zwischenspeicher `FR`. Gemeinsames Training (`pt-`) über `PT`, Einladungen mit Vorlage als Text (`tplStr`/`tplParse`), Vergleich nach dem Training in `w.ptCmp`
   - Einrichtung beim ersten Start und fertige Pläne (`onb-`, `PLANS`, `installPlan`); Wochenrückblick in `scheduleLife()`
-  - Streak/Tages-Quests/Kraft-Meilensteine/Prestige: Block „Upcurve:“ vor `vTrainMain()`; Punkte in `xpInfo()`. Alles wird aus den Daten berechnet, nichts extra gespeichert (außer `state.prestige`)
+  - Streak/Tagesziele/Kraft-Meilensteine/Prestige: Block „Upcurve:“ vor `vTrainMain()`; Punkte in `xpInfo()`. Alles wird aus den Daten berechnet, nichts extra gespeichert (außer `state.prestige`). Keine Quests mehr: `dayQuests()` liefert feste Tagesziele, `dayQuestXp()` zählt sie plus Wochenziel ab `GYM_SINCE`; alte Wochen-Quests sind vor `GYM_SINCE` eingefroren
+  - Level oben auf jeder Seite: `#lvtop`, gezeichnet in `lvTopPaint()` aus `render()`
+  - Übungskarte im Training: Details im ⋯-Sheet `exmenu` (`exMenuSheet`). Maschinen: `ex.ratio` (Übersetzung, gespeichert wird immer das echte Gewicht, Eingabe/Anzeige am Stapel) und `ex.mstep` (Plattengröße für den Vorschlag). Einseitig: eine Wdh-Zahl, `repsR` wird gleich gesetzt
+  - Beispieldaten nur noch mit `?demo=1` (für Tests); beim Laden ohne den Parameter werden `demo`-Einträge entfernt. Dunkel ist Standard (`settings.darkMig`)
+  - Mahlzeit-Fotos in IndexedDB (`gymtracker-photos`, id `m:<mealId>`, `kind:'meal'`), nicht synchronisiert; `meal.ph=1` markiert
+  - Widget (Android): `plugins/gym-native/.../UpcurveWidget.kt`, Daten per `GymNative.widgetUpdate()` aus `widgetPush()`; Schalter `settings.widget`. Health Connect nur mit `hcOn()`
 - `www/sw.js`: Service Worker (nur Web). Cache-Name `gt-v<Version>` bei jeder Version anheben
 - `www/firebase-config.js`: erzeugt von `node scripts/firebase-config.js` aus `google-services.json`
 - `i18n/en.tsv`: Englisch, Spalten `Deutsch<TAB>Englisch`; Zahlen im Text als `#`. Nach Änderungen `node scripts/build-lang.js` (erzeugt `www/lang-en.js`). Keine doppelten Schlüssel. Kommentare sind Zeilen mit `#` am Anfang ohne Tab. Platzhalter: `#` für Zahlen, `{}` für Namen (Reihenfolge im Englischen gleich lassen)

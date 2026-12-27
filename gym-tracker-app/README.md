@@ -2,6 +2,18 @@
 
 Gym-App fürs Handy (früher „Gym Tracker“): Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Verlauf und Trainingsvergleich, Fortschritt, Körpermaße, Erholung und Schlaf, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Tages-Streak, Level mit Prestige, Quests, Abzeichen, Fortschrittsfotos und Farbwahl.
 
+Neu in 2.2.0: **Punkte fürs Erreichen, schlankeres Training, Rangliste**
+
+- **Keine Quests mehr**: Punkte gibt es fürs Erreichen. Tagesziele (Training, Protein, Wasser, Supplements) und Wochenziel. Frühere Quest-Punkte bleiben erhalten.
+- **Heute**: „Zu erledigen“ steht ganz oben. **Level** mit Fortschritt oben auf jeder Seite.
+- **Übungskarten schlanker**: Verschieben, Austauschen, Superset, Einseitig und Notiz stecken im ⋯-Menü. Einseitige Übungen haben nur eine Wdh-Zahl (pro Seite).
+- **Maschinen**: Plattengröße und Übersetzung (z. B. Kabelzug 2:1) pro Übung. Du trägst ein, was am Stapel steht, die App rechnet das echte Gewicht.
+- **Pausenleiste** mit −15 s, +30 s und Überspringen. Steigerungs-Vorschlag nur noch als dezente Zeile.
+- **Design**: dunkel als Standard, einheitliche Karten. Keine Beispieldaten mehr.
+- **Freunde**: Rangliste nach Woche, Level oder Streak und eine kleine Zeile, wer zuletzt trainiert hat (abschaltbar).
+- **Meine Woche teilen** als Story-Bild, **Foto zu Mahlzeiten** (bleibt auf dem Gerät), **Widget** für den Startbildschirm (Android, optional).
+- **Health Connect und Uhr** nur, wenn in den Einstellungen eingeschaltet.
+
 Neu in 2.1.0: **Freunde, gemeinsam trainieren, aufgeräumte Einstellungen**
 
 - **Leiste neu**: Heute in der Mitte, Training links daneben, Profil ganz rechts. Die App startet immer auf Heute (außer ein Training läuft).

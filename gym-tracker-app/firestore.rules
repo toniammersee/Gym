@@ -44,6 +44,7 @@ rules_version = '2';
 //   - wv:   int, 0..1e8        Volumen diese Woche (kg)
 //   - wg:   int, 1..14         Wochenziel
 //   - pr:   string, <= 600     Bestwerte "id:wert;..."
+//   - lt:   string, <= 80, optional  letztes Training "JJJJ-MM-TT|Name|Volumen"
 //   - ts:   int, > 0           letzte Änderung (Client, ms)
 //   Nur einzeln abrufbar (kein Auflisten aller Nutzer).
 //
@@ -141,7 +142,9 @@ service cloud.firestore {
 
     function isValidPub(uid, d) {
       return d.keys().hasAll(['n', 'code', 'lv', 'xp', 'ps', 'st', 'sb', 'wk', 'wv', 'wg', 'pr', 'ts'])
-        && d.keys().hasOnly(['n', 'code', 'lv', 'xp', 'ps', 'st', 'sb', 'wk', 'wv', 'wg', 'pr', 'ts'])
+        && d.keys().hasOnly(['n', 'code', 'lv', 'xp', 'ps', 'st', 'sb', 'wk', 'wv', 'wg', 'pr', 'ts', 'lt'])
+        // Optional: letztes Training "JJJJ-MM-TT|Name|Volumen" für den kleinen Freunde-Feed
+        && (!('lt' in d) || (d.lt is string && d.lt.size() <= 80))
         && d.n is string && d.n.size() >= 1 && d.n.size() <= 24
         && d.code is string && validCode(d.code)
         // Der Code muss wirklich diesem Konto gehören.

@@ -2002,3 +2002,72 @@ Zum Schlafen um # Uhr wären noch etwa # mg aktiv. Das kann den Schlaf stören.	
 Heute etwa # kcal aus Alkohol. Sie sind nicht in der Essens-Bilanz.	About # kcal from alcohol today. They are not included in your food balance.
 {} in ca. # Std.. Dieselben Muskeln wieder trainieren frühestens am {} ab # Uhr.	{} in about # h. Train the same muscles again from {} at #:00 at the earliest.
 Brust # · Taille # · Oberarm # · Oberschenkel #	Chest # · waist # · upper arm # · thigh #
+Zu erledigen	To do
+Alles geschafft ✓	All done ✓
+# von # erreicht	# of # done
+erledigt	done
+offen	open
+# 2.2.0
+# Sekunden mehr	# seconds more
+{} öffnen	Open {}
+# bis #	# to #
+Frühere Quests	Earlier quests
+Tages- und Wochenziele	Daily and weekly goals
+Training # + # je Satz + Volumen, Rekord #, Tagesziel # bis # (Training #, Protein #, Wasser #, Supplements #), Wochenziel #, Saisonziel-Meilenstein # (Ziel #), Abzeichen #, Wochenserie #, Streak-Tag # (Meilensteine # bis #), Kraft-Meilenstein #, Essen # am Tag, Check-in #.	Workout # + # per set + volume, record #, daily goal # to # (workout #, protein #, water #, supplements #), weekly goal #, season goal milestone # (goal #), badge #, weekly streak #, streak day # (milestones # to #), strength milestone #, food # per day, check-in #.
+Punkte gibt es fürs Erreichen: Training, Rekorde, Tagesziele, Wochenziel, Streak, Kraft-Meilensteine, Saisonziele und Abzeichen.	You earn points by achieving things: workouts, records, daily goals, weekly goal, streak, strength milestones, season goals and badges.
+📤 Meine Woche teilen	📤 Share my week
+Schalte mehr frei mit Level, Streak, Trainings und Rekorden. Effekte siehst du beim Abhaken, bei Rekorden und beim Level-Aufstieg.	Unlock more with level, streak, workouts and records. You'll see effects when checking off sets, on records and on level-ups.
+Mehr zu {}	More about {}
+Übersetzung #:#	Ratio #:#
+Stapel	Stack
+↑ Heute # kg probieren	↑ Try # kg today
+↑ Heute # am Stapel probieren	↑ Try # on the stack today
+übernehmen	apply
+Gewicht, Satz #	Weight, set #
+Wiederholungen pro Seite, Satz #	Reps per side, set #
+↑ Nach oben	↑ Move up
+↓ Nach unten	↓ Move down
+✓ Einseitig	✓ Unilateral
+Einseitig: Du trägst die Wiederholungen pro Seite ein, beide Seiten gleich viele.	Unilateral: enter the reps per side, the same number for both sides.
+z. B. Sitz auf Stufe #	e.g. seat on level #
+Gewicht an der Maschine	Machine weight
+Plattengröße	Plate size
+Schritt für den Steigerungs-Vorschlag.	Step used for the progression hint.
+Übersetzung	Ratio
+Du trägst ein, was am Stapel steht. Die App rechnet das echte Gewicht für Volumen und Rekorde.	Enter what the stack shows. The app works out the real weight for volume and records.
+Gewicht wie angezeigt	Weight as shown
+Kabel halbiert (Rolle)	Cable halved (pulley)
+Doppelte Rolle	Double pulley
+Hebel verdoppelt	Lever doubled
+# am Stapel = # kg echtes Gewicht.	# on the stack = # kg real weight.
+Tipp: Tippe auf die Satznummer für W (Aufwärmen, zählt nicht), D (Dropsatz) oder F (Fehlversuch).	Tip: tap the set number for W (warm-up, doesn't count), D (drop set) or F (failed).
+Rangliste nach	Rank by
+diese Woche noch nichts	nothing yet this week
+# kg Volumen	# kg volume
+Rekord # Tage	Best # days
+Lv #	Lv #
+hat heute {} trainiert	trained {} today
+hat gestern {} trainiert	trained {} yesterday
+hat vorgestern {} trainiert	trained {} two days ago
+Freunde-Aktivität zeigen	Show friends' activity
+Kleine Zeile unter der Rangliste, wer zuletzt trainiert hat.	A small line under the leaderboard showing who trained recently.
+Uhr und Gesundheitsdaten	Watch and health data
+Health Connect und Uhr	Health Connect and watch
+Schritte, Gewicht, Schlaf und Ruhepuls von Handy oder Uhr übernehmen.	Import steps, weight, sleep and resting heart rate from your phone or watch.
+Synchronisierung, Freunde, Uhr	Sync, friends, watch
+Die Schritte kommen automatisch, wenn du in den Einstellungen unter Konto Health Connect einschaltest.	Steps arrive automatically once you turn on Health Connect in Settings under Account.
+Widget auf dem Startbildschirm	Home screen widget
+Zeigt Streak, Level und offene Tagesziele. Hinzufügen: lange auf den Startbildschirm tippen, Widgets, Upcurve.	Shows streak, level and open daily goals. To add it: long-press the home screen, Widgets, Upcurve.
+Offen	Open
+Heute alles erledigt ✓	All done today ✓
+Nächstes	Next
+📷 Foto hinzufügen	📷 Add photo
+Foto entfernen	Remove photo
+Foto der Mahlzeit	Meal photo
+Das Foto konnte nicht geladen werden	The photo couldn't be loaded
+MEINE WOCHE	MY WEEK
+Diese Woche noch kein Training	No workout yet this week
+🔥 # Tage	🔥 # days
+🔥 # Tag	🔥 # day
+Level #, # Punkte bis Level #	Level #, # points to level #
+# bis Lv #	# to Lv #

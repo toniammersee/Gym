@@ -55,6 +55,17 @@ class GymNativePlugin : Plugin() {
         super.handleOnDestroy()
     }
 
+    /* ---------------- Widget ---------------- */
+
+    @PluginMethod
+    fun widgetUpdate(call: PluginCall) {
+        val e = context.getSharedPreferences(UpcurveWidget.PREFS, android.content.Context.MODE_PRIVATE).edit()
+        for (k in listOf("title", "big", "line1", "line2")) e.putString(k, (call.getString(k) ?: "").take(120))
+        e.apply()
+        UpcurveWidget.refresh(context)
+        call.resolve()
+    }
+
     /* ---------------- Pausen-Timer ---------------- */
 
     @PluginMethod

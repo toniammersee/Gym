@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gn_widget_label">Upcurve</string>
+    <string name="gn_widget_desc">Streak, Level und was heute noch offen ist</string>
+</resources>
