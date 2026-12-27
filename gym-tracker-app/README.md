@@ -2,6 +2,17 @@
 
 Gym-App fürs Handy (früher „Gym Tracker“): Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Verlauf und Trainingsvergleich, Fortschritt, Körpermaße, Erholung und Schlaf, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Tages-Streak, Level mit Prestige, Quests, Abzeichen, Fortschrittsfotos und Farbwahl.
 
+Neu in 2.4.0: **Erfolge, Kopf an Kopf, Zeitübungen**
+
+- **Erfolge** mit Bronze, Silber, Gold und Platin (Trainings, Tonnen, Tage-Streak, Rekorde, Wochenziel, Proteintage, Kraft-Meilensteine). Jede Stufe bringt Punkte.
+- **Leistungs-Rahmen** (100 kg Bankdrücken, 1000 Tonnen, 365 Tage Streak, Platin-Erfolg) und **animierte Banner** (Plasma, Legende).
+- **Tagesbonus** beim ersten Öffnen am Tag (5 bis 50 Punkte, manchmal ein Glückstag).
+- **Training**: Mini-Kurve des 1RM an jeder Übung, **Zeitübungen** mit Stoppuhr (Plank, Dead Hang …), **Cardio** direkt im Training eintragen.
+- **Trainingsjahr** als Heatmap im Verlauf.
+- **Kopf an Kopf**: Monatsbestwerte der großen Übungen im Freundesprofil als Kurve gegeneinander.
+- **Rezepte**: Vorlagen mit Portionen, eingetragen wird eine Portion.
+- **Supplement-Erinnerung** (z. B. Kreatin) zur gewählten Uhrzeit, nur wenn noch etwas offen ist (Android).
+
 Neu in 2.3.0: **Profilbild, Banner und eigener Plan**
 
 - **Profilkopf** mit Profilbild, freigeschaltetem Rahmen, Banner und Titel. Freunde sehen dein Bild, Rahmen, Banner und Titel.
