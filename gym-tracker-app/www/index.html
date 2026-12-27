@@ -2812,6 +2812,7 @@ function sheetHtml(){
     b=summaryHtml(s);
   }
   if(!b)b=(s.type==='onb'?onbSheet(s.draft):s.type==='plans'?plansSheet():s.type==='friends'?friendsSheet(s.draft):s.type==='friend'?friendSheet(s.draft):s.type==='ptinv'?ptInvSheet(s.draft):'')||(s.type==='sync'?syncSheet(s):'')||sheetMore(s);
+  if(s.back!=null)b=b.replace('</div>','</div><button class="link setback" data-act="close-sheet">‹ Einstellungen</button>');
   return'<div class="scrim" data-act="close-sheet"></div><section class="sheet" role="dialog" aria-modal="true">'+b+'</section>';
 }
 function pickerList(){
@@ -3980,7 +3981,33 @@ function sheetSet(box,html,had){
   }
   clearTimeout(box._t);box.classList.remove('closing');box.dataset.empty=html?'0':'1';box.innerHTML=html;
 }
+/* Zurück: Unterseite -> Einstellungen -> zu; Sheets aus den Einstellungen kehren dorthin zurück.
+   Jedes offene Sheet hat einen eigenen Verlaufseintrag, damit die Zurück-Geste (Android, Browser) nur eine Ebene schließt. */
+const SH={hist:false,ignore:0};
+function sheetBack(){
+  if(ui.picker){ui.picker=null;return true}
+  const s=ui.sheet;if(!s)return false;
+  if(s.type==='settings'&&ui.setPage){ui.setPage='';return true}
+  stopScan();ui.importData=null;
+  if(s.back!=null){ui.setPage=s.back;ui.sheet={type:'settings'};return true}
+  ui.sheet=null;return true;
+}
+window.addEventListener('popstate',e=>{
+  if(SH.ignore){SH.ignore--;return}
+  if(e.state&&e.state.dead){history.back();return}
+  SH.hist=false;
+  if(sheetBack())renderSheets();
+});
 function renderSheets(){
+  const prev=renderSheets.cur;
+  if(ui.sheet&&prev&&prev!==ui.sheet&&prev.type==='settings'&&ui.sheet.type!=='settings'&&ui.sheet.back==null)ui.sheet.back=ui.setPage||'';
+  renderSheets.cur=ui.sheet;
+  const open=!!(ui.sheet||ui.picker);
+  if(open&&!SH.hist){SH.hist=true;try{history.pushState({sh:1},'')}catch(e){}}
+  else if(!open&&SH.hist){SH.hist=false;if(history.state&&history.state.sh){
+    /* Eintrag als erledigt markieren; nur zurückgehen, wenn nicht gleichzeitig der Tab gewechselt wurde */
+    try{history.replaceState({dead:1},'')}catch(e){}
+    setTimeout(()=>{if(history.state&&history.state.dead){SH.ignore++;history.back()}},0)}}
   const k1=ui.sheet?ui.sheet.type+':'+((ui.sheet.draft&&ui.sheet.draft.id)||''):'',k2=ui.picker?String(ui.picker.target):'';
   const o1=document.querySelector('#sheet .sheet'),o2=document.querySelector('#picker .sheet');
   const s1=o1?o1.scrollTop:0,s2=o2?o2.scrollTop:0;
@@ -4334,7 +4361,7 @@ document.addEventListener('click',function(ev){
       const name=ui.picker.q.trim();if(!name)return;
       const mu=$('#newMuscle').value,ex={id:'x'+uid(),name:name,muscle:mu,eq:$('#newEq').value,sec:guessSec(name,mu)};if(guessUni(name))ex.uni=true;state.exercises.push(ex);save();addExercise(ex.id);render();break}
     case'close-picker':stopScan();ui.picker=null;renderSheets();break;
-    case'close-sheet':stopScan();ui.importData=null;ui.sheet=null;ui.picker=null;renderSheets();break;
+    case'close-sheet':if(!el.classList.contains('setback')){stopScan();ui.importData=null;ui.sheet=null;ui.picker=null}else sheetBack();renderSheets();break;
     case'tpl-add-ex':openPicker('tpl');break;
     case'tpl-rm-ex':ui.sheet.draft.exercises.splice(i,1);renderSheets();break;
     case'tpl-save':{
