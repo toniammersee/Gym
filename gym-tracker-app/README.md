@@ -2,6 +2,15 @@
 
 Gym-App fürs Handy (früher „Gym Tracker“): Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Verlauf und Trainingsvergleich, Fortschritt, Körpermaße, Erholung und Schlaf, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Tages-Streak, Level mit Prestige, Quests, Abzeichen, Fortschrittsfotos und Farbwahl.
 
+Neu in 2.8.0: **Der Hamster wird lebendig**
+
+- **Einrichtung mit dem Hamster**: Er stellt die Fragen in Sprechblasen (Name, Geschlecht, Geburtstag, Größe, Gewicht, Ziel, Erfahrung, Trainingstage), rechnet Kalorien (Mifflin-St Jeor) und Protein aus und schlägt einen Plan vor. Danach gibst du ihm einen Namen und eine Fellfarbe.
+- **Über dich**: neue Einstellungsseite für Name, Geburtstag (Alter rechnet sich selbst), Größe, Gewicht, Ziel und Erfahrung, mit empfohlenen Zielen zum Übernehmen.
+- **Hamster im Training**: sitzt über der Leiste, hebt bei jedem Satz mit, wird am Ende der Pause zappelig, ruft „Letzter Satz! Alles raus!“, jubelt bei Rekorden. In der Zusammenfassung zieht er Bilanz und ist danach eine Weile müde.
+- **Aussehen nach Laune**: glänzt bei guter Streak, wird nach langer Pause pummelig.
+- **Outfits im Spind** (Schleife, Cap, Sonnenbrille, Partyhut, Cape, Krone, Saison-Mützen) und Fellfarben. Mützen an Weihnachten, Silvester, Halloween und zum Geburtstag.
+- **Geheimnisse**: schnelles Antippen, langes Drücken, Schütteln … und an seltenen Tagen ein Goldhamster mit eigenem Erfolg.
+
 Neu in 2.7.0: **Essen eintragen neu, Foto-Erkennung, Koffein, Körperfett, Hamster**
 
 - **Essen hinzufügen komplett neu**: 260 Lebensmittel auf Deutsch mit Symbol, nach Kategorien (Obst, Fleisch, Milch …), Beliebt/Zuletzt/Favoriten. Die Suche versteht Umgangssprache und Tippfehler, online wird in der deutschen Open Food Facts gesucht.
