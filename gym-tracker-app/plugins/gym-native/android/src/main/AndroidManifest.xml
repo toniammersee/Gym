@@ -35,6 +35,28 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/gn_widget_info" />
         </receiver>
+        <receiver
+            android:name="de.gymtracker.nativeplugin.UpcurveWidgetSmall"
+            android:exported="true"
+            android:label="@string/gn_widget_label_s">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/gn_widget_s_info" />
+        </receiver>
+        <receiver
+            android:name="de.gymtracker.nativeplugin.UpcurveWidgetLarge"
+            android:exported="true"
+            android:label="@string/gn_widget_label_l">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/gn_widget_l_info" />
+        </receiver>
         <!-- Android 14 und neuer -->
         <activity-alias
             android:name="de.gymtracker.nativeplugin.ViewPermissionUsageActivity"

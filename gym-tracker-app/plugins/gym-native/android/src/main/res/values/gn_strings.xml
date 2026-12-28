@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="gn_widget_label">Upcurve</string>
-    <string name="gn_widget_desc">Streak, Level und was heute noch offen ist</string>
+    <string name="gn_widget_label">Upcurve · Mittel</string>
+    <string name="gn_widget_label_s">Upcurve · Klein</string>
+    <string name="gn_widget_label_l">Upcurve · Groß</string>
+    <string name="gn_widget_desc">Hamster, Streak, Level und Tagesziele</string>
+    <string name="gn_widget_desc_s">Hamster und Streak</string>
+    <string name="gn_widget_desc_l">Alles auf einen Blick: Ziele, Kalorien, Protein, Woche</string>
 </resources>
