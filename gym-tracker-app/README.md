@@ -2,6 +2,17 @@
 
 Gym-App fürs Handy (früher „Gym Tracker“): Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Verlauf und Trainingsvergleich, Fortschritt, Körpermaße, Erholung und Schlaf, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Tages-Streak, Level mit Prestige, Quests, Abzeichen, Fortschrittsfotos und Farbwahl.
 
+Neu in 2.9.0: **Zuhause, Sammelkarten und ein neues Widget**
+
+- **Hamster-Zuhause**: ein eigenes Zimmer (über „🏠 Zuhause“ beim Hamster auf Heute). Möbel kaufst du mit Körnern (1 Korn je 10 Punkte): Napf, Pflanze, Teppich, Lichterkette, Lampe, Poster, Laufrad, Hantelbank, Pokalregal, Discokugel. Freunde sehen das Zimmer in deinem Profil.
+- **Übungs-Sammelkarten**: jede Übung wird eine Karte (Bronze, Silber, Gold, Holo nach bewegten Tonnen bzw. Sätzen). Bis zu 3 hängen an der Wand im Zimmer.
+- **Widget in drei Größen** (Android, neue APK nötig): Klein (Hamster + Streak), Mittel (Sprechblase, Level-Balken, Tagesziele), Groß (dazu Kalorien, Protein, nächstes Training, Woche). Passt sich beim Größerziehen an.
+- **Spind als eigene Seite**: Vollbild mit einer Vorschau oben und fester Kategorie-Leiste, nur die Auswahl scrollt. Zurück-Taste schließt ihn.
+- **Mahlzeiten einstellbar**: Einstellungen → Ziele → Mahlzeiten. 2 bis 6 pro Tag mit Name, Symbol, Uhrzeit (für die Vorauswahl) und Protein-Ziel. Umbenennen ändert auch alte Einträge.
+- **Du gegen dich**: im Fortschritt Kraft (1RM), Trainings und Volumen pro Woche, Protein und Gewicht im Vergleich zu vor 3, 6 oder 12 Monaten.
+- **Krank-Modus**: Pause „Krank“ (auch auf der Erholungsseite) hält die Streak an, der Hamster liegt im Bett. Danach starten die ersten 2 Trainings mit ca. 70 % der Gewichte.
+- **Pläne per QR-Code**: Vorlage → Teilen zeigt einen QR-Code (Link zur PWA). Einlesen unter Training → Vorlagen → „📷 Plan einlesen“ oder einfach mit der Handy-Kamera scannen.
+
 Neu in 2.8.0: **Der Hamster wird lebendig**
 
 - **Einrichtung mit dem Hamster**: Er stellt die Fragen in Sprechblasen (Name, Geschlecht, Geburtstag, Größe, Gewicht, Ziel, Erfahrung, Trainingstage), rechnet Kalorien (Mifflin-St Jeor) und Protein aus und schlägt einen Plan vor. Danach gibst du ihm einen Namen und eine Fellfarbe.

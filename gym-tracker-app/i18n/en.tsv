@@ -2636,3 +2636,101 @@ Empfohlen	Recommended
 Protein heute: # von # g. Eine proteinreiche Mahlzeit in den nächsten Stunden schließt die Lücke.	Protein today: # of # g. A protein-rich meal in the next few hours closes the gap.
 Protein heute: # von # g. Gute Basis für die Erholung.	Protein today: # of # g. A good base for recovery.
 # bis Level #	# to level #
+# 2.9: Mahlzeiten, Spind, Du gegen dich, Krank-Modus, Zuhause, Sammelkarten, QR, Widget
+Mahlzeiten	Meals
+Mahlzeiten:	Meals:
+Mahlzeiten gespeichert	Meals saved
+So viele Mahlzeiten, wie du wirklich isst. Die Uhrzeit sorgt dafür, dass beim Eintragen gleich die richtige Mahlzeit ausgewählt ist.	As many meals as you actually eat. The time makes sure the right meal is preselected when you log food.
+Anzahl	Number
+Symbol ändern	Change icon
+Protein-Ziel	Protein goal
+Protein gleichmäßig verteilen (# × # g)	Split protein evenly (# × # g)
+Jede Mahlzeit braucht einen Namen	Every meal needs a name
+Zwei Mahlzeiten haben denselben Namen	Two meals have the same name
+Spätmahlzeit	Late meal
+Snack 2	Snack 2
+Ziel: # g Protein	Goal: # g protein
+Jede Mahlzeit	Every meal
++ Mahlzeit	+ Meal
+🎒 Spind	🎒 Locker
+Zurück	Back
+# von # frei	# of # unlocked
+Du gegen dich	You vs. you
+vor # M	# mo ago
+heute	today
+Ø Protein am Tag	Avg. protein per day
+kg 1RM	kg 1RM
+Klar stärker als dein Ich von vor # Monaten. 💪	Clearly stronger than you were # months ago. 💪
+Bei manchen Übungen stärker. Bleib bei den anderen dran.	Stronger on some exercises. Keep at the others.
+Kaum Steigerung. Zeit für einen neuen Reiz: mehr Wiederholungen, mehr Sätze oder eine Ersatzübung.	Barely any progress. Time for a new stimulus: more reps, more sets or a substitute exercise.
+Du trainierst seit {}. In # Tagen kannst du dich hier mit deinem Ich von vor # Monaten vergleichen.	You've been training since {}. In # days you can compare yourself with you from # months ago.
+{}-Modus aktiv bis {}	{} mode active until {}
+Gute Besserung! 🤒 Ich pass auf die Streak auf.	Get well soon! 🤒 I'll look after the streak.
+Viel schlafen, viel trinken. Training kann warten.	Sleep a lot, drink a lot. Training can wait.
+Wenn es dir besser geht, starten wir leicht. Mit etwa # % der Gewichte.	When you feel better we'll start light. With about # % of the weights.
+💚 Wiedereinstieg	💚 Comeback
+Nach der Krankheit sind die Gewichte auf ca. # % gesetzt. Hör auf deinen Körper und lass #–# Wiederholungen im Tank.	After being sick the weights are set to about # %. Listen to your body and leave #–# reps in the tank.
+Wiedereinstieg nach Krankheit: Gewichte auf ca. # %	Comeback after being sick: weights at about # %
+Langsam wieder rein. Heute zählt nur, dass du da bist. 💚	Ease back in. Today all that counts is that you showed up. 💚
+🏠 Zuhause	🏠 Home
+Zuhause von {}	{}'s home
+Zuhause des Hamsters	Hamster's home
+🌻 # Körner	🌻 # seeds
+Einrichten	Furnish
+Sammelkarten (#)	Collectible cards (#)
+Körner verdienst du mit allem, was Punkte bringt: # Korn je # Punkte.	You earn seeds with everything that gives points: # seed per # points.
+Futternapf	Food bowl
+Pflanze	Plant
+Teppich	Rug
+Lichterkette	Fairy lights
+Stehlampe	Floor lamp
+Motivationsposter	Motivation poster
+Laufrad	Hamster wheel
+Hantelbank	Weight bench
+Pokalregal	Trophy shelf
+Discokugel	Disco ball
+✓ Im Zimmer	✓ In the room
+Ooh, {}! Danke! 🥰	Ooh, {}! Thank you! 🥰
+{} steht jetzt im Zimmer {}	{} is now in the room {}
+Noch # Körner. Trainier ein bisschen, dann reicht es.	# more seeds needed. Train a bit and you'll have enough.
+Tippe bis zu # Karten an, die an der Wand hängen sollen. Karten steigen mit bewegten Tonnen auf (bei Körpergewicht und Zeit mit Sätzen).	Tap up to # cards to hang on the wall. Cards level up with tonnes moved (bodyweight and timed exercises with sets).
+Nach deinem ersten Training bekommst du für jede Übung eine Sammelkarte. Je mehr du bewegst, desto besser die Karte: Bronze, Silber, Gold, Holo.	After your first workout you get a collectible card for every exercise. The more you move, the better the card: Bronze, Silver, Gold, Holo.
+Es passen # Karten an die Wand. Nimm erst eine ab.	Only # cards fit on the wall. Take one down first.
+An der Wand	On the wall
+Holo	Holo
+# Sätze	# sets
+📷 Plan einlesen	📷 Import plan
+📷 QR-Code scannen	📷 Scan QR code
+Oder Code bzw. Link einfügen	Or paste a code or link
+GP#.… oder Link	GP#.… or link
+QR-Code	QR code
+Dein Freund scannt den Code mit der Handy-Kamera oder in Upcurve unter Training → Vorlagen → Plan einlesen. Die Vorlage landet dann bei ihm.	Your friend scans the code with their phone camera or in Upcurve under Training → Templates → Import plan. The template then lands in their app.
+Link teilen	Share link
+Link kopiert	Link copied
+# Übungen	# exercises
+Plan übernehmen	Take over plan
+Geteilter Plan	Shared plan
+Das ist kein Upcurve-Plan	That's not an Upcurve plan
+Kein Code erkannt	No code detected
+Der Scanner wird eingerichtet. Versuche es gleich noch einmal.	The scanner is being set up. Try again in a moment.
+Kamera ist hier nicht verfügbar. Scanne den Code mit der Kamera-App deines Handys.	Camera isn't available here. Scan the code with your phone's camera app.
+Kamera-Scan ist hier nicht verfügbar	Camera scanning isn't available here
+Die Kamera ist nicht verfügbar oder nicht erlaubt	The camera isn't available or not allowed
+Plan „{}“ gespeichert	Plan "{}" saved
+Mein Trainingsplan „{}“ für Upcurve	My workout plan "{}" for Upcurve
+Drei Größen mit deinem Hamster: Klein (Streak), Mittel (Level und Tagesziele) und Groß (dazu Kalorien, Protein, nächstes Training und Woche). Lang auf den Startbildschirm drücken → Widgets → Upcurve. Ziehst du es größer, passt sich der Inhalt an.	Three sizes with your hamster: Small (streak), Medium (level and daily goals) and Large (plus calories, protein, next workout and week). Long-press the home screen → Widgets → Upcurve. Resize it and the content adapts.
+alles erledigt ✓	all done ✓
+Heute alles erledigt ✓	All done today ✓
+Dein Hamster hat ein Zuhause: Möbel mit Körnern kaufen und bis zu # Übungs-Sammelkarten an die Wand hängen. Freunde sehen sein Zimmer	Your hamster has a home: buy furniture with seeds and hang up to # exercise cards on the wall. Friends can see the room
+Sammelkarten für jede Übung: Bronze, Silber, Gold und Holo, je nachdem wie viel du bewegst	Collectible cards for every exercise: Bronze, Silver, Gold and Holo, depending on how much you move
+Neues Widget in drei Größen mit Hamster (braucht die neue APK)	New widget in three sizes with the hamster (needs the new APK)
+Der Spind ist jetzt eine eigene Seite: eine Vorschau oben, nur die Auswahl scrollt	The locker is now its own page: one preview on top, only the selection scrolls
+Mahlzeiten selbst festlegen: # bis # am Tag, mit Namen, Uhrzeit und Protein-Ziel	Set your own meals: # to # a day, with name, time and protein goal
+Du gegen dich: Kraft, Volumen, Protein und Gewicht verglichen mit vor #, # oder # Monaten	You vs. you: strength, volume, protein and weight compared with #, # or # months ago
+Krank-Modus: Streak pausiert, der Hamster liegt im Bett, danach starten die ersten # Trainings mit ca. # %	Sick mode: streak paused, the hamster stays in bed, then the first # workouts start at about # %
+Pläne per QR-Code teilen und einscannen	Share and scan plans by QR code
+Der Hamster richtet die App mit dir ein: Name, Alter, Größe, Gewicht, Ziel und Erfahrung, dazu passende Kalorien, Protein und ein Plan	The hamster sets up the app with you: name, age, height, weight, goal and experience, plus matching calories, protein and a plan
+Neue Einstellungsseite „Über dich“ mit Empfehlung für deine Ziele	New settings page "About you" with recommended goals
+Hamster im Training: hebt mit, feuert dich beim letzten Satz an, jubelt bei Rekorden und meldet sich am Ende der Pause	Hamster in your workout: lifts along, cheers you on in the last set, celebrates records and pings you at the end of the rest
+Hamster-Outfits und Fellfarben im Spind, Mützen an Feiertagen und zum Geburtstag	Hamster outfits and fur colours in the locker, hats on holidays and your birthday
+Ein paar Geheimnisse … tippe, halte, schüttle. Und halte Ausschau nach dem Goldhamster	A few secrets … tap, hold, shake. And keep an eye out for the golden hamster

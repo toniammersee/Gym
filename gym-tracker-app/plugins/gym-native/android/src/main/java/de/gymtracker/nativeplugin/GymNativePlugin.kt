@@ -98,7 +98,15 @@ class GymNativePlugin : Plugin() {
     @PluginMethod
     fun widgetUpdate(call: PluginCall) {
         val e = context.getSharedPreferences(UpcurveWidget.PREFS, android.content.Context.MODE_PRIVATE).edit()
-        for (k in listOf("title", "big", "line1", "line2")) e.putString(k, (call.getString(k) ?: "").take(120))
+        for (k in listOf("title", "big", "line1", "line2", "sub", "say", "goals", "kcalT", "protT", "week", "acc")) e.putString(k, (call.getString(k) ?: "").take(160))
+        for (k in listOf("lvPct", "kcalPct", "protPct")) e.putInt(k, (call.getInt(k) ?: 0).coerceIn(0, 100))
+        val ham = call.getString("ham")
+        if (!ham.isNullOrEmpty()) {
+            try {
+                val bytes = android.util.Base64.decode(ham.substringAfter(","), android.util.Base64.DEFAULT)
+                if (bytes.size in 100..400000) java.io.File(context.filesDir, UpcurveWidget.HAM_FILE).writeBytes(bytes)
+            } catch (x: Exception) { }
+        }
         e.apply()
         UpcurveWidget.refresh(context)
         call.resolve()
