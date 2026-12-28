@@ -2329,3 +2329,192 @@ Level	Level
 Synthwave, gesperrt: Level #	Synthwave, locked: Level #
 Champion, gesperrt: Prestige #	Champion, locked: Prestige #
 🔒 # Tage Streak	🔒 # day streak
+# 2.7 Hamster
+Dein Hamster	Your hamster
+Er wächst mit deinem Level	He grows with your level
+Flauschig	Fluffy
+Hantel-Neuling	Dumbbell rookie
+Stirnband-Profi	Headband pro
+Kraftpaket	Powerhouse
+Bodybuilder	Bodybuilder
+ab Level #	from level #
+Seine Laune hängt an dir: Trainierst du länger nicht, wird er traurig. Nachts ist er müde.	His mood depends on you: if you skip training for a while, he gets sad. At night he is sleepy.
+Ich hab dich vermisst! Wie wär’s mit einem kurzen Training heute?	I missed you! How about a short workout today?
+Meine Hanteln setzen schon Staub an … 🥺	My dumbbells are gathering dust … 🥺
+Komm, nur # Minuten. Ich zähl für dich mit!	Come on, just # minutes. I’ll count for you!
+Gähn … Schlaf ist Muskelaufbau. Ab ins Bett! 😴	Yawn … sleep builds muscle. Off to bed! 😴
+Ich träum schon von neuen Rekorden …	I’m already dreaming of new records …
+Heute steht {} an. Ich mach mich schon warm! 💪	{} is on today. I’m warming up already! 💪
+Noch # g Protein heute. Skyr oder Quark? 🥛	# g protein left today. Skyr or quark? 🥛
+Trink mal was 💧 Noch # l bis zum Ziel.	Have a drink 💧 # l left to your goal.
+Tag gesichert! # Tag Streak 🔥	Day secured! # day streak 🔥
+Tag gesichert! # Tage Streak 🔥	Day secured! # day streak 🔥
+Stark heute! Ich bin stolz auf dich.	Strong today! I’m proud of you.
+Stark heute, {}! Ich bin stolz auf dich.	Strong today, {}! I’m proud of you.
+Unsere Streak steht bei # Tag. Halten wir sie! 🔥	Our streak is at # day. Let’s keep it! 🔥
+Unsere Streak steht bei # Tagen. Halten wir sie! 🔥	Our streak is at # days. Let’s keep it! 🔥
+Ab Level # werde ich zum {}. Noch # Level!	At level # I become a {}. # more levels!
+Hey! Schön, dass du da bist.	Hey! Nice to see you.
+Hey {}! Schön, dass du da bist.	Hey {}! Nice to see you.
+Pump-Tag? Ich bin dabei! 💪	Pump day? I’m in! 💪
+Jeder Satz zählt. Auch der letzte. 😤	Every set counts. Even the last one. 😤
+{} freut sich 🐹	{} is happy 🐹
+Hamster anzeigen	Show hamster
+Dein Begleiter oben auf Heute und klein am Rand. Er wächst mit deinem Level.	Your buddy at the top of Today and small at the edge. He grows with your level.
+# 2.7 Körperfett
+Hals	Neck
+Hals (cm)	Neck (cm)
+Halsumfang (cm, für die genauere Navy-Methode)	Neck (cm, for the more accurate Navy method)
+Mann	Male
+Frau	Female
+Taille und Hals nehme ich aus deinen Körpermaßen. Miss morgens, im Stehen, Taille auf Höhe des Bauchnabels.	I take waist and neck from your body measurements. Measure in the morning, standing, waist at navel height.
+Taille, Hüfte und Hals nehme ich aus deinen Körpermaßen. Miss morgens, im Stehen, Taille auf Höhe des Bauchnabels.	I take waist, hips and neck from your body measurements. Measure in the morning, standing, waist at navel height.
+Wettkampf	Contest
+sehr sportlich	very athletic
+durchschnittlich	average
+Neu schätzen	Estimate again
+Trag Größe, Hals und Taille ein, dann schätze ich deinen Körperfettanteil (Navy-Methode). Bei jeder neuen Messung rechne ich automatisch mit.	Enter height, neck and waist and I’ll estimate your body fat (Navy method). Every new measurement updates it automatically.
+Körperfett in %	Body fat in %
+Grobe Schätzung. Wichtiger als der genaue Wert ist der Verlauf, also immer gleich messen.	Rough estimate. The trend matters more than the exact value, so always measure the same way.
+Messung gespeichert · Körperfett ca. # %	Measurement saved · body fat approx. # %
+Taille # cm	Waist # cm
+# 2.7 Koffein
+Aktives Koffein über den Tag	Active caffeine over the day
+Schlafgrenze # mg	Sleep limit # mg
+von # mg heute	of # mg today
+unter Schlafgrenze	below sleep limit
+schlafbereit	ready for sleep
+Du liegst über # mg. Mehr wird für Erwachsene nicht empfohlen.	You are above # mg. More is not recommended for adults.
+Um # Uhr wären noch etwa # mg aktiv. Das kann deinen Schlaf stören.	At # about # mg would still be active. That can disturb your sleep.
+⚠️ Zum Schlafen um # Uhr wären noch etwa # mg aktiv. Lieber weniger oder früher.	⚠️ At bedtime (#) about # mg would still be active. Better less or earlier.
+Zum Schlafen um # Uhr ist es wieder unter der Grenze.	By bedtime (#) it is back below the limit.
+Damit wären es heute # mg, mehr als die empfohlenen # mg.	That would make # mg today, more than the recommended # mg.
+# mg eintragen	Log # mg
+# mg Kaffee eingetragen	# mg coffee logged
+Eigenes Produkt	Own product
+z. B. dein Pre-Workout	e.g. your pre-workout
+Produkt bearbeiten	Edit product
+Koffein pro Portion (steht auf der Packung)	Caffeine per serving (on the pack)
+Eine Portion ist …	One serving is …
+Tasse	Cup
+# Tasse	# cup
+½ Tasse	½ cup
+#½ Tasse	#½ cups
+# Scoop	# scoop
+# Shot	# shot
+# Tablette	# tablet
+# Portion	# serving
+Kapsel	Capsule
+Scoop	Scoop
+Shot	Shot
+Portion	Serving
+Cappuccino	Cappuccino
+Monster / große Dose	Monster / large can
+Koffeintablette	Caffeine tablet
+☕ Kaffee	☕ Coffee
+Andere Menge	Other amount
+Wann?	When?
+Gib Name und Koffein in mg ein	Enter name and caffeine in mg
+Produkt gelöscht	Product deleted
+Gib eine Menge ein	Enter an amount
+# mg / Tasse	# mg / cup
+# mg / Scoop	# mg / scoop
+# mg / Dose	# mg / can
+# mg / Shot	# mg / shot
+# mg / Tablette	# mg / tablet
+# mg / Portion	# mg / serving
+# mg / Kapsel	# mg / capsule
+# mg / Flasche	# mg / bottle
+# mg / Glas	# mg / glass
+# 2.7 Extras
+läuft, Ziel # h	running, goal # h
+aktiv · heute # mg	active · today # mg
+heute noch nichts	nothing yet today
+trinkfreie Tage	alcohol-free days
+Ballaststoffe heute	Fibre today
+# Port.	# serv.
+im Vorrat	in stock
+nichts geplant	nothing planned
+‹ Alle Extras	‹ All extras
+wird angezeigt	shown
+Alle Extras sind ausgeblendet.	All extras are hidden.
+Kacheln anpassen	Customise tiles
+# 2.7 Essen
+Obst	Fruit
+Gemüse	Vegetables
+Fleisch & Wurst	Meat & cold cuts
+Fisch	Fish
+Milch & Joghurt	Milk & yogurt
+Käse & Eier	Cheese & eggs
+Brot & Frühstück	Bread & breakfast
+Reis, Nudeln, Kartoffeln	Rice, pasta, potatoes
+Hülsenfrüchte & Tofu	Legumes & tofu
+Nüsse & Samen	Nuts & seeds
+Öle & Aufstriche	Oils & spreads
+Süßes & Snacks	Sweets & snacks
+Getränke	Drinks
+Gerichte & Fast Food	Dishes & fast food
+Protein & Sport	Protein & sports
+Beliebt	Popular
+Meine	Mine
+Suchen, z. B. Banane, Skyr, Döner	Search, e.g. banana, skyr, döner
+Foto erkennen	Recognise photo
+je # g: # kcal · P # · K # · F #	per # g: # kcal · P # · C # · F #
+Wie viel?	How much?
+# g weniger	# g less
+# g mehr	# g more
+danach noch # kcal frei	then # kcal left
+# kcal über deinem Ziel	# kcal over your goal
+Das sind # % deines Proteinziels.	That is # % of your protein goal.
+„{}“ ist nicht in der Liste.	“{}” is not in the list.
+Online gefunden	Found online
+Suche online …	Searching online …
+🔎 Produkte und Marken online suchen	🔎 Search products and brands online
+✏️ „{}“ selbst eintragen	✏️ Enter “{}” yourself
+Noch nichts gegessen.	Nothing eaten yet.
+Tippe auf ☆ bei einem Lebensmittel, dann steht es hier.	Tap ☆ on a food and it will show up here.
+Noch keine eigenen Lebensmittel. Lege eins über „Selbst eintragen“ an und setze den Haken „merken“.	No own foods yet. Create one via “Enter yourself” and tick “remember”.
+✏️ Selbst eintragen	✏️ Enter yourself
+Selbst eintragen	Enter yourself
+📷 Foto zur Mahlzeit anhängen	📷 Attach photo to meal
+z. B. Omas Lasagne	e.g. Grandma’s lasagne
+Die Werte stehen für …	The values are for …
+die ganze Portion	the whole serving
+# g (Packung)	# g (pack)
+Wie viel hast du gegessen?	How much did you eat?
+Kalorien leer lassen = # kcal aus den Makros	Leave calories empty = # kcal from the macros
+Als eigenes Lebensmittel merken	Remember as own food
+‹ Zurück	‹ Back
++ Ballaststoffe, Zucker, Salz	+ Fibre, sugar, salt
+Online nichts gefunden. Trag es einfach selbst ein.	Nothing found online. Just enter it yourself.
+Keine Verbindung. Online-Suche geht nur mit Internet.	No connection. Online search needs internet.
+Gib ein, wie viel Gramm du gegessen hast	Enter how many grams you ate
+„{}“ zu {} hinzugefügt	“{}” added to {}
+# 2.7 Foto-Erkennung
+Für die Foto-Erkennung fehlt die Firebase-Verbindung	Photo recognition needs the Firebase connection
+Melde dich an, dann kann die App Fotos erkennen	Sign in so the app can recognise photos
+Gerade zu viele Anfragen. Versuch es in einer Minute nochmal.	Too many requests right now. Try again in a minute.
+Die Erkennung hat nicht geklappt ({}).	Recognition didn’t work ({}).
+Auf dem Foto erkenne ich kein Essen.	I can’t see any food in the photo.
+Ich konnte nichts Genaues erkennen.	I couldn’t recognise anything clearly.
+Melde dich neu an, dann klappt die Erkennung.	Sign in again and recognition will work.
+Keine Verbindung. Die Erkennung braucht Internet.	No connection. Recognition needs internet.
+Ich schaue mir dein Essen an …	Looking at your food …
+📷 Neues Foto	📷 New photo
+Zur Suche	To search
+Erkannt – prüf die Mengen	Recognised – check the amounts
+Das ist eine Schätzung. Mengen auf dem Foto sind schwer zu sehen, also lieber kurz nachkorrigieren.	This is an estimate. Amounts are hard to see in a photo, so better correct them quickly.
+Wähle mindestens einen Bestandteil	Choose at least one item
+# Bestandteile zu {} hinzugefügt	# items added to {}
+{} übernehmen	Use {}
+Foto-Erkennung für Firebase AI Logic ist im Projekt noch nicht aktiviert	Firebase AI Logic is not enabled in the project yet
+Alkohol	Alcohol
+jetzt	now
+Bein	Leg
+z. B. Mein Pre-Workout	e.g. My pre-workout
+Essen hinzufügen neu: 260 Lebensmittel auf Deutsch mit Symbolen und Kategorien, Portionen, Suche versteht auch Tippfehler	New food logging: 260 foods with icons and categories, portions, search that handles typos
+Foto-Erkennung: Essen fotografieren, Bestandteile und Mengen werden geschätzt (mit Konto)	Photo recognition: snap your food, items and amounts are estimated (with account)
+Koffein neu: eigene Produkte wie Pre-Workout, Kurve über den Tag, Warnung für den Schlaf	New caffeine: own products like pre-workout, curve over the day, sleep warning
+Extras als Kacheln, ausblendbar	Extras as tiles, can be hidden
+Körperfett nach Navy-Methode mit Verlauf	Body fat with the Navy method and history
+Dein Hamster: wächst mit deinem Level	Your hamster: grows with your level
