@@ -2,6 +2,16 @@
 
 Gym-App fürs Handy (früher „Gym Tracker“): Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Verlauf und Trainingsvergleich, Fortschritt, Körpermaße, Erholung und Schlaf, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Tages-Streak, Level mit Prestige, Quests, Abzeichen, Fortschrittsfotos und Farbwahl.
 
+Neu in 2.7.0: **Essen eintragen neu, Foto-Erkennung, Koffein, Körperfett, Hamster**
+
+- **Essen hinzufügen komplett neu**: 260 Lebensmittel auf Deutsch mit Symbol, nach Kategorien (Obst, Fleisch, Milch …), Beliebt/Zuletzt/Favoriten. Die Suche versteht Umgangssprache und Tippfehler, online wird in der deutschen Open Food Facts gesucht.
+- **Portionen statt Rechnen**: Portions-Knöpfe und Grammfeld mit Live-Kalorien und Makros. Eigenes Essen selbsterklärend: „ganze Portion“ oder „pro 100 g“.
+- **Foto-Erkennung**: Essen fotografieren, die App schätzt Bestandteile und Mengen (Gemini über Firebase AI Logic, braucht ein Konto).
+- **Koffein neu**: eigene Produkte (z. B. Pre-Workout mit eigenem mg-Wert), halbe bis doppelte Portionen, Kurve über den Tag, 400-mg-Grenze und Warnung, wenn es für den Schlaf zu spät wird.
+- **Extras als Kacheln** mit Live-Status, einzeln ausblendbar.
+- **Körperfett** nach der Navy-Methode (Hals, Taille, Hüfte) mit Kategorie und Verlauf; rechnet bei jeder neuen Messung mit.
+- **Hamster-Begleiter**: oben auf Heute mit Sprechblase, guckt sonst unten am Rand raus. Wird mit dem Level muskulöser (5 Stufen), Laune hängt an der Streak. Name änderbar, abschaltbar.
+
 Neu in 2.6.0: **Profil und Spind neu, Bild zuschneiden, Einstellungen aufgeräumt**
 
 - **Profilbild zuschneiden**: verschieben, zoomen, drehen. Profil direkt am Kopf bearbeiten (Bild, Name, Titel).
