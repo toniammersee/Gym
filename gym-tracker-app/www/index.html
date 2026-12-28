@@ -3920,11 +3920,15 @@ const AI_SCHEMA={type:'object',properties:{items:{type:'array',items:{type:'obje
 async function aiAsk(b64){
   const c=syncCfg(),tk=await fbToken();
   const prompt=(LANG==='en'?'Answer in English. ':'Antworte auf Deutsch. ')+'Du bist Ernährungsberater. Erkenne auf dem Foto alle Bestandteile der Mahlzeit (z. B. Reis, Hähnchen, Soße, Getränk). Schätze für jeden Bestandteil realistisch die sichtbare Menge in Gramm und die Nährwerte je 100 g (kcal, Eiweiß, Kohlenhydrate, Fett). Verwende kurze, alltägliche Namen. Ist eine Verpackung mit Nährwerttabelle zu sehen, nimm deren Werte. Ist kein Essen zu sehen, setze food auf false und gib eine leere Liste zurück.';
-  const r=await fetch('https://firebasevertexai.googleapis.com/v1beta/projects/'+encodeURIComponent(c.projectId)+'/models/'+AI_MODEL+':generateContent',{method:'POST',
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),60000);let r;
+  try{r=await fetch('https://firebasevertexai.googleapis.com/v1beta/projects/'+encodeURIComponent(c.projectId)+'/models/'+AI_MODEL+':generateContent',{method:'POST',signal:ac.signal,
     headers:{'Content-Type':'application/json','x-goog-api-key':c.apiKey,'x-goog-api-client':'gl-js/ fire/rest','Authorization':'Firebase '+tk},
     body:JSON.stringify({contents:[{role:'user',parts:[{inlineData:{mimeType:'image/jpeg',data:b64}},{text:prompt}]}],generationConfig:{responseMimeType:'application/json',responseSchema:AI_SCHEMA}})});
+  }catch(e){if(e&&e.name==='AbortError')throw new Error('Die Erkennung hat zu lange gedauert. Versuch es nochmal.');const x=new Error('offline');x.offline=true;throw x}finally{clearTimeout(to)}
   const j=await r.json().catch(()=>({}));
   if(!r.ok){const m=String(j&&j.error&&j.error.message||r.status);
+    if(/app check/i.test(m))throw new Error('Die Foto-Erkennung ist gerade gesperrt (App Check in Firebase).');
+    if(r.status===401){const x=new Error('auth');x.auth=true;throw x}
     if(r.status===403||/not been used|disabled|PERMISSION_DENIED|not enabled/i.test(m))throw new Error('Die Foto-Erkennung ist in Firebase noch nicht eingeschaltet (AI Logic).');
     if(r.status===429)throw new Error('Gerade zu viele Anfragen. Versuch es in einer Minute nochmal.');
     throw new Error('Die Erkennung hat nicht geklappt ('+m.slice(0,80)+').')}
