@@ -1228,6 +1228,18 @@ nav a[href="#home"]::before{content:'';position:absolute;top:-1px;left:50%;width
 
 /* Essen neu */
 .ftools{margin-top:2px}
+.coach{display:flex;flex-direction:column;gap:10px}
+.coach-h{display:flex;align-items:center;gap:10px}.coach-h .grow{min-width:0;display:flex;flex-direction:column;gap:3px}.coach-h small{color:var(--muted);font-size:11.5px}.coach-h b{font-size:16px}
+.coach-ham svg{width:54px;height:54px;display:block}
+.coach-bar{position:relative;height:8px;border-radius:99px;background:color-mix(in srgb,var(--line) 70%,transparent);margin:3px 0}
+.coach-bar i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--good))}
+.coach-bar em{position:absolute;top:-2px;width:3px;height:12px;border-radius:2px;background:var(--line)}.coach-bar em.ok{background:var(--good)}
+.coach-next{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--accent) 12%,transparent)}.coach-next span{font-size:12px;color:var(--muted)}
+.coachnew{display:flex;align-items:center;gap:12px;text-align:left;color:var(--text);font:inherit;width:100%}.coachnew>span:first-child{font-size:26px}.coachnew .grow{display:flex;flex-direction:column;gap:2px}.coachnew small{color:var(--muted)}
+.coachs{display:flex;align-items:center;gap:8px;margin:2px 0 8px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--accent) 12%,transparent);font-size:13px}.coachs span{flex:1;min-width:0}
+.gcp{display:flex;align-items:center;gap:8px}.gcp svg{width:52px;height:52px;flex-shrink:0}
+.impinfo summary{cursor:pointer;list-style:none}.impinfo summary::-webkit-details-marker{display:none}.impinfo code{font-size:11.5px;background:color-mix(in srgb,var(--line) 60%,transparent);padding:1px 5px;border-radius:5px;word-break:break-all}
+.impmap .field>span{font-size:12.5px}
 .qrbox{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px;border-radius:18px;background:#fff;color:#111;flex-shrink:0}
 .qrbox .qr{width:min(260px,70vw);height:auto;display:block}.qrbox small{color:#555}
 .qrvid{width:100%;border-radius:14px;background:#000;max-height:300px;object-fit:cover}
@@ -1999,6 +2011,7 @@ function hamLines(){
   const w=(state.water[t]||0),wg=state.goals.water||3000;if(w<wg&&h>=10&&h<22)out.push('Trink mal was 💧 Noch '+fmt((wg-w)/1000,1)+' l bis zum Ziel.');
   if(s.todayOk)out.push('Tag gesichert! '+s.cur+' '+(s.cur===1?'Tag':'Tage')+' Streak 🔥','Stark heute'+(nm?', '+nm:'')+'! Ich bin stolz auf dich.');
   else if(s.cur>0)out.push('Unsere Streak steht bei '+s.cur+' '+(s.cur===1?'Tag':'Tagen')+'. Halten wir sie! 🔥');
+  {const g=coachGoal();if(g){const c=coachInfo(g);if(c.cur)out.push('Noch '+fmt(c.left,1)+' kg bis '+fmt(g.kg)+' kg '+c.ex.name+'. Wir kriegen das! 🎯')}}
   const x=xpInfo(),st=hamStage(x.lv),nx=HAM_ST[st+1];
   if(nx)out.push('Ab Level '+nx[0]+' werde ich zum '+nx[1]+'. Noch '+(nx[0]-x.lv)+' Level!');
   if(!out.length)out.push('Hey'+(nm?' '+nm:'')+'! Schön, dass du da bist.','Pump-Tag? Ich bin dabei! 💪','Jeder Satz zählt. Auch der letzte. 😤');
@@ -2123,7 +2136,7 @@ function hamSum(w,prs){
   return'<div class="hamc hamsum"><span class="hamc-h">'+hamSvg(st,n?'cheer':'tired','big')+'</span><div class="hamc-b"><div class="hamb">'+esc(line)+'</div></div></div>';
 }
 function hamAct(act,el){
-  if(act==='ham-poke'){if(hamPressed){hamPressed=false;return true}if(hamGoldCatch()||hamTap())return true;
+  if(act==='ham-poke'){if(hamPressed){hamPressed=false;return true}sfx('squeak');if(hamGoldCatch()||hamTap())return true;
     ui.hamI=(ui.hamI||0)+1;const c=document.querySelector('.hamc');if(c){const L=hamLines();c.querySelector('.hamb').textContent=L[ui.hamI%L.length];hamAnim('hop',600)}buzz(10);return true}
   if(act==='ham-peek'){if(hamPressed){hamPressed=false;return true}if(hamGoldCatch()||hamTap())return true;hamPeekSay();return true}
   if(act==='ham-tr'){if(hamPressed){hamPressed=false;return true}if(hamTap())return true;const a=state.active,done=a?a.exercises.reduce((s,e)=>s+e.sets.filter(x=>x.done).length,0):0;
@@ -2200,7 +2213,7 @@ function homeAct(act,el){
     case'home-tab':ui.sheet.draft.tab=el.dataset.v;renderSheets();return true;
     case'home-buy':{const it=HOME_IT.find(x=>x[0]===el.dataset.v),H=homeD();if(!it||H.own.includes(it[0]))return true;
       if(seeds().left<it[3]){toast('Noch '+(it[3]-seeds().left)+' Körner. Trainier ein bisschen, dann reicht es.');return true}
-      S0.home={own:H.own.concat([it[0]]),cards:H.cards};save();renderSheets();buzz(15);hamFeel('cheer',2200,'Ooh, '+it[1]+'! Danke! 🥰');toast(it[1]+' steht jetzt im Zimmer '+it[2]);return true}
+      S0.home={own:H.own.concat([it[0]]),cards:H.cards};save();renderSheets();buzz(15);sfx('coin');hamFeel('cheer',2200,'Ooh, '+it[1]+'! Danke! 🥰');toast(it[1]+' steht jetzt im Zimmer '+it[2]);return true}
     case'home-card':{const H=homeD(),id=el.dataset.v;let c=H.cards.slice();
       if(c.includes(id))c=c.filter(x=>x!==id);else{if(c.length>=3){toast('Es passen 3 Karten an die Wand. Nimm erst eine ab.');return true}c.push(id)}
       S0.home={own:H.own,cards:c};save();renderSheets();return true}
@@ -2217,7 +2230,7 @@ function homeParse(lh){const seg=String(lh||'').split(';').find(x=>x.slice(0,3)=
 function vHome(){
   const t=today(),nm=SET().name;
   return'<h2>'+(nm?(LANG==='en'?'Hi ':'Hallo ')+'<span data-notr>'+esc(nm)+'</span>':'Heute')+'</h2><p class="small muted lead">'+WDF[parseDay(t).getDay()]+', '+parseDay(t).getDate()+(LANG==='en'?' ':'. ')+MONF[parseDay(t).getMonth()]+'</p>'+
-    hamCard()+dqCard()+iosHint()+invCards()+todayTrainCard()+streakCard(false)+bodyTodayCard();
+    hamCard()+coachCard()+dqCard()+iosHint()+invCards()+todayTrainCard()+streakCard(false)+bodyTodayCard();
 }
 function trainSeg(){return'<div class="seg" role="group" aria-label="Bereich">'+[['start','Training'],['verlauf','Verlauf'],['fort','Fortschritt']].map(t=>'<button data-act="train-tab" data-v="'+t[0]+'" aria-pressed="'+((ui.trainTab||'start')===t[0])+'">'+t[1]+'</button>').join('')+'</div>'}
 const noH2=h=>h.replace(/^<h2>[^<]*<\/h2>/,'');
@@ -2268,8 +2281,9 @@ async function imgDecode(file){
   const url=URL.createObjectURL(file);
   try{return await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=url})}finally{setTimeout(()=>URL.revokeObjectURL(url),5000)}
 }
-const APP_VER='2.9.0';
-const NEWS=[['2.9.0',[['🏠','Dein Hamster hat ein Zuhause: Möbel mit Körnern kaufen und bis zu 3 Übungs-Sammelkarten an die Wand hängen. Freunde sehen sein Zimmer'],['🃏','Sammelkarten für jede Übung: Bronze, Silber, Gold und Holo, je nachdem wie viel du bewegst'],['📱','Neues Widget in drei Größen mit Hamster (braucht die neue APK)'],['🎒','Der Spind ist jetzt eine eigene Seite: eine Vorschau oben, nur die Auswahl scrollt'],['🍽️','Mahlzeiten selbst festlegen: 2 bis 6 am Tag, mit Namen, Uhrzeit und Protein-Ziel'],['🪞','Du gegen dich: Kraft, Volumen, Protein und Gewicht verglichen mit vor 3, 6 oder 12 Monaten'],['🤒','Krank-Modus: Streak pausiert, der Hamster liegt im Bett, danach starten die ersten 2 Trainings mit ca. 70 %'],['🔳','Pläne per QR-Code teilen und einscannen']]],['2.8.0',[['🐹','Der Hamster richtet die App mit dir ein: Name, Alter, Größe, Gewicht, Ziel und Erfahrung, dazu passende Kalorien, Protein und ein Plan'],['🙂','Neue Einstellungsseite „Über dich“ mit Empfehlung für deine Ziele'],['🏋️','Hamster im Training: hebt mit, feuert dich beim letzten Satz an, jubelt bei Rekorden und meldet sich am Ende der Pause'],['🎩','Hamster-Outfits und Fellfarben im Spind, Mützen an Feiertagen und zum Geburtstag'],['✨','Ein paar Geheimnisse … tippe, halte, schüttle. Und halte Ausschau nach dem Goldhamster']]],
+const APP_VER='2.10.0';
+const NEWS=[['2.10.0',[['🎯','Ziel-Coach: setz dir ein Ziel wie 100 kg Bankdrücken. Dein Hamster sagt ehrlich, ob das Datum passt, und gibt dir für jedes Training eine Vorgabe'],['🔊','Dezente Sounds beim Abhaken, bei Rekorden und am Trainingsende. Einstellbar unter App: Leise, Normal oder Aus'],['📥','Import aus Strong, Hevy und Liftoff (CSV oder Text), mit Umrechnung von Pfund in kg']]],
+  ['2.9.0',[['🏠','Dein Hamster hat ein Zuhause: Möbel mit Körnern kaufen und bis zu 3 Übungs-Sammelkarten an die Wand hängen. Freunde sehen sein Zimmer'],['🃏','Sammelkarten für jede Übung: Bronze, Silber, Gold und Holo, je nachdem wie viel du bewegst'],['📱','Neues Widget in drei Größen mit Hamster (braucht die neue APK)'],['🎒','Der Spind ist jetzt eine eigene Seite: eine Vorschau oben, nur die Auswahl scrollt'],['🍽️','Mahlzeiten selbst festlegen: 2 bis 6 am Tag, mit Namen, Uhrzeit und Protein-Ziel'],['🪞','Du gegen dich: Kraft, Volumen, Protein und Gewicht verglichen mit vor 3, 6 oder 12 Monaten'],['🤒','Krank-Modus: Streak pausiert, der Hamster liegt im Bett, danach starten die ersten 2 Trainings mit ca. 70 %'],['🔳','Pläne per QR-Code teilen und einscannen']]],['2.8.0',[['🐹','Der Hamster richtet die App mit dir ein: Name, Alter, Größe, Gewicht, Ziel und Erfahrung, dazu passende Kalorien, Protein und ein Plan'],['🙂','Neue Einstellungsseite „Über dich“ mit Empfehlung für deine Ziele'],['🏋️','Hamster im Training: hebt mit, feuert dich beim letzten Satz an, jubelt bei Rekorden und meldet sich am Ende der Pause'],['🎩','Hamster-Outfits und Fellfarben im Spind, Mützen an Feiertagen und zum Geburtstag'],['✨','Ein paar Geheimnisse … tippe, halte, schüttle. Und halte Ausschau nach dem Goldhamster']]],
   ['2.7.0',[['🍎','Essen hinzufügen neu: 260 Lebensmittel auf Deutsch mit Symbolen und Kategorien, Portionen, Suche versteht auch Tippfehler'],['📷','Foto-Erkennung: Essen fotografieren, Bestandteile und Mengen werden geschätzt (mit Konto)'],['☕','Koffein neu: eigene Produkte wie Pre-Workout, Kurve über den Tag, Warnung für den Schlaf'],['🧩','Extras als Kacheln, ausblendbar'],['📏','Körperfett nach Navy-Methode mit Verlauf'],['🐹','Dein Hamster: wächst mit deinem Level']]],
   ['2.6.0',[['🖼️','Profilbild zuschneiden: verschieben, zoomen, drehen'],['✎','Profil direkt am Kopf bearbeiten (Bild, Name, Titel)'],['👤','Profil aufgeräumt mit Reitern Übersicht, Erfolge, Spind'],['🎒','Spind neu: Vorschau, Seltenheit, Aura, Namensfarbe, Sets, Saison-Teile und eigene Effekte für Rekord und Level-Aufstieg'],['💊','Kreatin und Supplements direkt auf Heute abhaken'],['⚙️','Einstellungen in 5 klaren Gruppen']]],
   ['2.5.0',[['😴','Erholung neu mit Erholungswert und Körper'],['👣','Schritte automatisch über Health Connect'],['🔥','Ruhetag-Streak mit Protein- und Schrittziel'],['🔑','Mit Google anmelden'],['📸','Vorher/Nachher-Vergleich']]]];
@@ -2385,7 +2399,7 @@ function vActive(){
     const TM=isTimed(e.exId);
     h+='<section class="card ex" data-ex="'+i+'"><div class="ex-h"><div class="ex-t"><b>'+esc(ex.name)+'</b><span>'+(TM?'⏱ Zeitübung · ':'')+ssPill(a,i)+esc(ex.muscle)+(uni?' · einseitig':'')+(isBW(e.exId)?' · Zusatzgewicht':'')+(R!==1?' · Übersetzung '+ratioTxt(R):'')+'</span></div>'+
       exSpark(e.exId,a.start)+'<button class="ib exm" data-act="exm-open" data-i="'+i+'" aria-label="Mehr zu '+esc(ex.name)+'">⋯</button></div>'+
-      sugHtml(a,e,i)+'<div class="setgrid"><span>#</span><span>Letztes</span><span>'+(isBW(e.exId)?'+kg':R!==1?'Stapel':'kg')+'</span><span>'+(TM?'Sek':'Wdh')+'</span><span></span></div>';
+      sugHtml(a,e,i)+coachStrip(a,e,i)+'<div class="setgrid"><span>#</span><span>Letztes</span><span>'+(isBW(e.exId)?'+kg':R!==1?'Stapel':'kg')+'</span><span>'+(TM?'Sek':'Wdh')+'</span><span></span></div>';
     let wi=0;e.sets.forEach((s,j)=>{if(s.t!=='w')wi++;
       const p=prev?(prev[j]||prev[prev.length-1]):null;
       h+='<div class="setrow'+(s.done?' done':'')+'" data-set="'+j+'"><button class="sn'+(s.t?' '+s.t:'')+'" data-act="set-type" aria-label="Satztyp ändern, aktuell '+STYPES.find(x=>x[0]===(s.t||''))[1]+'">'+(s.t==='w'?'W':s.t==='d'?'D':s.t==='f'?'F':wi)+'</button><span class="prev">'+(p?(TM?(p.kg?fmt(p.kg,2)+' kg · ':'')+p.reps+' s':fmt(R===1?p.kg:p.kg/R,2)+' × '+(p.l!=null?Math.min(p.l,p.r||p.l):p.reps)):'–')+'</span>'+
@@ -2821,6 +2835,27 @@ function playSound(kind){
     if(kind==='piep'){[0,.26,.52].forEach(d=>tone(880,t+d,.17,.22,'square'))}
     else if(kind==='gong'){tone(196,t,1.8,.6);tone(392,t,1.3,.25);tone(588,t,.9,.12)}
     else{tone(1319,t,.9,.5);tone(1760,t+.18,1.0,.4);tone(1319,t+.62,.9,.45);tone(1760,t+.8,1.1,.35)}
+  }catch(e){}
+}
+/* 2.10 Soundeffekte: kurz, weich, leise. settings.sfx = 'aus' | 'leise' (Standard) | 'normal'. Nie öfter als alle 120 ms. */
+let SFXT=0;
+function sfx(k){
+  const m=SET().sfx||'leise';if(m==='aus'||document.hidden)return;const now=Date.now();if(now-SFXT<120)return;SFXT=now;
+  unlockAudio();if(!actx)return;const v=m==='normal'?1:0.45,t=actx.currentTime+0.01;
+  const T=(f,d,dur,vol,type)=>tone(f,t+d,dur,Math.max(0.002,vol*v),type||'sine');
+  const glide=(f1,f2,dur,vol)=>{try{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(0.002,vol*v),t+0.015);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+dur+0.05)}catch(e){}};
+  try{
+    if(k==='set'){T(660,0,.09,.07);T(990,.06,.12,.05)}                         /* Satz abgehakt: kleines Plopp */
+    else if(k==='undo'){T(520,0,.08,.04)}
+    else if(k==='pr'){[784,988,1175,1568].forEach((f,i)=>T(f,i*.07,.35,.07,'triangle'))} /* Rekord: Glitzer */
+    else if(k==='done'){[523,659,784].forEach((f,i)=>T(f,i*.11,.32,.09,'triangle'));T(1047,.36,.6,.08,'triangle')} /* Training fertig */
+    else if(k==='level'){[392,523,659,784,1047].forEach((f,i)=>T(f,i*.09,.4,.08,'triangle'));T(1319,.5,.8,.06)}
+    else if(k==='squeak'){glide(1400,2100,.12,.05);setTimeout(()=>{if(actx)try{tone(1900,actx.currentTime,.07,.03*v)}catch(e){}},110)} /* Hamster */
+    else if(k==='coin'){T(988,0,.08,.06,'square');T(1319,.07,.25,.05,'square')}  /* Kauf */
+    else if(k==='goal'){[659,784,988].forEach((f,i)=>T(f,i*.12,.5,.08,'triangle'))} /* Meilenstein */
+    else if(k==='drop'){glide(900,420,.14,.06)}                              /* Wasser */
+    else if(k==='tick'){T(1200,0,.03,.025)}
   }catch(e){}
 }
 async function restNotify(end){
@@ -4554,6 +4589,7 @@ function sheetMore(s){
   if(s.type==='lib')return hdr('Übungsbibliothek')+'<input class="in l" type="search" data-d="q" placeholder="Übung oder Muskel suchen" aria-label="Bibliothek durchsuchen" value="'+esc(d.q)+'"><div class="card" id="liblist">'+libListHtml(d.q)+'</div>';
   if(s.type==='exinfo')return infoSheet(d);
   if(s.type==='mtpl'||s.type==='mtpluse'||s.type==='mtplpick')return foodSheet2(s);
+  if(s.type==='extimp')return impSheet(d);
   if(s.type==='bw')return hdr('Körpergewicht')+'<label class="field"><span>Datum</span><input class="in l" type="date" data-d="day" value="'+esc(d.day)+'"></label><label class="field"><span>Gewicht (kg)</span><input class="in l" inputmode="decimal" data-d="kg" value="'+esc(d.kg)+'" placeholder="z. B. 78,5"></label><label class="field"><span>Zielgewicht (kg, optional)</span><input class="in l" inputmode="decimal" data-d="goal" value="'+esc(d.goal)+'"></label><button class="btn primary" data-act="bw-save">Speichern</button>'+(allKg().length?'<div class="label">Letzte Einträge</div><div class="card">'+allKg().slice(-5).reverse().map(x=>'<div class="meal"><div class="grow"><b>'+dayLabel(x.day)+'</b></div><div class="r"><b>'+fmt(x.kg,1)+' kg</b></div>'+(state.bw.some(b=>b.day===x.day)?'<button class="x" data-act="bw-del" data-day="'+esc(x.day)+'" aria-label="Eintrag löschen">×</button>':'')+'</div>').join('')+'</div>':'');
   if(s.type==='records'){
     return hdr('Alle Bestwerte')+'<div class="seg" role="group" aria-label="Sortierung">'+[['date','Neueste'],['orm','Stärkste'],['name','A bis Z']].map(m=>'<button data-act="rec-sort" data-v="'+m[0]+'" aria-pressed="'+(d.sort===m[0])+'">'+m[1]+'</button>').join('')+'</div><input class="in l" type="search" data-d="q" placeholder="Suchen (Übung oder Muskel)" aria-label="Bestwerte suchen" value="'+esc(d.q)+'"><div class="card" id="recl">'+recordsHtml(d.q,d.sort)+'</div><p class="small muted" style="margin:0">Pro Übung der Training mit dem höchsten geschätzten 1RM.</p>';
@@ -4584,12 +4620,14 @@ function sheetMore(s){
     const sw=(k,l,sub)=>'<div class="swrow"><div><b>'+l+'</b>'+(sub?'<small class="muted" style="display:block">'+sub+'</small>':'')+'</div><button class="switch" role="switch" data-act="flag" data-k="'+k+'" aria-checked="'+(st[k]!==false)+'" aria-label="'+l+'"></button></div>';
     const PAUSEN='<section><div class="label">Pausen</div><div class="card stack"><div><b>Standard-Pause</b><small class="muted" style="display:block">Gilt für alle Übungen ohne eigene Pause.</small></div>'+restPicker(state.rest,'global')+
         '<button class="btn sm" data-act="rest-all">Auf alle Übungen anwenden</button>'+sw('remember','Pause pro Übung merken','Eine geänderte Pause gilt beim nächsten Mal wieder.')+'</div></section>'+
+      '<section><div class="label">Soundeffekte</div><div class="card stack"><div class="seg" role="group" aria-label="Soundeffekte">'+[['aus','Aus'],['leise','Leise'],['normal','Normal']].map(m=>'<button data-act="set-sfx" data-v="'+m[0]+'" aria-pressed="'+((st.sfx||'leise')===m[0])+'">'+m[1]+'</button>').join('')+'</div><span class="small muted">Kurze Töne beim Abhaken, bei Rekorden, am Trainingsende und beim Hamster. Sie richten sich nach der Medienlautstärke.</span></div></section>'+
       '<section><div class="label">Signal bei Pausenende</div><div class="card stack"><div class="seg" role="group" aria-label="Ton">'+SOUNDS.map(m=>'<button data-act="set-sound" data-v="'+m[0]+'" aria-pressed="'+(st.sound===m[0])+'">'+m[1]+'</button>').join('')+'</div>'+
         '<button class="btn sm" data-act="snd-test">Ton testen</button>'+sw('vib','Vibration')+sw('notify','Benachrichtigung',LN()?'Meldet sich auch bei gesperrtem Bildschirm oder wenn die App im Hintergrund ist.':'Funktioniert nur in der installierten Android-App.')+(GN()?sw('lockTimer','Timer im Sperrbildschirm','Zeigt die laufende Pause mit Countdown in den Benachrichtigungen und auf dem Sperrbildschirm.'):'')+'</div></section>';
     const SPRACHE='<section><div class="label">Sprache</div><div class="seg" role="group" aria-label="Sprache">'+[['de','Deutsch'],['en','English']].map(m=>'<button data-act="set-lang" data-v="'+m[0]+'" aria-pressed="'+(LANG===m[0])+'" data-notr="1">'+m[1]+'</button>').join('')+'</div></section>';
     const LOOK='<section><div class="label">Aussehen</div><div class="seg" role="group" aria-label="Darstellung">'+[['system','System'],['light','Hell'],['dark','Dunkel']].map(m=>'<button data-act="set-mode" data-v="'+m[0]+'" aria-pressed="'+((st.mode||'system')===m[0])+'">'+m[1]+'</button>').join('')+'</div><div class="row" role="group" aria-label="Farbe">'+ACCENTS.map(a=>{const need=a[3]||1,lk=need>xpInfo().lv;return'<button class="sw'+(lk?' lk':'')+'" data-act="set-accent" data-v="'+a[0]+'" style="background:'+a[2]+'" aria-label="'+a[1]+(lk?' (ab Level '+need+')':'')+'" aria-pressed="'+((st.accent||'lav')===a[0])+'">'+(lk?LOCK:'')+'</button>'}).join('')+'</div></section>';
     const DATEN='<section><div class="label">Daten sichern</div><div class="row"><button class="btn grow" data-act="export" data-k="json">Backup speichern</button></div><div class="row"><button class="btn grow" data-act="export" data-k="csv">Trainings (CSV)</button><button class="btn grow" data-act="export" data-k="meals">Essen (CSV)</button></div><div class="row"><button class="btn grow" data-act="export" data-k="body">Körper (CSV)</button><button class="btn grow" data-act="export" data-k="bests">Bestwerte (CSV)</button></div>'+
       '<label class="btn block" for="impfile" style="text-align:center">Backup einlesen</label><input type="file" id="impfile" accept=".json,application/json" hidden>'+
+      '<button class="btn block" data-act="imp-open">📥 Aus Strong, Hevy oder Liftoff importieren</button>'+
       (F?'<p class="small muted" style="margin:0">Auto-Backup: '+(ui.autoErr?'nicht möglich, der Zugriff auf Dokumente fehlt. Nutze „Backup speichern“.':(ui.lastAuto?'zuletzt um '+new Date(ui.lastAuto).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})+' Uhr im Ordner Dokumente/GymTracker.':'Die App legt nach jeder Änderung eine Datei im Ordner Dokumente/GymTracker ab.'))+' Zusätzlich hebt sie den Stand der letzten '+BK_KEEP+' Tage auf.</p><div class="row"><button class="btn grow" data-act="auto-restore">Auto-Backup einlesen</button><button class="btn grow" data-act="backups-open">Ältere Stände</button></div>':'')+
       '<p class="small muted" style="margin:0">'+(st.lastExport?'Letzte Sicherung außerhalb der App: '+agoTxt(st.lastExport)+'.':'Noch keine Sicherung außerhalb der App.')+' Tippe auf „Backup speichern“ und wähle Google Drive, dann sind deine Daten auch sicher, wenn das Handy verloren geht.</p>'+
       importCard(im)+
@@ -5386,7 +5424,7 @@ function celebrate(){
   o.innerHTML='<div class="lvu">'+(up?'<div class="lvu-e">'+emblem(x.lv,120)+'</div><small>'+(newRank?'Neuer Rang':'Level-Aufstieg')+'</small><b class="lvu-n">Level <span id="lvuN">'+prev.lv+'</span></b><span class="lvu-t" style="color:'+r.c+'">'+esc(newRank?r.name:levelTitle(x.lv))+'</span>':'<div class="lvu-e big">'+(nm.length?'🚩':nb.length?'🏅':'🎁')+'</div><b class="lvu-n sm">'+(nm.length?'Meilenstein geschafft':nb.length?'Abzeichen freigeschaltet':'Neu freigeschaltet')+'</b>')+
     (items.length?'<div class="lvu-l">'+items.slice(0,6).map((it,i)=>'<div style="animation-delay:'+(0.5+i*0.12)+'s"><span>'+it[0]+'</span>'+esc(it[1])+'</div>').join('')+'</div>':'')+
     '<div class="row">'+(nc.length?'<button class="btn grow" data-act="lvup-locker">Zum Spind</button>':'')+'<button class="btn primary grow" data-act="lvup-close">Weiter</button></div></div>';
-  document.body.appendChild(o);buzz(up?[60,80,60,80,200]:[40,60,100]);
+  document.body.appendChild(o);buzz(up?[60,80,60,80,200]:[40,60,100]);setTimeout(()=>sfx(up?'level':nm.length?'goal':'pr'),200);
   setTimeout(()=>{fxFlash();fxRain(up?90:50,cosEq('fxlv'))},150);
   if(up){const el=o.querySelector('#lvuN');let k=prev.lv;const step=()=>{k++;el.textContent=k;if(k<x.lv)setTimeout(step,Math.max(60,500/(x.lv-prev.lv)))};if(RM())el.textContent=x.lv;else setTimeout(step,450)}
 }
@@ -5419,6 +5457,233 @@ function goalCard(t){
   const done=G.ms.filter(m=>m.ok&&m.day);if(done.length)h+='<div class="small muted">'+done.map(m=>Math.round(m.p*100)+' % am '+shortDay(m.day)).join(' · ')+'</div>';
   return h+'</div>';
 }
+/* 2.10 Ziel-Coach: der Hamster begleitet dich zu einem Saisonziel (z. B. 100 kg Bankdrücken).
+   Tempo: gemessen (Trend der letzten 10 Wochen) oder realistisch geschätzt (Anfänger ~2 %/Woche, später ~0,7 %). */
+function coachInfo(t){
+  const G=goalInfo(t),ses=sessionsFor(t.exId).filter(x=>!x.w.demo||/demo=1/.test(location.search)),ex=exById(t.exId)||{name:'?'};
+  const n=ses.length,cur=G.cur,left=Math.max(0,t.kg-cur);
+  const real=Math.max(0.25,cur*(n<12?0.02:n<40?0.01:0.006));
+  let trend=null;const from=Date.now()-70*864e5,rs=ses.filter(x=>x.t>=from);
+  if(rs.length>=4){const xs=rs.map(x=>(x.t-from)/(7*864e5)),ys=rs.map(x=>x.e1),mx=xs.reduce((a,b)=>a+b,0)/xs.length,my=ys.reduce((a,b)=>a+b,0)/ys.length;
+    let nu=0,de=0;xs.forEach((x,i)=>{nu+=(x-mx)*(ys[i]-my);de+=(x-mx)*(x-mx)});trend=de>0?nu/de:null}
+  const rate=trend!=null&&trend>0.05?Math.min(trend,real*1.8):real,weeks=left/rate,eta=addDays(today(),Math.round(weeks*7));
+  let verdict='ok',need=null;
+  if(t.by&&!G.done){const wl=Math.max(0.1,(parseDay(t.by)-parseDay(today()))/(7*864e5));need=left/wl;verdict=need<=real*1.1?'ok':need<=real*1.8?'hart':'unreal'}
+  /* Vorgabe fürs nächste Training: Wechsel aus Kraft, Volumen und schwer */
+  const st=+ex.mstep||(cur<40?1:2.5),rd=v=>Math.max(st,Math.floor(v/st)*st),k=n%3;
+  const P=[{n:'Kraft',sets:5,reps:5,p:0.8},{n:'Volumen',sets:4,reps:8,p:0.72},{n:'Schwer',sets:3,reps:3,p:0.88}][k];
+  const base=cur>0?cur:0,kg=base?rd(base*P.p):0;
+  return{G:G,ex:ex,cur:cur,left:left,rate:rate,trend:trend,real:real,weeks:weeks,eta:eta,verdict:verdict,need:need,pres:Object.assign({kg:kg},P),n:n};
+}
+function coachGoal(){return state.targets.find(t=>!goalInfo(t).done&&exById(t.exId))||null}
+function coachSay(c,t){
+  const nm=c.ex.name;
+  if(c.G.done)return'Wir haben es geschafft! '+fmt(t.kg)+' kg '+nm+'! 🏆 Zeit für ein neues Ziel?';
+  if(!c.cur)return'Mach zuerst ein Training mit '+nm+', dann rechne ich dir den Weg zu '+fmt(t.kg)+' kg aus.';
+  const pct=Math.round(c.G.pct);
+  if(c.verdict==='unreal')return'Ehrlich: '+fmt(t.kg)+' kg bis '+fmtDayY(t.by)+' ist zu schnell. Realistisch schaffen wir es um den '+fmtDayY(c.eta)+'. Soll ich das Datum anpassen?';
+  if(c.verdict==='hart')return'Das wird sportlich! Wir brauchen +'+fmt(c.need,1)+' kg pro Woche. Kein Training auslassen. 😤';
+  if(c.left<=c.cur*0.03)return'Nur noch '+fmt(c.left,1)+' kg! Beim nächsten schweren Tag versuchen wir es. 🔥';
+  return pct>=50?'Schon '+pct+' % geschafft! Bei diesem Tempo sind wir um den '+fmtDayY(c.eta)+' da. 💪':'Noch '+fmt(c.left,1)+' kg bis '+fmt(t.kg)+'. Mit unserem Plan um den '+fmtDayY(c.eta)+'. Los geht’s!';
+}
+function coachCard(){
+  const t=coachGoal();
+  if(!t){if(state.workouts.filter(w=>!w.demo).length<2&&!/demo=1/.test(location.search))return'';
+    return'<button class="card coachnew" data-act="goal-open"><span>🎯</span><span class="grow"><b>Ziel setzen mit <span data-notr>'+esc(hamName())+'</span></b><small>Zum Beispiel 100 kg Bankdrücken. Ich bin dein Coach auf dem Weg.</small></span><span class="muted">›</span></button>'}
+  const c=coachInfo(t),P=c.pres;
+  return'<section class="card coach"><div class="coach-h"><span class="coach-ham">'+hamSvg(hamStage(xpInfo().lv),c.verdict==='unreal'?'sad':'happy','',hamOpts())+'</span><div class="grow"><small>Ziel-Coach</small><b>'+esc(c.ex.name)+' '+fmt(t.kg)+' kg</b>'+
+    '<div class="coach-bar"><i style="width:'+c.G.pct+'%"></i>'+[0.25,0.5,0.75].map(p=>'<em style="left:'+p*100+'%" class="'+(c.G.pct>=p*100?'ok':'')+'"></em>').join('')+'</div><small class="muted">'+fmt(c.cur,1)+' kg 1RM · noch '+fmt(c.left,1)+' kg'+(t.by?' · bis '+fmtDayY(t.by):'')+'</small></div>'+
+    '<button class="ib" data-act="goal-open" data-id="'+esc(t.id)+'" aria-label="Ziel bearbeiten">✎</button></div>'+
+    '<div class="hamb">'+esc(coachSay(c,t))+'</div>'+
+    (c.cur&&!c.G.done?'<div class="coach-next"><span>Nächstes '+esc(c.ex.name)+'-Training</span><b>'+P.n+': '+P.sets+' × '+P.reps+' mit '+fmt(P.kg,1)+' kg</b></div>':'')+
+    (c.verdict==='unreal'?'<button class="btn sm" data-act="coach-eta" data-id="'+esc(t.id)+'">Datum auf '+fmtDayY(c.eta)+' setzen</button>':'')+'</section>';
+}
+/* Im Training: Vorgabe an der Übung mit Ziel */
+function coachStrip(a,e,i){
+  const t=state.targets.find(x=>x.exId===e.exId&&!goalInfo(x).done);if(!t||e.sets.some(x=>x.done))return'';
+  const c=coachInfo(t),P=c.pres;if(!P.kg)return'';
+  return'<div class="coachs"><span>🐹 Ziel '+fmt(t.kg)+' kg · heute <b>'+P.n+': '+P.sets+' × '+P.reps+' mit '+fmt(P.kg,1)+' kg</b></span><button class="btn sm" data-act="coach-apply" data-i="'+i+'">Übernehmen</button></div>';
+}
+function coachAct(act,el){
+  if(act==='coach-apply'){const A=state.active,i=+el.dataset.i,e=A&&A.exercises[i];if(!e)return true;const t=state.targets.find(x=>x.exId===e.exId);if(!t)return true;
+    const P=coachInfo(t).pres,R=exRatio(exById(e.exId)),warm=e.sets.filter(x=>x.t==='w');
+    e.sets=warm.concat(Array.from({length:P.sets},()=>({kg:P.kg,reps:P.reps,repsR:P.reps,done:false})));save();render();sfx('tick');hamTrSay&&hamTrSay(P.n+'-Tag! '+P.sets+' × '+P.reps+' mit '+fmt(P.kg,1)+' kg. Ich zähl mit! 💪','hop');return true}
+  if(act==='coach-eta'){const t=state.targets.find(x=>x.id===el.dataset.id);if(t){t.by=coachInfo(t).eta;save();render();toast('Neues Zieldatum: '+fmtDayY(t.by))}return true}
+  return false;
+}
+/* Live-Einschätzung im Ziel-Sheet */
+function goalCoachPreview(d){
+  const kg=num(d.kg);if(!d.exId)return'';
+  const ses=sessionsFor(d.exId),cur=ses.length?Math.max(...ses.map(x=>x.e1)):0;
+  const nowL=cur?'<p class="small muted" style="margin:0">Aktuell ≈ '+fmt(cur,1)+' kg 1RM.</p>':'';
+  if(!(kg>0))return nowL;
+  if(!cur)return'<div class="hamb">Mit '+esc(exById(d.exId).name)+' hast du noch kein Training. Ich rechne los, sobald es eins gibt.</div>';
+  if(kg<=cur)return nowL+'<div class="hamb">Das hast du schon geschafft (≈ '+fmt(cur,1)+' kg). Nimm dir mehr vor! 😉</div>';
+  const c=coachInfo({id:'x',exId:d.exId,kg:kg,s0:cur,created:today(),by:d.by||undefined});
+  const line=c.verdict==='unreal'?'Ehrlich: Bis '+fmtDayY(d.by)+' wird das sehr knapp. Realistisch ist der '+fmtDayY(c.eta)+'.':c.verdict==='hart'?'Machbar, aber sportlich. Wir brauchen +'+fmt(c.need,1)+' kg pro Woche.':'Machbar! Realistisch um den '+fmtDayY(c.eta)+' ('+Math.ceil(c.weeks)+' Wochen).';
+  return nowL+'<div class="gcp">'+hamSvg(hamStage(xpInfo().lv),c.verdict==='unreal'?'sad':'happy','',hamOpts())+'<div class="hamb">'+esc(line)+'</div></div>';
+}
+/* 2.10 Import aus anderen Apps: CSV (Strong, Hevy, Liftoff über liftoff-export-cli, eigene Tabellen) oder fitdown-Text.
+   Erkennt Spalten selbst, rechnet lb in kg um und ordnet Übungen über deutsche und englische Namen zu. */
+const LB=0.45359237;
+function csvRows(t){
+  t=t.replace(/^\uFEFF/,'');const first=t.split(/\r?\n/)[0]||'',cnt=c=>first.split(c).length;
+  const sep=[',',';','\t'].sort((a,b)=>cnt(b)-cnt(a))[0],rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"')q=true;else if(ch===sep){row.push(f);f=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x.trim()))rows.push(row);row=[]}else f+=ch}
+  row.push(f);if(row.some(x=>x.trim()))rows.push(row);return rows;
+}
+function impDate(v){
+  v=(v||'').trim();if(!v)return null;let m;
+  if((m=v.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2}))?/)))return{day:m[1]+'-'+m[2]+'-'+m[3],t:new Date(+m[1],m[2]-1,+m[3],m[4]?+m[4]:12,m[5]?+m[5]:0).getTime()};
+  if((m=v.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})(?:,?\s+(\d{1,2}):(\d{2}))?/))){const y=m[3].length===2?2000+ +m[3]:+m[3],d=new Date(y,m[2]-1,+m[1],m[4]?+m[4]:12,m[5]?+m[5]:0);return{day:ymd(d.getTime()),t:d.getTime()}}
+  const x=Date.parse(v.replace(/,/g,''));if(isNaN(x))return null;return{day:ymd(x),t:x};
+}
+const IMP_COL={
+  date:['started_at','start_time','date','datum','workout date','start','time','zeit'],
+  wname:['workout name','workout_name','title','name of workout','training','routine_name','workout','name'],
+  ex:['exercise name','exercise_name','exercise_title','exercise','übung','uebung','lift','exercise title'],
+  kg:['weight_kg','weight (kg)','gewicht','gewicht (kg)','kg'],
+  lb:['weight_lbs','weight (lbs)','weight (lb)','lbs','lb'],
+  w:['weight','input_one','load'],
+  reps:['reps','input_two','wiederholungen','wdh','repetitions'],
+  type:['set_type','set type','set order','set_order','satztyp'],
+  etype:['exercise_types'],
+  unit:['weight unit','weight_unit','unit','einheit'],
+  sec:['seconds','duration_seconds','sekunden'],
+  bw:['bodyweight','body weight','körpergewicht']
+};
+function impParse(text){
+  text=(text||'').trim();if(!text)return null;
+  const l0=text.split(/\r?\n/)[0],rows=!/^workout\s+\S/i.test(l0)&&/[,;\t]/.test(l0)?csvRows(text):[];
+  if(rows.length>1){
+    const H=rows[0].map(h=>h.trim().toLowerCase()),col=k=>{for(const n of IMP_COL[k]){const i=H.indexOf(n);if(i>=0)return i}return -1};
+    const C={};Object.keys(IMP_COL).forEach(k=>C[k]=col(k));
+    const lift=H.includes('input_one'),src=lift?'Liftoff':H.includes('exercise_title')?'Hevy':H.includes('set order')?'Strong':'CSV';
+    if(C.ex<0&&C.date>=0&&(C.w>=0||C.kg>=0||C.lb>=0||C.bw>=0)){ /* Körpergewicht-Liste */
+      const wi=[C.kg,C.lb,C.w,C.bw].find(i=>i>=0),lo=H.length===2&&H[0]==='date'&&H[1]==='weight',lb=lift||lo||C.lb>=0,out=[];
+      rows.slice(1).forEach(r=>{const d=impDate(r[C.date]),v=num(r[wi]);if(d&&v>0)out.push({day:d.day,v:v})});
+      return{kind:'bw',src:lo?'Liftoff':src,bw:out,lb:lb};
+    }
+    if(C.ex<0||C.date<0||C.reps<0)return{err:'Ich finde keine Spalten für Datum, Übung und Wiederholungen.'};
+    const wi=C.kg>=0?C.kg:C.lb>=0?C.lb:C.w,lb=lift||C.lb>=0||(C.kg<0&&C.unit>=0&&/lb/i.test((rows[1]||[])[C.unit]||'')),G=new Map();
+    rows.slice(1).forEach(r=>{
+      const d=impDate(r[C.date]),ex=(r[C.ex]||'').trim();if(!d||!ex)return;
+      const et=C.etype>=0?(r[C.etype]||'').trim().toUpperCase():'';if(et&&!['WR','BR','WB','AB',''].includes(et))return;
+      const reps=Math.round(num(r[C.reps]));if(!(reps>0))return;
+      let w=wi>=0?num(r[wi]):0;if(et==='AB')w=0;
+      const ty=C.type>=0?(r[C.type]||'').trim().toLowerCase():'',t=/^w|warm/.test(ty)?'w':/drop|^d$/.test(ty)?'d':/fail|^f$/.test(ty)?'f':'';
+      const nm=C.wname>=0&&C.wname!==C.ex?(r[C.wname]||'').trim():'',key=r[C.date].trim()+'|'+nm;
+      if(!G.has(key))G.set(key,{day:d.day,t:d.t,name:nm||'Training',ex:new Map()});
+      const g=G.get(key);if(!g.ex.has(ex))g.ex.set(ex,[]);g.ex.get(ex).push(Object.assign({w:w,reps:reps},t?{t:t}:{}));
+    });
+    return impFinish([...G.values()],src,lb);
+  }
+  /* fitdown: "Workout January 30, 2025", Übungsname, Zeilen wie 12@110, 2x6@125, 3@-100, 10@+0 */
+  const L=text.split(/\r?\n/),W=[];let cur=null,ex=null;
+  L.forEach(l=>{l=l.trim();if(!l)return;let m;
+    if((m=l.match(/^workout\s+(.+)$/i))){const d=impDate(m[1]);if(d){cur={day:d.day,t:d.t,name:'Training',ex:new Map()};W.push(cur);ex=null;return}}
+    if((m=l.match(/^(?:(\d+)\s*x\s*)?(\d+)\s*@\s*([+-]?\d+(?:[.,]\d+)?)\s*(.*)$/i))){if(!cur||!ex)return;
+      const n=+(m[1]||1),reps=+m[2],w=Math.max(0,num(m[3])),note=m[4].toLowerCase(),t=/warm/.test(note)?'w':/drop/.test(note)?'d':/fail/.test(note)?'f':'';
+      for(let i=0;i<n;i++)cur.ex.get(ex).push(Object.assign({w:w,reps:reps},t?{t:t}:{}));return}
+    if(/^[\d.:]+\s*(mi|km)?\b|^\d+:\d+/.test(l)){return}
+    if(cur){ex=l;if(!cur.ex.has(ex))cur.ex.set(ex,[])}
+  });
+  W.forEach(w=>w.ex.forEach((v,k)=>{if(!v.length)w.ex.delete(k)}));
+  if(!W.length)return{err:'Das sieht weder nach einer CSV-Tabelle noch nach fitdown-Text aus.'};
+  return impFinish(W.filter(w=>w.ex.size),'Liftoff (Text)',true);
+}
+function impFinish(W,src,lb){
+  W.sort((a,b)=>a.t-b.t);const names=new Map();
+  W.forEach(w=>w.ex.forEach((v,k)=>names.set(k,(names.get(k)||0)+v.length)));
+  const map={};names.forEach((n,k)=>{const e=impMatch(k);map[k]=e?e.id:''});
+  if(!W.length)return{err:'Keine Sätze mit Wiederholungen gefunden.'};
+  return{kind:'wk',src:src,w:W,lb:lb,names:[...names.entries()].sort((a,b)=>b[1]-a[1]),map:map};
+}
+function impNorm(s){return(s||'').toLowerCase().replace(/[()\[\],._-]/g,' ').replace(/\bbarbell\b|\blanghantel\b/g,'').replace(/\s+/g,' ').trim()}
+function impMatch(name){
+  const EN=window.GT_EN||{},cand=[name];let m=name.match(/^(.*)\(([^)]+)\)\s*$/);
+  if(m){const base=m[1].trim(),eq=m[2].trim();cand.push(eq+' '+base,base)}
+  const keys=cand.map(impNorm).filter(Boolean);
+  for(const k of keys){const e=state.exercises.find(x=>impNorm(x.name)===k||impNorm(EN[x.name])===k);if(e)return e}
+  /* Wort-Vergleich: "Triceps Pushdown" -> "Cable triceps pushdown", Geräte dürfen sich nicht widersprechen */
+  const EQW=['dumbbell','cable','machine','smith','rope','kettlebell','ez','band'],tok=x=>impNorm(x).split(' ').filter(Boolean).map(w=>w.replace(/(?<=..)s$/,'').replace(/^tricep$/,'tricep'));
+  let best=null,bs=0;const A=tok(keys[keys.length>1?1:0]||name);
+  state.exercises.forEach(x=>{[EN[x.name],x.name].forEach(nm=>{if(!nm)return;const B=tok(nm),ea=A.filter(w=>EQW.includes(w)),eb=B.filter(w=>EQW.includes(w));
+    if(ea.length&&eb.length&&!ea.some(w=>eb.includes(w)))return;if(!ea.length&&eb.some(w=>['dumbbell','smith','kettlebell','ez','band'].includes(w)))return;
+    const inter=A.filter(w=>B.includes(w)).length,sc=2*inter/(A.length+B.length);if(sc>bs){bs=sc;best=x}})});
+  return bs>0.7?best:null;
+}
+function impMuscle(n){
+  const t=n.toLowerCase(),has=a=>a.some(x=>t.includes(x));
+  if(has(['bench','chest','fly','brust','push up','push-up','dip']))return'Brust';
+  if(has(['row','pull','lat','rudern','deadlift','kreuzheben','chin']))return'Rücken';
+  if(has(['shoulder','overhead','lateral','military','schulter','seitheben','face pull']))return'Schultern';
+  if(has(['curl','bizeps','biceps']))return t.includes('leg curl')||t.includes('beinbeuger')?'Beinbeuger':'Bizeps';
+  if(has(['tricep','trizeps','skull','pushdown']))return'Trizeps';
+  if(has(['squat','leg press','lunge','kniebeuge','beinpresse','extension','ausfall']))return'Quadrizeps';
+  if(has(['hip thrust','glute','gesäß']))return'Gesäß';
+  if(has(['calf','wade']))return'Waden';
+  if(has(['crunch','plank','ab ','abs','bauch','sit-up','sit up']))return'Bauch';
+  return'Brust';
+}
+function impSheet(d){
+  const P=d.res;
+  let h=hdr('Aus anderer App importieren')+
+    '<p class="small muted" style="margin:0">Lies Trainings aus Strong, Hevy, Liftoff oder einer eigenen Tabelle ein. Datei wählen oder Text einfügen.</p>'+
+    '<details class="card impinfo"><summary><b>So kommst du an deine Liftoff-Daten</b></summary><div class="small muted stack" style="margin-top:8px">'+
+    '<span>Liftoff hat keinen Export-Knopf. Zwei Wege:</span><span>1. Den Liftoff-Support um einen CSV-Export deiner Trainings bitten.</span>'+
+    '<span>2. Am Computer das inoffizielle Tool liftoff-export-cli nutzen. Es meldet sich mit deinem Liftoff-Konto an. Trainings:</span><code data-notr>liftoff-export workouts list --format csv</code><span>Körpergewicht:</span><code data-notr>liftoff-export bodyweights list --format csv</code>'+
+    '<span>Liftoff speichert alles in Pfund. Das rechne ich automatisch um.</span></div></details>'+
+    '<details class="card impinfo"><summary><b>Strong und Hevy</b></summary><div class="small muted stack" style="margin-top:8px"><span>Strong: Profil → Einstellungen → Daten exportieren.</span><span>Hevy: Profil → Einstellungen → Daten exportieren (CSV).</span></div></details>'+
+    '<div class="row"><label class="btn grow" for="extfile" style="text-align:center">📄 Datei wählen</label><input type="file" id="extfile" accept=".csv,.txt,.tsv,text/csv,text/plain" hidden><button class="btn grow" data-act="imp-paste">📋 Text einfügen</button></div>';
+  if(d.paste)h+='<textarea class="in" data-d="txt" rows="6" placeholder="CSV oder fitdown-Text hier einfügen" style="width:100%;text-align:left;font-family:monospace;font-size:12px">'+esc(d.txt||'')+'</textarea><button class="btn" data-act="imp-read">Einlesen</button>';
+  if(!P)return h;
+  if(P.err)return h+'<div class="card"><b>Das hat nicht geklappt</b><span class="small muted">'+esc(P.err)+'</span></div>';
+  const lbS='<div class="seg sm" role="group" aria-label="Einheit">'+[[false,'kg'],[true,'Pfund (lb)']].map(m=>'<button data-act="imp-unit" data-v="'+(m[0]?1:0)+'" aria-pressed="'+(P.lb===m[0])+'">'+m[1]+'</button>').join('')+'</div>';
+  if(P.kind==='bw'){
+    const L=P.bw[P.bw.length-1];
+    return h+'<div class="card stack"><b>'+P.bw.length+' Körpergewichte erkannt ('+esc(P.src)+')</b>'+(L?'<span class="small muted">'+fmtDayY(P.bw[0].day)+' bis '+fmtDayY(L.day)+', zuletzt '+fmt(r1(P.lb?L.v*LB:L.v),1)+' kg</span>':'')+'<span class="small">Gewichte in der Datei:</span>'+lbS+'<button class="btn primary" data-act="imp-go">Körpergewichte übernehmen</button></div>';
+  }
+  const W=P.w,sets=W.reduce((a,w)=>a+[...w.ex.values()].reduce((x,v)=>x+v.length,0),0),f=k=>P.lb?k*LB:k;
+  const dup=W.filter(w=>impDup(w)).length;
+  h+='<div class="card stack"><b>'+W.length+' Trainings mit '+sets+' Sätzen ('+esc(P.src)+')</b><span class="small muted">'+fmtDayY(W[0].day)+' bis '+fmtDayY(W[W.length-1].day)+(dup?' · '+dup+' schon vorhanden, die überspringe ich':'')+'</span>'+
+    '<span class="small">Gewichte in der Datei:</span>'+lbS+
+    '<span class="small muted">Beispiel: <span data-notr>'+esc(P.names[0][0])+'</span> '+(()=>{const s=W.find(w=>w.ex.has(P.names[0][0])).ex.get(P.names[0][0]).find(x=>x.w>0)||{w:0,reps:0};return s.reps+' × '+fmt(r1(f(s.w)),1)+' kg'})()+'</span></div>';
+  const opts=[...state.exercises].sort((a,b)=>tl(a.name).localeCompare(tl(b.name),LANG));
+  h+='<div class="label">Übungen zuordnen</div><div class="card stack impmap">'+P.names.map(([n,c],i)=>'<label class="field"><span><span data-notr>'+esc(n)+'</span> · '+c+' Sätze</span><select class="sel" data-imp="'+i+'"><option value="">➕ Neu anlegen</option>'+opts.map(e=>'<option value="'+esc(e.id)+'"'+(P.map[n]===e.id?' selected':'')+'>'+esc(e.name)+'</option>').join('')+'</select></label>').join('')+'</div>';
+  return h+'<button class="btn primary block" data-act="imp-go">'+(W.length-dup)+' Trainings importieren</button><p class="small muted" style="margin:0">Importierte Trainings zählen für Verlauf, Rekorde, Ziele und Punkte. Du kannst sie im Verlauf einzeln löschen.</p>';
+}
+function fmtDayY(d){return shortDay(d)+d.slice(0,4)}
+function impDup(w){return state.workouts.some(x=>x.start===w.t||(x.day===w.day&&x.imp&&x.name===w.name))}
+async function impFile(f){
+  if(!f)return;let t='';try{t=await f.text()}catch(e){toast('Datei lässt sich nicht lesen');return}
+  if(!ui.sheet||ui.sheet.type!=='extimp')return;ui.sheet.draft.res=impParse(t);renderSheets();
+}
+function impAct(act,el){
+  const d=ui.sheet&&ui.sheet.draft;
+  if(act==='imp-open'){ui.sheet={type:'extimp',draft:{}};renderSheets();return true}
+  if(!d)return false;
+  if(act==='imp-paste'){d.paste=!d.paste;renderSheets();return true}
+  if(act==='imp-read'){d.res=impParse(d.txt);renderSheets();return true}
+  if(act==='imp-unit'){if(d.res)d.res.lb=el.dataset.v==='1';renderSheets();return true}
+  if(act==='imp-go'){const P=d.res;if(!P)return true;
+    if(P.kind==='bw'){state.bw=state.bw||[];let n=0;P.bw.forEach(x=>{if(!state.bw.some(y=>y.day===x.day)){state.bw.push({day:x.day,kg:Math.round((P.lb?x.v*LB:x.v)*10)/10});n++}});state.bw.sort((a,b)=>a.day<b.day?-1:1);save();ui.sheet=null;render();toast(n+' Körpergewichte übernommen');return true}
+    const f=k=>P.lb?k*LB:k,ids={};let n=0,newEx=0;
+    P.names.forEach(([nm])=>{let id=P.map[nm];if(!id||!exById(id)){const e=exByNameX(nm);if(e.isNew)newEx++;id=e.id}ids[nm]=id});
+    P.w.forEach(w=>{if(impDup(w))return;
+      const exs=[];w.ex.forEach((sets,nm)=>{const id=ids[nm],ex=exs.find(x=>x.exId===id);const ss=sets.map(s=>Object.assign({kg:Math.round(f(s.w)*4)/4,reps:s.reps},s.t?{t:s.t}:{}));if(ex)ex.sets.push(...ss);else exs.push({exId:id,sets:ss})});
+      if(!exs.length)return;state.workouts.push({id:uid(),day:w.day,start:w.t,end:w.t+3600e3,name:w.name,exercises:exs,imp:P.src});n++});
+    state.workouts.sort((a,b)=>a.start-b.start);XPC=null;DXC=null;save();ui.sheet=null;render();
+    toast(n+' Trainings importiert'+(newEx?', '+newEx+' neue Übungen':''));sfx('done');return true}
+  return false;
+}
+function exByNameX(n){
+  const e=impMatch(n);if(e)return e;
+  const nm=n.replace(/\s+/g,' ').trim(),old=state.exercises.find(x=>x.name.toLowerCase()===nm.toLowerCase());if(old)return old;
+  const mu=impMuscle(nm),x={id:'x'+uid(),name:nm,muscle:mu,eq:guessEq(nm),sec:guessSec(nm,mu)};state.exercises.push(x);return Object.assign(Object.create(null),{id:x.id,isNew:true});
+}
 function goalSheet(d){
   const counts=exCounts(),ex=[...state.exercises].sort((a,b)=>(counts[b.id]||0)-(counts[a.id]||0)||tl(a.name).localeCompare(tl(b.name),LANG));
   const t=today(),y=+t.slice(0,4),sum=t<=y+'-06-21'?y+'-06-21':(y+1)+'-06-21',eoy=t<y+'-12-01'?y+'-12-31':(y+1)+'-12-31';
@@ -5426,7 +5691,7 @@ function goalSheet(d){
   const cur=d.exId?(()=>{const s=sessionsFor(d.exId);return s.length?Math.max(...s.map(x=>x.e1)):0})():0;
   return hdr(d.id?'Ziel bearbeiten':'Neues Saisonziel')+'<label class="field"><span>Übung</span><select class="sel" data-d="exId"'+(d.id?' disabled':'')+'>'+ex.map(e=>'<option value="'+esc(e.id)+'"'+(e.id===d.exId?' selected':'')+'>'+esc(e.name)+'</option>').join('')+'</select></label>'+
     '<label class="field"><span>Zielgewicht (geschätztes 1RM in kg)</span><input class="in l" inputmode="decimal" data-d="kg" value="'+esc(d.kg)+'" placeholder="z. B. 100"></label>'+
-    (cur?'<p class="small muted" style="margin:0">Aktuell ≈ '+fmt(cur,1)+' kg 1RM.</p>':'')+
+'<div id="gcoach" class="stack">'+goalCoachPreview(d)+'</div>'+
     '<label class="field"><span>Bis wann? (optional)</span><input class="in l" type="date" data-d="by" value="'+esc(d.by||'')+'"></label>'+
     '<div class="chips wrap">'+q.map(x=>'<button class="chip" data-act="goal-by" data-v="'+x[1]+'" aria-pressed="'+(d.by===x[1])+'">'+x[0]+'</button>').join('')+(d.by?'<button class="chip" data-act="goal-by" data-v="">Ohne Datum</button>':'')+'</div>'+
     '<p class="small muted" style="margin:0">Der Weg wird in vier Meilensteine geteilt (25, 50, 75 und 100 %). Jeder bringt Punkte. Mit Datum zeigt die App, ob du im Plan bist.</p>'+
@@ -6210,7 +6475,7 @@ function finishWorkout(){
   state.workouts.push(w);state.workouts.sort((x,y)=>x.start-y.start);
   state.active=null;save();wake(false);hideRest();
   XPC=null;DXC=null;const qd=dayQuests(today()).filter(q=>q.done&&!q0.includes(q.id));
-  ui.sheet={type:'summary',w:w,prs:prs,fresh:true,lv0:lv0,pct0:x0.pct,qd:qd};render();animSummary();if(prs.length)setTimeout(()=>fxRain(50,cosEq('fxpr')),300);
+  ui.sheet={type:'summary',w:w,prs:prs,fresh:true,lv0:lv0,pct0:x0.pct,qd:qd};render();animSummary();sfx('done');if(prs.length)setTimeout(()=>fxRain(50,cosEq('fxpr')),300);
   hcSync({force:true});
   celebrateSoon(1500);if(typeof partnerFinish==='function')partnerFinish(w);
 }
@@ -6491,6 +6756,8 @@ document.addEventListener('click',function(ev){
   if(act.startsWith('pt-')){ptAct(act,el);return}
   if(act.startsWith('ham-')&&hamAct(act,el))return;
   if(act.startsWith('home-')&&homeAct(act,el))return;
+  if(act.startsWith('coach-')&&coachAct(act,el))return;
+  if(act.startsWith('imp-')&&impAct(act,el))return;
   if((act.startsWith('caff-')&&caffAct(act,el))||(act.startsWith('xt-')&&xtAct(act,el)))return;
   if((act.startsWith('fd-')&&fdAct(act,el))||(act.startsWith('ai-')&&aiAct(act,el)))return;
   if(act.startsWith('fd-')&&foodAct(act,el)){if(undoSnap&&JSON.stringify(state)!==undoSnap)offerUndo(UNDO_ACTS[act],undoSnap);return}
@@ -6507,7 +6774,7 @@ document.addEventListener('click',function(ev){
       s.done=!s.done;save();
       if(s.done&&s.t==='d'){hideRest();toast('Dropsatz: sofort weiter, ohne Pause')}else if(s.done){const cur=A.exercises[ei],nx=A.exercises[ei+1];if(cur.ss&&nx&&nx.ss===cur.ss){hideRest();toast('Weiter mit '+exById(nx.exId).name)}else startRest(cur)}else hideRest();
       render();
-      if(s.done){const ck=document.querySelector('[data-ex="'+ei+'"] [data-set="'+si+'"] .chk');if(ck)ck.classList.add('pop');setDoneFx(ck);const p=livePr(ei,si);if(p)setTimeout(()=>prBanner(p),250);setTimeout(()=>hamTrSet(ei,si,!!p),60);if(typeof partnerPush==='function')partnerPush(p)}
+      if(s.done){const ck=document.querySelector('[data-ex="'+ei+'"] [data-set="'+si+'"] .chk');if(ck)ck.classList.add('pop');setDoneFx(ck);const p=livePr(ei,si);sfx(p?'pr':'set');if(p)setTimeout(()=>prBanner(p),250);setTimeout(()=>hamTrSet(ei,si,!!p),60);if(typeof partnerPush==='function')partnerPush(p)}
       break}
     case'add-set':{const e=A.exercises[i],l=e.sets[e.sets.length-1];e.sets.push({kg:l?l.kg:'',reps:l?l.reps:'',repsR:l?(l.repsR!=null?l.repsR:l.reps):'',done:false});save();render();break}
     case'rm-set':A.exercises[i].sets.pop();save();render();break;
@@ -6642,7 +6909,7 @@ document.addEventListener('click',function(ev){
       save();ui.sheet=null;render();toast(bv!=null?'Messung gespeichert · Körperfett ca. '+fmt(bv,1)+' %':'Messung gespeichert');break}
     case'meas-del':state.measures=state.measures.filter(x=>x.id!==el.dataset.id);save();ui.sheet.draft=ui.sheet.draft;renderSheets();render();break;
     case'meas-key':ui.measKey=el.dataset.k;render();break;
-    case'water':{const d=ui.foodDay;state.water[d]=Math.max(0,(state.water[d]||0)+ +el.dataset.n);save();render();break}
+    case'water':{const d=ui.foodDay;state.water[d]=Math.max(0,(state.water[d]||0)+ +el.dataset.n);save();render();if(+el.dataset.n>0)sfx('drop');break}
     case'supp':{
       const d=el.dataset.day||ui.foodDay,l=(state.suppLog[d]||[]).slice(),k=l.indexOf(el.dataset.id);
       if(k>=0)l.splice(k,1);else{l.push(el.dataset.id);if(el.dataset.day){const r=el.getBoundingClientRect();fxBurst(r.left+r.width/2,r.top+r.height/2,10);buzz(12)}}
@@ -6678,6 +6945,7 @@ document.addEventListener('click',function(ev){
     case'rp-toggle':ui.rpOpen[el.dataset.id]=!ui.rpOpen[el.dataset.id];render();break;
     case'rp-set':applyRest(el.dataset.k,+el.dataset.v);break;
     case'rest-all':{state.exRest={};if(A)A.exercises.forEach(e=>{e.rest=state.rest});save();toast('Alle Übungen nutzen jetzt '+restLabel(state.rest));break}
+    case'set-sfx':state.settings.sfx=el.dataset.v;save();renderSheets();setTimeout(()=>sfx('pr'),50);break;
     case'set-sound':state.settings.sound=el.dataset.v;save();playSound(el.dataset.v);renderSheets();break;
     case'snd-test':{playSound(SET().sound==='aus'?'klingel':SET().sound);try{if(SET().vib!==false&&navigator.vibrate)navigator.vibrate(200)}catch(e){}break}
     case'flag':{const k=el.dataset.k;state.settings[k]=!(SET()[k]!==false);save();renderSheets();render();if(k==='weekRecap')scheduleLife(true);if(k==='widget'&&SET().widget===false){const G=GN();if(G&&G.widgetUpdate)G.widgetUpdate({title:'UPCURVE',big:'Upcurve',line1:'',line2:''}).catch(()=>{})}break}
@@ -6816,6 +7084,7 @@ document.addEventListener('input',function(ev){
       }
       if(ui.sheet.type==='goals'){const g=$('#goalcal');if(g)g.textContent='Die Makros ergeben '+fmt(4*num(d.p)+4*num(d.c)+9*num(d.f))+' kcal.'}
       if(ui.sheet.type==='calc'){const o=$('#calcout');if(o)o.innerHTML=calcOut(d)}
+      if(ui.sheet.type==='goal'){const g=$('#gcoach');if(g)g.innerHTML=goalCoachPreview(d)}
       if(ui.sheet.type==='records'&&t.dataset.d==='q'){const l=$('#recl');if(l)l.innerHTML=recordsHtml(d.q,d.sort)}
       if(ui.sheet.type==='lib'&&t.dataset.d==='q'){const l=$('#liblist');if(l)l.innerHTML=libListHtml(d.q)}
       if(ui.sheet.type==='exlist'&&t.dataset.d==='q'){const l=$('#exlist');if(l)l.innerHTML=exListHtml(d.q)}
@@ -6843,6 +7112,8 @@ document.addEventListener('change',function(ev){
   if(t.id==='avfile'){avatarPick(t.files&&t.files[0]);t.value='';return}
   if(t.id==='mealphoto'){mealPhotoPick(t.files&&t.files[0]);t.value='';return}
   if(t.id==='impfile'){handleImport(t.files&&t.files[0]);t.value='';return}
+  if(t.id==='extfile'){impFile(t.files&&t.files[0]);t.value='';return}
+  if(t.dataset.imp!=null&&ui.sheet&&ui.sheet.type==='extimp'){const P=ui.sheet.draft.res;if(P&&P.names[+t.dataset.imp])P.map[P.names[+t.dataset.imp][0]]=t.value;return}
   if(t.dataset.a==='exrest'&&state.active){const e=state.active.exercises[+t.closest('[data-ex]').dataset.ex];e.rest=+t.value;state.exRest[e.exId]=+t.value;save();return}
   if(t.dataset.pl!==undefined&&ui.sheet&&ui.sheet.type==='plan'){ui.sheet.draft.plan[t.dataset.pl]=t.value;return}
   if(t.dataset.xc&&ui.sheet&&ui.sheet.draft&&ui.sheet.draft.extra){const x=ui.sheet.draft.extra,k=t.dataset.xc;x[k]=Object.assign({t:(REM.find(r=>r[0]===k)||[])[2]},x[k],{on:t.checked});return}
@@ -6853,6 +7124,7 @@ document.addEventListener('change',function(ev){
   if(t.dataset.dCheck&&ui.sheet&&ui.sheet.draft){ui.sheet.draft[t.dataset.dCheck]=t.checked;if(t.dataset.dCheck==='uni')ui.sheet.draft.uniTouched=true;return}
   if(t.dataset.d&&ui.sheet&&ui.sheet.draft&&t.tagName==='SELECT'){
     const d=ui.sheet.draft;d[t.dataset.d]=t.value;
+    if(ui.sheet.type==='goal'){const g=$('#gcoach');if(g)g.innerHTML=goalCoachPreview(d)}
     if(ui.sheet.type==='exedit'){
       if(t.dataset.d==='muscle'){d.sec=d.secTouched?(d.sec||[]).filter(x=>x!==d.muscle):guessSec(d.name,d.muscle);renderSheets()}
       else if(t.dataset.d==='eq')renderSheets();
