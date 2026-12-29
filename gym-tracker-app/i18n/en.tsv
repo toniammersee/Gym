@@ -438,7 +438,6 @@ kg und	kg and
 Wdh. geschafft. Probiere	reps. Try
 Bleib bei	Stay at
 kg und steigere die Wiederholungen auf	kg and increase the reps to
-Übernehmen	Apply
 Heute:	Today:
 Laut Wochenplan	Per weekly plan
 , Training	, workout
@@ -2734,3 +2733,79 @@ Neue Einstellungsseite „Über dich“ mit Empfehlung für deine Ziele	New sett
 Hamster im Training: hebt mit, feuert dich beim letzten Satz an, jubelt bei Rekorden und meldet sich am Ende der Pause	Hamster in your workout: lifts along, cheers you on in the last set, celebrates records and pings you at the end of the rest
 Hamster-Outfits und Fellfarben im Spind, Mützen an Feiertagen und zum Geburtstag	Hamster outfits and fur colours in the locker, hats on holidays and your birthday
 Ein paar Geheimnisse … tippe, halte, schüttle. Und halte Ausschau nach dem Goldhamster	A few secrets … tap, hold, shake. And keep an eye out for the golden hamster
+# 2.10 Sounds, Ziel-Coach, Import
+Soundeffekte	Sound effects
+Leise	Quiet
+Normal	Normal
+Kurze Töne beim Abhaken, bei Rekorden, am Trainingsende und beim Hamster. Sie richten sich nach der Medienlautstärke.	Short sounds when you tick off a set, hit a record, finish a workout and tap the hamster. They follow your media volume.
+Ziel setzen mit	Set a goal with
+Zum Beispiel # kg Bankdrücken. Ich bin dein Coach auf dem Weg.	For example # kg bench press. I'll coach you on the way.
+Ziel-Coach	Goal coach
+# kg #RM · noch # kg · bis #	# kg #RM · # kg to go · by #
+Nächstes {}-Training	Next {} workout
+Schwer	Heavy
+# mit # kg	# at # kg
+Kraft: # × # mit # kg	Strength: # × # at # kg
+Volumen: # × # mit # kg	Volume: # × # at # kg
+Schwer: # × # mit # kg	Heavy: # × # at # kg
+{}-Tag! # × # mit # kg. Ich zähl mit! 💪	{} day! # × # at # kg. I'm counting! 💪
+🐹 Ziel # kg	🐹 Goal # kg
+Datum auf # setzen	Set date to #
+Neues Zieldatum: #	New target date: #
+Machbar! Realistisch um den # (# Wochen).	Doable! Realistically around # (# weeks).
+Machbar, aber sportlich. Wir brauchen +# kg pro Woche.	Doable, but tough. We need +# kg per week.
+Ehrlich: Bis # wird das sehr knapp. Realistisch ist der #.	Honestly: by # that's very tight. # is realistic.
+Ehrlich: # kg bis # ist zu schnell. Realistisch schaffen wir es um den #. Soll ich das Datum anpassen?	Honestly: # kg by # is too fast. Realistically we'll get there around #. Shall I adjust the date?
+Das wird sportlich! Wir brauchen +# kg pro Woche. Kein Training auslassen. 😤	This will be tough! We need +# kg per week. Don't skip a session. 😤
+Nur noch # kg! Beim nächsten schweren Tag versuchen wir es. 🔥	Only # kg left! We'll go for it on the next heavy day. 🔥
+Schon # % geschafft! Bei diesem Tempo sind wir um den # da. 💪	Already # % done! At this pace we'll be there around #. 💪
+Noch # kg bis #. Mit unserem Plan um den #. Los geht’s!	# kg to go to #. With our plan around #. Let's go!
+Noch # kg bis # kg {}. Wir kriegen das! 🎯	# kg to go to # kg {}. We've got this! 🎯
+Wir haben es geschafft! # kg {}! 🏆 Zeit für ein neues Ziel?	We did it! # kg {}! 🏆 Time for a new goal?
+Mach zuerst ein Training mit {}, dann rechne ich dir den Weg zu # kg aus.	Do a workout with {} first, then I'll work out the path to # kg for you.
+Mit {} hast du noch kein Training. Ich rechne los, sobald es eins gibt.	You haven't done {} yet. I'll do the maths once you have.
+Das hast du schon geschafft (≈ # kg). Nimm dir mehr vor! 😉	You've already done that (≈ # kg). Aim higher! 😉
+📥 Aus Strong, Hevy oder Liftoff importieren	📥 Import from Strong, Hevy or Liftoff
+Aus anderer App importieren	Import from another app
+Lies Trainings aus Strong, Hevy, Liftoff oder einer eigenen Tabelle ein. Datei wählen oder Text einfügen.	Import workouts from Strong, Hevy, Liftoff or your own spreadsheet. Pick a file or paste text.
+So kommst du an deine Liftoff-Daten	How to get your Liftoff data
+Liftoff hat keinen Export-Knopf. Zwei Wege:	Liftoff has no export button. Two ways:
+#. Den Liftoff-Support um einen CSV-Export deiner Trainings bitten.	#. Ask Liftoff support for a CSV export of your workouts.
+#. Am Computer das inoffizielle Tool liftoff-export-cli nutzen. Es meldet sich mit deinem Liftoff-Konto an. Trainings:	#. On a computer, use the unofficial tool liftoff-export-cli. It signs in with your Liftoff account. Workouts:
+Körpergewicht:	Body weight:
+Liftoff speichert alles in Pfund. Das rechne ich automatisch um.	Liftoff stores everything in pounds. I convert it automatically.
+Strong und Hevy	Strong and Hevy
+Strong: Profil → Einstellungen → Daten exportieren.	Strong: Profile → Settings → Export data.
+Hevy: Profil → Einstellungen → Daten exportieren (CSV).	Hevy: Profile → Settings → Export data (CSV).
+📄 Datei wählen	📄 Pick file
+📋 Text einfügen	📋 Paste text
+Einheit	Unit
+# Trainings mit # Sätzen ({})	# workouts with # sets ({})
+Liftoff (Text)	Liftoff (text)
+Gewichte in der Datei:	Weights in the file:
+Pfund (lb)	Pounds (lb)
+Beispiel:	Example:
+Übungen zuordnen	Match exercises
+➕ Neu anlegen	➕ Create new
+# Trainings importieren	Import # workouts
+Importierte Trainings zählen für Verlauf, Rekorde, Ziele und Punkte. Du kannst sie im Verlauf einzeln löschen.	Imported workouts count for history, records, goals and points. You can delete them one by one in the history.
+# Körpergewichte erkannt ({})	# body weights found ({})
+Körpergewichte übernehmen	Import body weights
+Körpergewichte	Body weights
+CSV oder fitdown-Text hier einfügen	Paste CSV or fitdown text here
+Einlesen	Read
+Das hat nicht geklappt	That didn't work
+Das sieht weder nach einer CSV-Tabelle noch nach fitdown-Text aus.	This looks like neither a CSV table nor fitdown text.
+Ich finde keine Spalten für Datum, Übung und Wiederholungen.	I can't find columns for date, exercise and reps.
+Keine Sätze mit Wiederholungen gefunden.	No sets with reps found.
+Datei lässt sich nicht lesen	Can't read the file
+# Trainings importiert, # neue Übungen	# workouts imported, # new exercises
+# Trainings importiert	# workouts imported
+# Körpergewichte übernommen	# body weights imported
+# Sätze	# sets
+## bis ##, zuletzt # kg	## to ##, latest # kg
+Hevy	Hevy
+Liftoff	Liftoff
+Strong	Strong
+CSV	CSV
+Übernehmen	Apply

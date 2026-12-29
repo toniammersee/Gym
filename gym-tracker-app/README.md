@@ -2,6 +2,12 @@
 
 Gym-App fürs Handy (früher „Gym Tracker“): Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Verlauf und Trainingsvergleich, Fortschritt, Körpermaße, Erholung und Schlaf, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Tages-Streak, Level mit Prestige, Quests, Abzeichen, Fortschrittsfotos und Farbwahl.
 
+Neu in 2.10.0: **Ziel-Coach, Sounds und Import**
+
+- **Ziel-Coach mit dem Hamster**: Saisonziel setzen (z. B. 100 kg Bankdrücken, auch direkt auf Heute). Beim Anlegen sagt der Hamster ehrlich, ob das Datum realistisch ist (Tempo aus deinem Trend der letzten 10 Wochen, sonst eine vorsichtige Schätzung je nach Trainingsalter), und schlägt ein realistisches Datum vor. Auf Heute zeigt eine Coach-Karte Fortschritt, Meilensteine und die Vorgabe fürs nächste Training (wechselnd Kraft 5×5, Volumen 4×8, Schwer 3×3). Im Training lässt sich die Vorgabe an der Übung mit einem Tipp übernehmen.
+- **Dezente Sounds**: kurze, leise Töne beim Abhaken eines Satzes, bei Rekorden, am Trainingsende, beim Level-Aufstieg, beim Antippen des Hamsters, beim Kauf im Zuhause und beim Wasser. Einstellungen → App → Soundeffekte: Leise (Standard), Normal oder Aus.
+- **Import aus anderen Apps**: Einstellungen → App → „Aus Strong, Hevy oder Liftoff importieren“. Liest CSV-Dateien (Strong, Hevy, Liftoff über das inoffizielle liftoff-export-cli, eigene Tabellen mit Datum, Übung, Gewicht, Wdh) und fitdown-Text. Erkennt Pfund und rechnet in kg um, ordnet Übungen über deutsche und englische Namen zu (änderbar), überspringt schon vorhandene Trainings und liest auch Körpergewichts-Listen.
+
 Neu in 2.9.0: **Zuhause, Sammelkarten und ein neues Widget**
 
 - **Hamster-Zuhause**: ein eigenes Zimmer (über „🏠 Zuhause“ beim Hamster auf Heute). Möbel kaufst du mit Körnern (1 Korn je 10 Punkte): Napf, Pflanze, Teppich, Lichterkette, Lampe, Poster, Laufrad, Hantelbank, Pokalregal, Discokugel. Freunde sehen das Zimmer in deinem Profil.
