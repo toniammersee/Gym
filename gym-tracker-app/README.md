@@ -2,6 +2,18 @@
 
 Gym-App fürs Handy (früher „Gym Tracker“): Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Verlauf und Trainingsvergleich, Fortschritt, Körpermaße, Erholung und Schlaf, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Tages-Streak, Level mit Prestige, Quests, Abzeichen, Fortschrittsfotos und Farbwahl.
 
+Neu in 2.11.0: **Der Hamster wird aktiv**
+
+- **Er meldet sich von selbst** (Android-Benachrichtigungen, nur Text, abschaltbar unter Einstellungen → Benachrichtigungen → „Hamster meldet sich“): 17 Uhr am Trainingstag, 20 Uhr mit dem, was noch fehlt (Protein, Wasser, Schritte, Supplements), 21:30 wenn die Streak reißt, und nach 4 Tagen ohne Training.
+- **Sprechblasen mit Vorrang auf Heute**: Morgengruß je nach Schlaf (wenig Schlaf → „lieber RPE 7“), Trainingstag mit Ziel-Vorgabe, abends die offenen Tagesziele mit Tipp, Stillstand-Hinweis, Erinnerung an vor einem Jahr bzw. halben Jahr.
+- **Comeback-Karte** nach 4 Tagen Pause: Mini-Training mit 3 Übungen aus verschiedenen Muskeln, je 2 Sätze mit ca. 90 % des letzten Gewichts.
+- **Im Training**: Ansage zum Start und 10 Sekunden vor Pausenende („Letztes Mal 80 × 6. Heute 7 Wdh. = Rekord!“, beim letzten Satz „Alles rein!“).
+- **Ehrliches Urteil** in der Zusammenfassung: Rekorde, Volumen im Vergleich zum letzten gleichen Training, ab Donnerstag zu kurz gekommene Muskelgruppen.
+- **Wochenbesprechung** am Sonntag/Montag auf Heute: Trainings und Protein-Tage, Wochenziel mit einem Tipp erhöhen, halten oder senken.
+- **Stillstand-Erkennung**: kein besseres 1RM in 3 Wochen → Vorschlag einer leichten Woche (3 × 8 mit 70 %), im Training mit einem Tipp übernehmbar.
+- **Laune mit Folgen**: nach 4 Tagen ohne Training schläft er, sein Zimmer verstaubt (Spinnweben). Nach dem Training ist er sofort wieder fit.
+- Der Hamster macht keine Töne mehr (nur Sprechblasen).
+
 Neu in 2.10.0: **Ziel-Coach, Sounds und Import**
 
 - **Ziel-Coach mit dem Hamster**: Saisonziel setzen (z. B. 100 kg Bankdrücken, auch direkt auf Heute). Beim Anlegen sagt der Hamster ehrlich, ob das Datum realistisch ist (Tempo aus deinem Trend der letzten 10 Wochen, sonst eine vorsichtige Schätzung je nach Trainingsalter), und schlägt ein realistisches Datum vor. Auf Heute zeigt eine Coach-Karte Fortschritt, Meilensteine und die Vorgabe fürs nächste Training (wechselnd Kraft 5×5, Volumen 4×8, Schwer 3×3). Im Training lässt sich die Vorgabe an der Übung mit einem Tipp übernehmen.

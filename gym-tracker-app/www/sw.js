@@ -1,6 +1,6 @@
 /* Offline-Speicher für die Web-App (PWA). In der Android-App wird er nicht benutzt.
    Seiten zuerst aus dem Netz (damit Updates sofort ankommen), ohne Netz aus dem Speicher. */
-const CACHE = 'gt-v2.10.0';
+const CACHE = 'gt-v2.11.0';
 const CORE = ['./', 'index.html', 'lang-en.js', 'firebase-config.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 

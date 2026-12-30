@@ -182,7 +182,6 @@ Mandeln	Almonds
 Erdnussbutter	Peanut butter
 Olivenöl	Olive oil
 Whey Protein	Whey protein
-Beine	Legs
 Kreatin	Creatine
 1000 IE	1000 IU
 1 Kapsel	1 capsule
@@ -2737,7 +2736,7 @@ Ein paar Geheimnisse … tippe, halte, schüttle. Und halte Ausschau nach dem Go
 Soundeffekte	Sound effects
 Leise	Quiet
 Normal	Normal
-Kurze Töne beim Abhaken, bei Rekorden, am Trainingsende und beim Hamster. Sie richten sich nach der Medienlautstärke.	Short sounds when you tick off a set, hit a record, finish a workout and tap the hamster. They follow your media volume.
+Kurze Töne beim Abhaken, bei Rekorden und am Trainingsende. Sie richten sich nach der Medienlautstärke.	Short sounds when you tick off a set, hit a record or finish a workout. They follow your media volume.
 Ziel setzen mit	Set a goal with
 Zum Beispiel # kg Bankdrücken. Ich bin dein Coach auf dem Weg.	For example # kg bench press. I'll coach you on the way.
 Ziel-Coach	Goal coach
@@ -2809,3 +2808,74 @@ Liftoff	Liftoff
 Strong	Strong
 CSV	CSV
 Übernehmen	Apply
+# 2.11 Aktiver Hamster
+Hamster meldet sich	Hamster checks in
+Erinnert an Trainingstage (# Uhr), sagt abends, was noch fehlt (# Uhr), warnt, wenn die Streak reißt (#), und meldet sich nach # Tagen Pause. Nur Text, kein Ton.	Reminds you of training days (# h), tells you in the evening what's still missing (# h), warns when the streak is about to break (#) and checks in after # days off. Text only, no sound.
+Guten Morgen! ☀️ Wie hast du geschlafen? Trag es unter Erholung ein, dann plane ich den Tag mit dir.	Good morning! ☀️ How did you sleep? Log it under Recovery and I'll plan the day with you.
+Guten Morgen! Nur # Std. Schlaf. Heute lieber RPE # statt Rekordjagd. 😴	Good morning! Only # h of sleep. Better RPE # today instead of chasing records. 😴
+Guten Morgen! # Std. geschlafen. Perfekte Basis für Rekorde! ☀️	Good morning! # h of sleep. Perfect base for records! ☀️
+Guten Morgen! # Std. Schlaf, solide. Auf geht’s! ☀️	Good morning! # h of sleep, solid. Let's go! ☀️
+# Tage ohne Training … Ich hab dir ein Mini-Training gebaut: # Übungen, # Minuten. 💪	# days without training … I built you a mini workout: # exercises, # minutes. 💪
+⚠️ Unsere Streak (# Tag) reißt heute um Mitternacht! Training eintragen oder Protein- und Schrittziel schaffen.	⚠️ Our streak (# day) breaks at midnight! Log a workout or hit your protein and step goals.
+⚠️ Unsere Streak (# Tage) reißt heute um Mitternacht! Training eintragen oder Protein- und Schrittziel schaffen.	⚠️ Our streak (# days) breaks at midnight! Log a workout or hit your protein and step goals.
+Unsere Streak (# Tag) reißt heute um Mitternacht! Schnell noch retten. ⚠️	Our streak (# day) breaks at midnight! Quick, save it. ⚠️
+Unsere Streak (# Tage) reißt heute um Mitternacht! Schnell noch retten. ⚠️	Our streak (# days) breaks at midnight! Quick, save it. ⚠️
+Heute ist {}-Tag! Ich hab die Hanteln schon geschleppt. 🏋️	Today is {} day! I've already hauled the dumbbells over. 🏋️
+Heute ist {}-Tag! Ich hab die Hanteln schon geschleppt. 🏋️ Tippen und los!	Today is {} day! I've already hauled the dumbbells over. 🏋️ Tap and go!
+Heute ist {}-Tag! Ich hab die Hanteln schon geschleppt. 🏋️ Vorgabe {}: # × # mit # kg.	Today is {} day! I've already hauled the dumbbells over. 🏋️ Target {}: # × # at # kg.
+Noch offen: {}. Dann ist der Tag gesichert 🔥	Still open: {}. Then the day is secured 🔥
+Noch offen: {}. Dann ist der Tag gesichert 🔥 Tipp: # g Magerquark = # g Protein.	Still open: {}. Then the day is secured 🔥 Tip: # g low-fat quark = # g protein.
+# Schritte	# steps
+# g Protein	# g protein
+# l Wasser	# l water
+# Supplement	# supplement
+# Supplements	# supplements
+{} steckt seit # Wochen fest. Vorschlag: eine Woche # × # mit # kg, dann neu angreifen.	{} has been stuck for # weeks. Suggestion: one week of # × # at # kg, then attack again.
+Vor einem Jahr: {} # kg × #. Heute: # kg × #. Was für ein Weg! 💪	A year ago: {} # kg × #. Today: # kg × #. What a journey! 💪
+Vor einem halben Jahr: {} # kg × #. Heute: # kg × #. Was für ein Weg! 💪	Six months ago: {} # kg × #. Today: # kg × #. What a journey! 💪
+Mein Zimmer verstaubt schon … 🕸️ Ein Training und ich putze sofort.	My room is getting dusty … 🕸️ One workout and I'll clean right away.
+Comeback in # Minuten	Comeback in # minutes
+# Tage ohne Training. Kein Plan nötig, nur # Übungen mit # leichten Sätzen.	# days without training. No plan needed, just # exercises with # light sets.
+Mini-Training starten	Start mini workout
+Comeback-Mini	Comeback mini
+Schön, dass du wieder da bist! Heute zählt nur, dass du hier bist. 💚	Great to have you back! Today all that counts is that you're here. 💚
+Wochenbesprechung	Weekly check-in
+#/# Trainings · Protein an # von # Tagen	#/# workouts · protein on # of # days
+#/# Trainings	#/# workouts
+Starke Woche! # von # Trainings. Nächste Woche eins mehr?	Strong week! # of # workouts. One more next week?
+# von # Trainings. Fast! Halten wir das Ziel und knacken es nächste Woche?	# of # workouts. Almost! Keep the goal and smash it next week?
+Nur # von # Trainings. Kein Drama. Lieber ein Ziel, das wir sicher schaffen?	Only # of # workouts. No drama. Rather a goal we'll surely hit?
+Eins mehr (#)	One more (#)
+Halten (#)	Keep (#)
+Eins weniger (#)	One less (#)
+Neues Wochenziel: # Trainings. Wir schaffen das!	New weekly goal: # workouts. We've got this!
+Wochenziel: # Trainings	Weekly goal: # workouts
+Wochenziel bleibt bei #	Weekly goal stays at #
+🐹 Steckt seit # Wochen fest · heute leichter:	🐹 Stuck for # weeks · lighter today:
+Leichte Woche: # × # mit # kg. Sauber bewegen, nächste Woche greifen wir neu an. 💪	Light week: # × # at # kg. Move cleanly, next week we attack again. 💪
+Letztes Mal # × #. Heute # Wdh. = Rekord! 🏆	Last time # × #. Today # reps = record! 🏆
+Letztes Mal # × #. Schaffst du #?	Last time # × #. Can you do #?
+Letzter Satz! Letztes Mal # × #. Heute # Wdh. = Rekord! 🏆	Last set! Last time # × #. Today # reps = record! 🏆
+Letzter Satz! Letztes Mal # × #. Schaffst du #? Alles rein! 🔥	Last set! Last time # × #. Can you do #? Give it everything! 🔥
+Letzter Satz! Letztes Mal # × #. Alles rein! 🔥	Last set! Last time # × #. Give it everything! 🔥
+Letzter Satz! Alles rein! 🔥	Last set! Give it everything! 🔥
+Heute # Wdh. = Rekord! 🏆	Today # reps = record! 🏆
+Sauber und kontrolliert. 💪	Clean and controlled. 💪
+Letztes Mal # × #. Sauber und kontrolliert. 💪	Last time # × #. Clean and controlled. 💪
+{}: Letztes Mal # × #. Heute # Wdh. = Rekord! 🏆	{}: Last time # × #. Today # reps = record! 🏆
+{}: Letztes Mal # × #. Schaffst du #?	{}: Last time # × #. Can you do #?
+{}: Sauber und kontrolliert. 💪	{}: Clean and controlled. 💪
+Noch # Sekunden! Bereit machen!	# seconds left! Get ready!
+Noch # Sekunden! {}	# seconds left! {}
+Nächste Übung: {}. {}	Next exercise: {}. {}
+Auf geht’s, nächster Satz! 💪	Let's go, next set! 💪
+Rekord bei {}! 🏆	Record in {}! 🏆
+Rekord bei {} und {}! 🏆	Records in {} and {}! 🏆
+Volumen +# % gegenüber dem letzten {}. Stark!	Volume +# % vs. your last {}. Strong!
+Volumen -# % gegenüber letztem Mal. Check Schlaf und Essen.	Volume -# % vs. last time. Check sleep and food.
+Volumen wie beim letzten {} (# %).	Volume like your last {} (# %).
+Volumen wie beim letzten {} (+# %).	Volume like your last {} (+# %).
+Volumen wie beim letzten {} (-# %).	Volume like your last {} (-# %).
+{} kamen diese Woche zu kurz.	{} came up short this week.
+{} und {} kamen diese Woche zu kurz.	{} and {} came up short this week.
+Beine	Legs
