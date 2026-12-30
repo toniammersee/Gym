@@ -2,6 +2,13 @@
 
 Gym-App fürs Handy (früher „Gym Tracker“): Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Verlauf und Trainingsvergleich, Fortschritt, Körpermaße, Erholung und Schlaf, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Tages-Streak, Level mit Prestige, Quests, Abzeichen, Fortschrittsfotos und Farbwahl.
 
+Neu in 2.13.0: **KI, die wirklich läuft**
+
+- **Frag deinen Hamster** („💬 Frag mich“ auf Heute): Chat mit einem ehrlichen Coach, der deine Trainings, dein Essen, Schlaf, Gewicht und Ziele der letzten 8 Wochen kennt. Mit Vorschlägen wie „Wie war meine Woche?“ oder „Warum stagniert mein Bankdrücken?“. Der Verlauf bleibt nur auf dem Gerät.
+- **Nährwerttabelle abfotografieren**: Beim Selbst-Eintragen liest die KI die Werte je 100 g (und die Portionsgröße) von der Packung ab.
+- **Foto-Erkennung von Mahlzeiten** geht wieder.
+- Technik: Die KI läuft über einen eigenen Cloudflare Worker (`worker/`). Er prüft die Firebase-Anmeldung, erlaubt 40 Anfragen pro Nutzer und Tag und fragt dann Gemini. Der Gemini-Schlüssel liegt nur im Worker. Veröffentlicht wird automatisch per GitHub Actions (`worker.yml`).
+
 Neu in 2.12.0: **Aufgeräumt**
 
 - **Heute** zeigt nur noch vier Dinge: den Hamster, eine wichtige Karte (Comeback, Wochenbesprechung oder Ziel-Coach), dein nächstes Training mit der Streak daneben und alle Tagesziele in einer Karte (mit Kalorien).
@@ -54,7 +61,7 @@ Neu in 2.7.0: **Essen eintragen neu, Foto-Erkennung, Koffein, Körperfett, Hamst
 
 - **Essen hinzufügen komplett neu**: 260 Lebensmittel auf Deutsch mit Symbol, nach Kategorien (Obst, Fleisch, Milch …), Beliebt/Zuletzt/Favoriten. Die Suche versteht Umgangssprache und Tippfehler, online wird in der deutschen Open Food Facts gesucht.
 - **Portionen statt Rechnen**: Portions-Knöpfe und Grammfeld mit Live-Kalorien und Makros. Eigenes Essen selbsterklärend: „ganze Portion“ oder „pro 100 g“.
-- **Foto-Erkennung**: Essen fotografieren, die App schätzt Bestandteile und Mengen (Gemini über Firebase AI Logic, braucht ein Konto).
+- **Foto-Erkennung**: Essen fotografieren, die App schätzt Bestandteile und Mengen (Gemini über den eigenen KI-Worker, braucht ein Konto).
 - **Koffein neu**: eigene Produkte (z. B. Pre-Workout mit eigenem mg-Wert), halbe bis doppelte Portionen, Kurve über den Tag, 400-mg-Grenze und Warnung, wenn es für den Schlaf zu spät wird.
 - **Extras als Kacheln** mit Live-Status, einzeln ausblendbar.
 - **Körperfett** nach der Navy-Methode (Hals, Taille, Hüfte) mit Kategorie und Verlauf; rechnet bei jeder neuen Messung mit.

@@ -1214,3 +1214,71 @@ function plansSheet(){
     '<div class="card stack"><div><b>✎ Eigener Plan</b><small class="muted" style="display:block">Stell deine Trainingstage selbst zusammen.</small></div><button class="btn" data-act="new-tpl">Neue Vorlage anlegen</button></div>';
 }
 
+/* ---------- 2.13 KI-Coach-Chat: Fragen an den Hamster, beantwortet von Gemini über den Worker ----------
+   Verlauf nur lokal (localStorage upc.chat, nicht synchronisiert). Kontext: kompakte Zusammenfassung der letzten 8 Wochen. */
+const CHAT_LS='upc.chat';
+function chatLoad(){try{const a=JSON.parse(localStorage.getItem(CHAT_LS)||'[]');return Array.isArray(a)?a.filter(m=>m&&(m.r==='u'||m.r==='a')&&typeof m.t==='string').slice(-30):[]}catch(e){return[]}}
+function chatSave(a){try{localStorage.setItem(CHAT_LS,JSON.stringify(a.slice(-30)))}catch(e){}}
+function aiCtx(){
+  const S=SET(),t=today(),G=state.goals||{},L=[];
+  const gl=(ONB_G.find(g=>g[0]===state.goal)||[])[1];
+  L.push('Heute: '+t+' ('+WDF[parseDay(t).getDay()]+')');
+  L.push('Profil: '+[S.sex==='m'?'Mann':S.sex==='w'?'Frau':'',myAge()?myAge()+' Jahre':'',num(S.height)?S.height+' cm':'',allKg().length?'aktuell '+fmt(bwKg(t),1)+' kg':'',gl?'Ziel: '+gl:'','Wochenziel '+(state.weeklyGoal||3)+' Trainings'].filter(Boolean).join(', '));
+  L.push('Tagesziele: '+fmt(G.kcal||0)+' kcal, '+fmt(pGoal())+' g Protein, '+fmt(G.c||0)+' g Kohlenhydrate, '+fmt(G.f||0)+' g Fett, '+fmt(G.water||0)+' ml Wasser, '+fmt(stepGoal())+' Schritte');
+  const bw=(state.bw||[]).filter(x=>!x.demo&&x.day>=addDays(t,-56)).sort((a,b)=>a.day<b.day?-1:1);
+  if(bw.length)L.push('Körpergewicht (8 Wochen): '+bw.filter((x,i)=>i%Math.max(1,Math.ceil(bw.length/10))===0||i===bw.length-1).map(x=>x.day.slice(5)+' '+fmt(x.kg,1)).join(', '));
+  const ws=state.workouts.filter(w=>dOk(w)&&w.day>=addDays(t,-56)).sort((a,b)=>a.day<b.day?-1:1);
+  L.push('Trainings in 8 Wochen: '+ws.length+'. Streak: '+dailyStreak().cur+' Tage. Level '+xpInfo().lv+'.');
+  ws.slice(-24).forEach(w=>{
+    const ex=w.exercises.map(e=>{const x=exById(e.exId);if(!x)return'';const s=work(e.sets).filter(z=>z.done!==false&&(+z.reps||0)>0);if(!s.length)return'';
+      return x.name+' '+s.map(z=>isTimed(e.exId)?z.reps+'s':(isBW(e.exId)?(+z.kg?'+'+fmt(z.kg,1):'KG'):fmt(z.kg,1))+'×'+z.reps).join(', ')}).filter(Boolean).join('; ');
+    L.push('- '+w.day+' '+(w.name||'Training')+': '+(ex||'ohne Sätze'));
+  });
+  const st=stuckList();if(st.length)L.push('Seit 3 Wochen ohne Fortschritt: '+st.map(x=>(exById(x.id)||{}).name).filter(Boolean).join(', '));
+  (state.targets||[]).filter(x=>exById(x.exId)).forEach(x=>{const g=goalInfo(x);L.push('Ziel: '+exById(x.exId).name+' '+fmt(x.kg)+' kg'+(x.by?' bis '+x.by:'')+(g.done?' (erreicht)':' ('+Math.round(g.pct)+' %)'))});
+  const days=[];for(let i=13;i>=0;i--){const d=addDays(t,-i),T=totals(dayMeals(d).filter(m=>!m.demo));if(T.kcal>0)days.push(d.slice(5)+' '+fmt(Math.round(T.kcal))+' kcal/'+fmt(Math.round(T.p))+' g P')}
+  if(days.length)L.push('Essen (14 Tage, nur Tage mit Einträgen): '+days.join(', '));
+  const tm=dayMeals(t).filter(m=>!m.demo);if(tm.length)L.push('Heute gegessen: '+tm.slice(-12).map(m=>m.name+' '+fmt(Math.round(m.kcal))+' kcal').join(', '));
+  const sl=[];for(let i=13;i>=0;i--){const d=addDays(t,-i),r=state.recovery.find(x=>x.day===d&&!x.demo),h=(state.hcData&&state.hcData.sleep||{})[d],v=num(r&&r.sleep)||num(h);if(v)sl.push(d.slice(5)+' '+fmt(v,1)+' h')}
+  if(sl.length)L.push('Schlaf (14 Tage): '+sl.join(', '));
+  const stp=[];for(let i=6;i>=0;i--){const d=addDays(t,-i),v=stepsOn(d);if(v)stp.push(d.slice(5)+' '+fmt(v))}
+  if(stp.length)L.push('Schritte (7 Tage): '+stp.join(', '));
+  if(state.supps.length)L.push('Supplements: '+state.supps.map(x=>x.name).join(', '));
+  return L.join('\n').slice(0,14000);
+}
+function chatSugs(){
+  const o=['Wie war meine Woche?','Was soll ich heute noch essen?','Was trainiere ich heute?'],st=stuckList()[0],c=coachGoal();
+  if(st&&exById(st.id))o.splice(1,0,'Warum stagniert mein '+exById(st.id).name+'?');
+  else if(c)o.splice(1,0,'Wie schaffe ich '+fmt(c.kg)+' kg '+exById(c.exId).name+'?');
+  return o;
+}
+function chatTxt(t){return esc(t).split('\n').map(l=>/^\s*[-•*] /.test(l)?'<li>'+l.replace(/^\s*[-•*] /,'')+'</li>':l).join('\n').replace(/(<li>.*?<\/li>\n?)+/gs,m=>'<ul>'+m.replace(/\n/g,'')+'</ul>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}
+function chatSheet(d){
+  const M=chatLoad(),nm=hamName();
+  let h=hdr('Frag <span data-notr>'+esc(nm)+'</span>')+'<div class="aichat" id="aichat">';
+  if(!M.length)h+='<div class="aim a"><span class="aim-h">'+hamSvg(hamStage(xpInfo().lv),'happy','',hamOpts())+'</span><div class="hamb">Frag mich alles zu Training, Essen und Erholung. Ich kenne deine Daten der letzten 8 Wochen und sag dir ehrlich, was ich sehe.</div></div>';
+  M.forEach(m=>{h+=m.r==='u'?'<div class="aim u"><div class="aim-b" data-notr>'+esc(m.t)+'</div></div>':'<div class="aim a"><span class="aim-h">'+hamSvg(hamStage(xpInfo().lv),'happy','',hamOpts())+'</span><div class="hamb" data-notr>'+chatTxt(m.t)+'</div></div>'});
+  if(d.busy)h+='<div class="aim a"><span class="aim-h">'+hamSvg(hamStage(xpInfo().lv),'happy','',hamOpts())+'</span><div class="hamb aityp"><i></i><i></i><i></i></div></div>';
+  if(d.err)h+='<p class="small aierr">'+esc(d.err)+'</p>';
+  h+='</div>';
+  if(!M.length&&!d.busy)h+='<div class="chips wrap">'+chatSugs().map(q=>'<button class="chip" data-act="aic-sug" data-q="'+esc(q)+'">'+esc(q)+'</button>').join('')+'</div>';
+  h+='<div class="aiin"><textarea class="in" id="aiq" rows="1" maxlength="1500" placeholder="Deine Frage …" aria-label="Deine Frage"'+(d.busy?' disabled':'')+'>'+esc(d.q||'')+'</textarea><button class="btn primary" data-act="aic-send"'+(d.busy?' disabled':'')+' aria-label="Senden">➤</button></div>'+
+    '<p class="small muted" style="margin:0">'+(ui.aiLeft!=null?'Noch '+ui.aiLeft+' Fragen heute. ':'')+'Antworten können falsch sein. Für die Antwort gehen deine Trainings-, Essens- und Schlafdaten an Google Gemini.'+(M.length?' <button class="link small" data-act="aic-clear">Verlauf löschen</button>':'')+'</p>';
+  return h;
+}
+async function chatSend(q){
+  const d=ui.sheet&&ui.sheet.type==='aichat'&&ui.sheet.draft;q=String(q||'').trim().slice(0,1500);if(!d||!q||d.busy)return;
+  const M=chatLoad();M.push({r:'u',t:q});chatSave(M);d.q='';d.err='';d.busy=true;renderSheets();chatScroll();
+  try{const o=await aiCall('chat',{messages:M.slice(-12),ctx:aiCtx(),ham:hamName()});const A=chatLoad();A.push({r:'a',t:String(o.text||'').slice(0,4000)});chatSave(A)}
+  catch(e){d.err=aiErrTxt(e);const A=chatLoad();if(A.length&&A[A.length-1].r==='u'&&A[A.length-1].t===q){A.pop();chatSave(A);d.q=q}}
+  d.busy=false;if(ui.sheet&&ui.sheet.draft===d){renderSheets();chatScroll()}
+}
+function chatScroll(){setTimeout(()=>{const s=document.querySelector('#sheet .sheet')||document.getElementById('sheet'),c=document.getElementById('aichat');if(c&&c.lastElementChild)c.lastElementChild.scrollIntoView({block:'end',behavior:RM()?'auto':'smooth'})},40)}
+function chatAct(act,el){
+  if(act==='ai-chat'){if(aiNeedLogin())return true;ui.sheet={type:'aichat',draft:{q:''}};renderSheets();chatScroll();return true}
+  const d=ui.sheet&&ui.sheet.type==='aichat'&&ui.sheet.draft;if(!d)return false;
+  if(act==='aic-sug'){chatSend(el.dataset.q);return true}
+  if(act==='aic-send'){const i=document.getElementById('aiq');chatSend(i?i.value:d.q);return true}
+  if(act==='aic-clear'){chatSave([]);d.err='';renderSheets();return true}
+  return false;
+}
