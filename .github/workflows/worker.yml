@@ -1,0 +1,70 @@
+name: KI-Worker (Cloudflare) veröffentlichen
+
+# Veröffentlicht gym-tracker-app/worker als Cloudflare Worker „upcurve-ai“:
+# https://upcurve-ai.toni-ammersee.workers.dev
+# Secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, GEMINI_API_KEY
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['gym-tracker-app/worker/**', '.github/workflows/worker.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: gym-tracker-app/worker
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gemini-Schlüssel und Modell prüfen
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -e
+          test -n "$GEMINI_API_KEY" || { echo "::error::Secret GEMINI_API_KEY fehlt"; exit 1; }
+          MODEL=$(grep -E '^MODEL *=' wrangler.toml | sed -E 's/.*"(.*)".*/\1/')
+          echo "Modell aus wrangler.toml: $MODEL"
+          code=$(curl -s -o models.json -w '%{http_code}' -H "x-goog-api-key: $GEMINI_API_KEY" 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=200')
+          if [ "$code" != "200" ]; then echo "::error::Gemini-Schlüssel abgelehnt (HTTP $code)"; jq -r '.error.message // empty' models.json; exit 1; fi
+          echo "Verfügbare Gemini-Modelle mit generateContent:"
+          jq -r '.models[] | select(.supportedGenerationMethods | index("generateContent")) | .name' models.json | grep -i gemini || true
+          if ! jq -e --arg m "models/$MODEL" '.models[] | select(.name == $m)' models.json >/dev/null; then
+            echo "::error::Modell $MODEL ist mit diesem Schlüssel nicht verfügbar (Liste oben)"; exit 1; fi
+          code=$(curl -s -o gen.json -w '%{http_code}' -H "x-goog-api-key: $GEMINI_API_KEY" -H 'Content-Type: application/json' \
+            -d '{"contents":[{"role":"user","parts":[{"text":"Antworte nur mit OK."}]}]}' \
+            "https://generativelanguage.googleapis.com/v1beta/models/$MODEL:generateContent")
+          if [ "$code" != "200" ]; then echo "::error::Testanfrage an $MODEL fehlgeschlagen (HTTP $code)"; jq -r '.error.message // empty' gen.json; exit 1; fi
+          echo "Antwort: $(jq -r '.candidates[0].content.parts[0].text' gen.json)"
+          rm -f models.json gen.json
+
+      - name: Worker veröffentlichen
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: gym-tracker-app/worker
+          wranglerVersion: '4'
+          secrets: |
+            GEMINI_API_KEY
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+
+      - name: Kurztest
+        run: |
+          set -e
+          U=https://upcurve-ai.toni-ammersee.workers.dev
+          for i in 1 2 3 4 5 6; do curl -sf "$U/health" -o h.json && break; sleep 10; done
+          cat h.json; echo
+          jq -e '.ok and .key' h.json >/dev/null || { echo "::error::Worker antwortet nicht richtig"; exit 1; }
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$U/ai" -H 'Content-Type: application/json' -d '{"task":"chat"}')
+          [ "$code" = "401" ] || { echo "::error::Ohne Anmeldung kam $code statt 401"; exit 1; }
+          echo "Worker läuft, Anfragen ohne Anmeldung werden abgelehnt."
