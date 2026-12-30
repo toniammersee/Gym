@@ -11,7 +11,8 @@ Upcurve (früher Gym Tracker): reine Gym-App fürs Handy mit Training, Essen, Sc
 
 ## Aufbau
 
-- `www/index.html`: die ganze App in **einer Datei** (HTML + CSS + JS, ca. 4900 Zeilen, ein IIFE, kein Framework, kein Build-Schritt)
+- Seit 2.12 aufgeteilt, weiter ohne Framework und ohne Build-Schritt: `www/index.html` (nur Gerüst), `www/css/app.css`, `www/js/*.js` als klassische Skripte in fester Reihenfolge: `core` (Helfer, Stammdaten, Zustand, Charts), `home` (Streak, Heute, Hamster, Hamster-Welt, `APP_VER`/`NEWS`), `training` (Level, Auswertung, Pausen, Training-Ansichten), `food` (Essen, Koffein, Datenbank), `sheets` (Bottom-Sheets, Sync), `social` (Spind, aktiver Hamster, Coach, Import, Freunde, Einrichtung), `app` (Rendern, Training-Logik, Ereignisse, Start, muss zuletzt kommen)
+  - Alle Dateien teilen sich den globalen Bereich (früher ein IIFE): keine gleichnamigen Top-Level-Namen anlegen, Code, der beim Laden sofort läuft, darf nur auf Dinge aus derselben oder früheren Dateien zugreifen. Neue Datei → in `index.html` und in `CORE` von `sw.js` eintragen
   - Zustand `state` in localStorage `satzbuch.v1`; `save()` speichert und synchronisiert
   - `render()` zeichnet die aktuelle Ansicht, `renderSheets()` die Bottom-Sheets (`ui.sheet={type,draft}`)
   - Ein delegierter Klick-Handler auf `[data-act]`; Präfixe: `sync-`, `pt-` (Trainingspartner), `fc-` (Fokus), `fd-` (Essen), dann der große `switch`
@@ -36,6 +37,7 @@ Upcurve (früher Gym Tracker): reine Gym-App fürs Handy mit Training, Essen, Sc
   - 2.9: Mahlzeiten `mealCfg()`/`mealTypes()`/`mtIco()`/`guessType()` (`settings.meals` [{n,ic,t,p}], Sheet `mealcfg`, Aktionen `mc-`). Spind als Vollbild `#spindfs` (`spindOpen`/`spindPaint`/`spindClose`, `ui.spind`, Zurück per `history`). „Du gegen dich“ `meVsMe()` (`ui.meM`). Krank: Laune `sick` in `hamSvg`, Wiedereinstieg `sickBack()`/`kgBack()` (`state.active.comeback`). Zuhause `homeSheet()`/`homeAct()` (`home-`), Möbel `HOME_IT`, Körner `seeds()`, Karten `exCards()`/`CARD_T`, gespeichert in `settings.home` {own,cards}; für Freunde als `hm:`-Stück vorn in `pub.lh` (`homePub`/`homeParse`, keine neue Regel nötig). QR-Erzeuger `QR.make/svg`, Plan-Link `planUrl()` (`#plan=` wird in `route()` übernommen), Scan `qrScan()`
   - 2.10: Soundeffekte `sfx(kind)` (`settings.sfx` aus/leise/normal, baut auf `tone()`/`actx`). Ziel-Coach `coachInfo(t)`/`coachCard()` (Heute)/`coachStrip()` (Training, `coach-apply`)/`goalCoachPreview()` (im Ziel-Sheet `#gcoach`), Aktionen `coach-`. Import aus anderen Apps: Sheet `extimp` (`impSheet`/`impAct`/`impParse`/`impMatch`), Datei `#extfile`, Aktionen `imp-`; Liftoff-Gewichte sind immer Pfund; importierte Trainings tragen `w.imp` (Quelle)
   - 2.11: Aktiver Hamster vor `scheduleLife()`: `hamPri()` (Sprechblasen mit Vorrang, `hamLines()` setzt sie vor `hamLines0()`), `gapDays()`, `comebackCard()`/`miniTpl()`, `wkTalkCard()`/`wkTalkInfo()` (`settings.wkTalk`), `stuckList()`/`deloadKg()`, `hamMemory()`, `hamNext()`/`hamNextRest()` (Ansage im Training), `hamVerdict()` (in `hamSum`), Aktionen `ah-`. Benachrichtigungen `scheduleHam()` (ids 2960–2963, Schalter `settings.hamNotify`). Hamster macht keinen Ton
+  - 2.12 Aufräumen: Heute = `hamCard()` + eine Vorrang-Karte (`comebackCard()||wkTalkCard()||hamNameCard()||coachCard()`) + Einladungen + `nextRow()` (Training + kleine Streak) + `dqCard()` (mit Kalorien-Zeile). Hamster-Welt = Sheet `home` mit Reitern shop/cards/me (Aussehen nutzt `hamSheet`), Möbel kosten Punkte (`hPrice`, `seeds()` = freie Punkte, Level bleibt). Hamstername wird nach der Einrichtung auf Heute gefragt (`ham-name`, `settings.hamNamed`). Punkte-Anzeige `lvFlash()` an `#lvtop` statt Toast. Im Training nur ein Streifen pro Übung (`coachStrip()||sugHtml()`). Einrichtung `ONB` = goal/body/plan/done. Einstellungsseite `mehr` („Erweitert“: Sprache, Daten, Import, Plan einlesen, Musik). Spind nicht mehr als Profil-Reiter, sondern über die Hamster-Welt und das Profil-Bearbeiten
   - Widget (Android): `plugins/gym-native/.../UpcurveWidget.kt` (drei Provider: `UpcurveWidget` Mittel, `UpcurveWidgetSmall`, `UpcurveWidgetLarge`; ab Android 12 responsive), Daten per `GymNative.widgetUpdate()` aus `widgetPush()`, Hamster als PNG `filesDir/gn_ham.png`; Schalter `settings.widget`. Health Connect nur mit `hcOn()`
 - `www/sw.js`: Service Worker (nur Web). Cache-Name `gt-v<Version>` bei jeder Version anheben
 - `www/firebase-config.js`: erzeugt von `node scripts/firebase-config.js` aus `google-services.json`
@@ -49,13 +51,13 @@ Upcurve (früher Gym Tracker): reine Gym-App fürs Handy mit Training, Essen, Sc
 ```
 cd gym-tracker-app/www && python3 -m http.server 8765
 ```
-Dann http://localhost:8765 im Browser, F12 → Strg+Shift+M für Handy-Ansicht. Änderungen in `index.html` → neu laden. Kein Build nötig.
+Dann http://localhost:8765 im Browser, F12 → Strg+Shift+M für Handy-Ansicht. Änderungen in `index.html`, `css/` oder `js/` → neu laden. Kein Build nötig.
 
 Testen mit Playwright (headless Chromium, Viewport 390×844, `locale: 'de-DE'`): Abläufe durchklicken und auf Konsolenfehler (`pageerror`) prüfen. Nach jeder Änderung die betroffenen Abläufe prüfen und Screenshots ansehen.
 
 ## Release
 
-- Version in `package.json` und `package-lock.json` (zwei Stellen), `www/sw.js` (Cache-Name) und `APP_VER`/`NEWS` in `index.html` anheben, im README „Neu in x.y.z“ ergänzen
+- Version in `package.json` und `package-lock.json` (zwei Stellen), `www/sw.js` (Cache-Name) und `APP_VER`/`NEWS` in `js/home.js` anheben, im README „Neu in x.y.z“ ergänzen
 - CI `.github/workflows/android.yml` baut die APK bei jedem Push; auf `main` mit neuer Version entsteht ein GitHub-Release `v<Version>` mit `gym-tracker-v<Version>.apk`
 - `.github/workflows/pages.yml` veröffentlicht `www/` als PWA bei jedem Push auf `main`
 - Signatur: Secret `ANDROID_KEYSTORE_BASE64` (fester Schlüssel, Alias `androiddebugkey`, Passwort `android`). Die CI prüft den Fingerabdruck. Nie einen neuen Schlüssel einführen, sonst lassen sich Updates nicht mehr drüberinstallieren
