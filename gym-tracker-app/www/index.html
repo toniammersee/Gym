@@ -1240,6 +1240,8 @@ nav a[href="#home"]::before{content:'';position:absolute;top:-1px;left:50%;width
 .gcp{display:flex;align-items:center;gap:8px}.gcp svg{width:52px;height:52px;flex-shrink:0}
 .impinfo summary{cursor:pointer;list-style:none}.impinfo summary::-webkit-details-marker{display:none}.impinfo code{font-size:11.5px;background:color-mix(in srgb,var(--line) 60%,transparent);padding:1px 5px;border-radius:5px;word-break:break-all}
 .impmap .field>span{font-size:12.5px}
+.cbcard{display:flex;flex-direction:column;gap:10px}.cb-ham svg{width:56px;height:56px;display:block}
+#hamtr .hamtrb{max-width:min(260px,62vw)}
 .qrbox{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px;border-radius:18px;background:#fff;color:#111;flex-shrink:0}
 .qrbox .qr{width:min(260px,70vw);height:auto;display:block}.qrbox small{color:#555}
 .qrvid{width:100%;border-radius:14px;background:#000;max-height:300px;object-fit:cover}
@@ -1995,6 +1997,10 @@ function hamSvg(st,mood,cls,o){
   return s+'</g></svg>';
 }
 function hamLines(){
+  const m0=hamMood();if(m0==='angry'||m0==='love'||m0==='sick'||hamGoldNow())return hamLines0();
+  const p=hamPri(),r=hamLines0().filter(x=>!p.includes(x)&&!(/^Heute steht /.test(x)&&p.some(y=>/-Tag!/.test(y))));return p.concat(r);
+}
+function hamLines0(){
   const t=today(),I=dayIdx(),s=dailyStreak(),mood=hamMood(),h=new Date().getHours(),nm=SET().name,out=[];
   if(mood==='angry')return['Hey! Ich bin doch kein Knopf! 😤'];
   if(mood==='love')return['Hrrr … 🥰 Weiter so, genau da.'];
@@ -2113,11 +2119,11 @@ function hamTrPaint(){
   el.style.bottom=Math.max(0,innerHeight-top-8)+'px';el.hidden=false;
 }
 let hamTrT=0;
-function hamTrSay(txt,cls){
+function hamTrSay(txt,cls,ms){
   const el=document.getElementById('hamtr');if(!el||el.hidden)return;
   if(cls)hamAnim(cls,cls==='cheer'?1400:800);
   if(!txt)return;el.querySelector('.hamtrb').textContent=txt;el.classList.add('say');
-  clearTimeout(hamTrT);hamTrT=setTimeout(()=>el.classList.remove('say'),3400);
+  clearTimeout(hamTrT);hamTrT=setTimeout(()=>el.classList.remove('say'),ms||3400);
 }
 const HAM_SET=['Sauber! 💪','Noch einer!','Schön kontrolliert.','Stark!','Der saß!','Weiter so!','Ich zähl mit …'];
 function hamTrSet(ei,si,pr){
@@ -2132,11 +2138,11 @@ function hamTrSet(ei,si,pr){
 function hamSum(w,prs){
   if(!hamOn())return'';
   const t=wkVol(w)/1000,n=prs.length,st=hamStage(xpInfo().lv);
-  const line=(n?n+' '+(n===1?'Rekord':'Rekorde')+', ':'')+fmt(t,1)+' t bewegt. '+(wkSets(w)>=20?'Ich bin komplett platt! 😮‍💨':n?'Was für ein Tag! 🏆':'Gute Arbeit. Ich leg mich jetzt hin. 😴');
+  const v=hamVerdict(w,prs),line=v.length?v.join(' '):(n?n+' '+(n===1?'Rekord':'Rekorde')+', ':'')+fmt(t,1)+' t bewegt. '+(wkSets(w)>=20?'Ich bin komplett platt! 😮‍💨':n?'Was für ein Tag! 🏆':'Gute Arbeit. Ich leg mich jetzt hin. 😴');
   return'<div class="hamc hamsum"><span class="hamc-h">'+hamSvg(st,n?'cheer':'tired','big')+'</span><div class="hamc-b"><div class="hamb">'+esc(line)+'</div></div></div>';
 }
 function hamAct(act,el){
-  if(act==='ham-poke'){if(hamPressed){hamPressed=false;return true}sfx('squeak');if(hamGoldCatch()||hamTap())return true;
+  if(act==='ham-poke'){if(hamPressed){hamPressed=false;return true}if(hamGoldCatch()||hamTap())return true;
     ui.hamI=(ui.hamI||0)+1;const c=document.querySelector('.hamc');if(c){const L=hamLines();c.querySelector('.hamb').textContent=L[ui.hamI%L.length];hamAnim('hop',600)}buzz(10);return true}
   if(act==='ham-peek'){if(hamPressed){hamPressed=false;return true}if(hamGoldCatch()||hamTap())return true;hamPeekSay();return true}
   if(act==='ham-tr'){if(hamPressed){hamPressed=false;return true}if(hamTap())return true;const a=state.active,done=a?a.exercises.reduce((s,e)=>s+e.sets.filter(x=>x.done).length,0):0;
@@ -2189,7 +2195,9 @@ function homeScene(H,cards,fr){
   if(has('pflanze'))s+='<path d="M20 196 q-14 -30 -4 -52 q8 14 6 30 q6 -26 20 -34 q2 22 -10 40 q14 -10 22 -8 q-8 16 -22 24z" fill="#4caf6a"/><path d="M8 196 h28 l-4 24 h-20z" fill="#c4683c"/>';
   if(has('bank'))s+='<rect x="262" y="184" width="74" height="9" rx="4" fill="#3d4655"/><path d="M272 193 v22 M326 193 v22" stroke="#222a35" stroke-width="5"/><path d="M262 170 v28 M336 170 v28" stroke="#9aa3b2" stroke-width="3"/><path d="M252 172 h94" stroke="#c0c7d0" stroke-width="4"/><rect x="246" y="160" width="8" height="24" rx="2" fill="#2b313c"/><rect x="344" y="160" width="8" height="24" rx="2" fill="#2b313c"/>';
   if(has('napf'))s+='<path d="M222 214 q16 12 32 0z" fill="#ef4f5f"/><ellipse cx="238" cy="214" rx="16" ry="4" fill="#d43b4b"/><circle cx="232" cy="212" r="2" fill="#e8b04c"/><circle cx="238" cy="211" r="2" fill="#e8b04c"/><circle cx="244" cy="212" r="2" fill="#e8b04c"/>';
-  const st=hamStage(fr?fr.lv:xpInfo().lv),hs=hamSvg(st,fr?'happy':hamMood()==='sick'?'sick':'happy','',fr?{fur:'gold'}:hamOpts()).replace('<svg ','<svg x="118" y="104" width="122" height="122" ');
+  const dusty=!fr&&gapDays()>=4&&gapDays()<99;
+  if(dusty)s+='<g class="dust" opacity=".55"><path d="M0 0 L46 0 M0 0 L0 46 M0 0 L40 40 M0 18 Q10 12 18 0 M0 32 Q22 26 32 0 M0 44 Q30 36 44 0" stroke="#cfd3dc" stroke-width="1" fill="none"/><path d="M360 0 L320 0 M360 0 L360 38 M360 0 L326 34 M360 16 Q350 10 344 0 M360 28 Q340 22 332 0" stroke="#cfd3dc" stroke-width="1" fill="none"/>'+[[60,200],[150,214],[260,206],[300,222],[90,226],[200,230]].map(p=>'<ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="9" ry="2.5" fill="#9aa0ab"/>').join('')+'</g>';
+  const st=hamStage(fr?fr.lv:xpInfo().lv),hs=hamSvg(st,fr?'happy':hamMood()==='sick'?'sick':dusty?'sleepy':'happy','',fr?{fur:'gold'}:hamOpts()).replace('<svg ','<svg x="118" y="104" width="122" height="122" ');
   s+=hs+'</svg>';
   return s;
 }
@@ -2230,7 +2238,7 @@ function homeParse(lh){const seg=String(lh||'').split(';').find(x=>x.slice(0,3)=
 function vHome(){
   const t=today(),nm=SET().name;
   return'<h2>'+(nm?(LANG==='en'?'Hi ':'Hallo ')+'<span data-notr>'+esc(nm)+'</span>':'Heute')+'</h2><p class="small muted lead">'+WDF[parseDay(t).getDay()]+', '+parseDay(t).getDate()+(LANG==='en'?' ':'. ')+MONF[parseDay(t).getMonth()]+'</p>'+
-    hamCard()+coachCard()+dqCard()+iosHint()+invCards()+todayTrainCard()+streakCard(false)+bodyTodayCard();
+    hamCard()+comebackCard()+wkTalkCard()+coachCard()+dqCard()+iosHint()+invCards()+todayTrainCard()+streakCard(false)+bodyTodayCard();
 }
 function trainSeg(){return'<div class="seg" role="group" aria-label="Bereich">'+[['start','Training'],['verlauf','Verlauf'],['fort','Fortschritt']].map(t=>'<button data-act="train-tab" data-v="'+t[0]+'" aria-pressed="'+((ui.trainTab||'start')===t[0])+'">'+t[1]+'</button>').join('')+'</div>'}
 const noH2=h=>h.replace(/^<h2>[^<]*<\/h2>/,'');
@@ -2281,8 +2289,9 @@ async function imgDecode(file){
   const url=URL.createObjectURL(file);
   try{return await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=url})}finally{setTimeout(()=>URL.revokeObjectURL(url),5000)}
 }
-const APP_VER='2.10.0';
-const NEWS=[['2.10.0',[['🎯','Ziel-Coach: setz dir ein Ziel wie 100 kg Bankdrücken. Dein Hamster sagt ehrlich, ob das Datum passt, und gibt dir für jedes Training eine Vorgabe'],['🔊','Dezente Sounds beim Abhaken, bei Rekorden und am Trainingsende. Einstellbar unter App: Leise, Normal oder Aus'],['📥','Import aus Strong, Hevy und Liftoff (CSV oder Text), mit Umrechnung von Pfund in kg']]],
+const APP_VER='2.11.0';
+const NEWS=[['2.11.0',[['🐹','Dein Hamster meldet sich jetzt von selbst: Trainingstag, was abends noch fehlt, Streak in Gefahr und ein Mini-Training nach einer Pause'],['💬','Im Training sagt er vor jedem Satz, was letztes Mal ging und ab wie vielen Wiederholungen es ein Rekord ist'],['📋','Ehrliches Urteil nach dem Training, Wochenbesprechung am Sonntag und Hinweis, wenn eine Übung feststeckt'],['🕸️','Ohne Training verstaubt sein Zimmer, und er erinnert dich, was du vor einem Jahr geschafft hast']]],
+  ['2.10.0',[['🎯','Ziel-Coach: setz dir ein Ziel wie 100 kg Bankdrücken. Dein Hamster sagt ehrlich, ob das Datum passt, und gibt dir für jedes Training eine Vorgabe'],['🔊','Dezente Sounds beim Abhaken, bei Rekorden und am Trainingsende. Einstellbar unter App: Leise, Normal oder Aus'],['📥','Import aus Strong, Hevy und Liftoff (CSV oder Text), mit Umrechnung von Pfund in kg']]],
   ['2.9.0',[['🏠','Dein Hamster hat ein Zuhause: Möbel mit Körnern kaufen und bis zu 3 Übungs-Sammelkarten an die Wand hängen. Freunde sehen sein Zimmer'],['🃏','Sammelkarten für jede Übung: Bronze, Silber, Gold und Holo, je nachdem wie viel du bewegst'],['📱','Neues Widget in drei Größen mit Hamster (braucht die neue APK)'],['🎒','Der Spind ist jetzt eine eigene Seite: eine Vorschau oben, nur die Auswahl scrollt'],['🍽️','Mahlzeiten selbst festlegen: 2 bis 6 am Tag, mit Namen, Uhrzeit und Protein-Ziel'],['🪞','Du gegen dich: Kraft, Volumen, Protein und Gewicht verglichen mit vor 3, 6 oder 12 Monaten'],['🤒','Krank-Modus: Streak pausiert, der Hamster liegt im Bett, danach starten die ersten 2 Trainings mit ca. 70 %'],['🔳','Pläne per QR-Code teilen und einscannen']]],['2.8.0',[['🐹','Der Hamster richtet die App mit dir ein: Name, Alter, Größe, Gewicht, Ziel und Erfahrung, dazu passende Kalorien, Protein und ein Plan'],['🙂','Neue Einstellungsseite „Über dich“ mit Empfehlung für deine Ziele'],['🏋️','Hamster im Training: hebt mit, feuert dich beim letzten Satz an, jubelt bei Rekorden und meldet sich am Ende der Pause'],['🎩','Hamster-Outfits und Fellfarben im Spind, Mützen an Feiertagen und zum Geburtstag'],['✨','Ein paar Geheimnisse … tippe, halte, schüttle. Und halte Ausschau nach dem Goldhamster']]],
   ['2.7.0',[['🍎','Essen hinzufügen neu: 260 Lebensmittel auf Deutsch mit Symbolen und Kategorien, Portionen, Suche versteht auch Tippfehler'],['📷','Foto-Erkennung: Essen fotografieren, Bestandteile und Mengen werden geschätzt (mit Konto)'],['☕','Koffein neu: eigene Produkte wie Pre-Workout, Kurve über den Tag, Warnung für den Schlaf'],['🧩','Extras als Kacheln, ausblendbar'],['📏','Körperfett nach Navy-Methode mit Verlauf'],['🐹','Dein Hamster: wächst mit deinem Level']]],
   ['2.6.0',[['🖼️','Profilbild zuschneiden: verschieben, zoomen, drehen'],['✎','Profil direkt am Kopf bearbeiten (Bild, Name, Titel)'],['👤','Profil aufgeräumt mit Reitern Übersicht, Erfolge, Spind'],['🎒','Spind neu: Vorschau, Seltenheit, Aura, Namensfarbe, Sets, Saison-Teile und eigene Effekte für Rekord und Level-Aufstieg'],['💊','Kreatin und Supplements direkt auf Heute abhaken'],['⚙️','Einstellungen in 5 klaren Gruppen']]],
@@ -4620,7 +4629,7 @@ function sheetMore(s){
     const sw=(k,l,sub)=>'<div class="swrow"><div><b>'+l+'</b>'+(sub?'<small class="muted" style="display:block">'+sub+'</small>':'')+'</div><button class="switch" role="switch" data-act="flag" data-k="'+k+'" aria-checked="'+(st[k]!==false)+'" aria-label="'+l+'"></button></div>';
     const PAUSEN='<section><div class="label">Pausen</div><div class="card stack"><div><b>Standard-Pause</b><small class="muted" style="display:block">Gilt für alle Übungen ohne eigene Pause.</small></div>'+restPicker(state.rest,'global')+
         '<button class="btn sm" data-act="rest-all">Auf alle Übungen anwenden</button>'+sw('remember','Pause pro Übung merken','Eine geänderte Pause gilt beim nächsten Mal wieder.')+'</div></section>'+
-      '<section><div class="label">Soundeffekte</div><div class="card stack"><div class="seg" role="group" aria-label="Soundeffekte">'+[['aus','Aus'],['leise','Leise'],['normal','Normal']].map(m=>'<button data-act="set-sfx" data-v="'+m[0]+'" aria-pressed="'+((st.sfx||'leise')===m[0])+'">'+m[1]+'</button>').join('')+'</div><span class="small muted">Kurze Töne beim Abhaken, bei Rekorden, am Trainingsende und beim Hamster. Sie richten sich nach der Medienlautstärke.</span></div></section>'+
+      '<section><div class="label">Soundeffekte</div><div class="card stack"><div class="seg" role="group" aria-label="Soundeffekte">'+[['aus','Aus'],['leise','Leise'],['normal','Normal']].map(m=>'<button data-act="set-sfx" data-v="'+m[0]+'" aria-pressed="'+((st.sfx||'leise')===m[0])+'">'+m[1]+'</button>').join('')+'</div><span class="small muted">Kurze Töne beim Abhaken, bei Rekorden und am Trainingsende. Sie richten sich nach der Medienlautstärke.</span></div></section>'+
       '<section><div class="label">Signal bei Pausenende</div><div class="card stack"><div class="seg" role="group" aria-label="Ton">'+SOUNDS.map(m=>'<button data-act="set-sound" data-v="'+m[0]+'" aria-pressed="'+(st.sound===m[0])+'">'+m[1]+'</button>').join('')+'</div>'+
         '<button class="btn sm" data-act="snd-test">Ton testen</button>'+sw('vib','Vibration')+sw('notify','Benachrichtigung',LN()?'Meldet sich auch bei gesperrtem Bildschirm oder wenn die App im Hintergrund ist.':'Funktioniert nur in der installierten Android-App.')+(GN()?sw('lockTimer','Timer im Sperrbildschirm','Zeigt die laufende Pause mit Countdown in den Benachrichtigungen und auf dem Sperrbildschirm.'):'')+'</div></section>';
     const SPRACHE='<section><div class="label">Sprache</div><div class="seg" role="group" aria-label="Sprache">'+[['de','Deutsch'],['en','English']].map(m=>'<button data-act="set-lang" data-v="'+m[0]+'" aria-pressed="'+(LANG===m[0])+'" data-notr="1">'+m[1]+'</button>').join('')+'</div></section>';
@@ -4670,7 +4679,7 @@ function sheetMore(s){
     else if(pg2==='training')body=PAUSEN+'<section><div class="label">Listen und Pläne</div><div class="row"><button class="btn grow" data-act="exlist-open">Übungen</button><button class="btn grow" data-act="gear-open">Equipment</button></div><div class="row"><button class="btn grow" data-act="plans-open">Fertige Pläne</button><button class="btn grow" data-act="tplimp-open">Plan einlesen</button></div><div class="row"><button class="btn grow" data-act="music-open">Musik-Link</button></div></section>';
     else if(pg2==='hinweise')body='<section><button class="btn block" data-act="plan-open">Wochenplan und Trainings-Erinnerung</button></section>'+
       (LN()?'<section><div class="label">Supplement-Erinnerung</div><div class="chips wrap">'+[['','Aus'],['07:30','7:30'],['09:00','9:00'],['12:00','12:00'],['18:00','18:00'],['21:00','21:00']].map(o=>'<button class="chip" data-act="supp-rem" data-v="'+o[0]+'" aria-pressed="'+((st.suppTime||'')===o[0])+'">'+o[1]+'</button>').join('')+'</div><small class="muted">Erinnert dich nur, wenn an dem Tag noch ein Supplement offen ist, zum Beispiel Kreatin.</small></section>':'')+
-      '<section><div class="card stack">'+sw('weekRecap','Wochenrückblick am Sonntag','Trainings, Streak und Protein-Schnitt der Woche als Benachrichtigung um 19 Uhr.')+(GN()?sw('widget','Widget auf dem Startbildschirm','Drei Größen mit deinem Hamster: Klein (Streak), Mittel (Level und Tagesziele) und Groß (dazu Kalorien, Protein, nächstes Training und Woche). Lang auf den Startbildschirm drücken → Widgets → Upcurve. Ziehst du es größer, passt sich der Inhalt an.'):'')+'</div></section>';
+      '<section><div class="card stack">'+sw('hamNotify','Hamster meldet sich','Erinnert an Trainingstage (17 Uhr), sagt abends, was noch fehlt (20 Uhr), warnt, wenn die Streak reißt (21:30), und meldet sich nach 4 Tagen Pause. Nur Text, kein Ton.')+sw('weekRecap','Wochenrückblick am Sonntag','Trainings, Streak und Protein-Schnitt der Woche als Benachrichtigung um 19 Uhr.')+(GN()?sw('widget','Widget auf dem Startbildschirm','Drei Größen mit deinem Hamster: Klein (Streak), Mittel (Level und Tagesziele) und Groß (dazu Kalorien, Protein, nächstes Training und Woche). Lang auf den Startbildschirm drücken → Widgets → Upcurve. Ziehst du es größer, passt sich der Inhalt an.'):'')+'</div></section>';
     else if(pg2==='konto')body='<section>'+backupLine()+'<button class="btn block" data-act="sync-open">'+(syncOn()?'Konto: '+esc(SY.auth.email||''):'Konto einrichten oder anmelden')+'</button><button class="btn block" data-act="friends-open">Freunde</button></section>'+(syncOn()?'<section><div class="card stack">'+sw('feed','Freunde-Aktivität zeigen','Kleine Zeile unter der Rangliste, wer zuletzt trainiert hat.')+'</div></section>':'')+hcSection(sw);
     else body=LOOK+'<section><div class="card stack">'+sw('ham','Hamster anzeigen','Dein Begleiter oben auf Heute und klein am Rand. Er wächst mit deinem Level.')+'</div></section>'+SPRACHE+DATEN+'<section><button class="btn block" data-act="whatsnew">Was ist neu in '+APP_VER+'?</button><p class="small muted" style="margin:0;text-align:center">Upcurve '+APP_VER+'</p></section>'+(demo?'<section><button class="btn danger block" data-act="demo-remove" data-confirm="1">Beispieldaten entfernen</button></section>':'');
     return hdr(P[2])+back+body;
@@ -4806,6 +4815,156 @@ function iosHint(){
   if(!IOS||STANDALONE()||window.Capacitor||localStorage.getItem('gt.iosHint'))return'';
   return'<div class="card ioshint"><div class="row" style="justify-content:space-between;align-items:flex-start"><b>Als App installieren</b><button class="x" data-act="ios-hint-off" aria-label="Schließen">×</button></div><p class="small" style="margin:4px 0 0">Tippe unten in Safari auf <b>Teilen</b> <span aria-hidden="true">⬆︎</span> und dann auf <b>„Zum Home-Bildschirm“</b>. Dann läuft Upcurve im Vollbild, auch ohne Internet, und deine Daten bleiben sicher gespeichert.</p></div>';
 }
+/* 2.11 Aktiver Hamster: meldet sich von selbst (nur Sprechblasen und Benachrichtigungen, kein Ton).
+   Alles wird aus den Daten berechnet; gespeichert wird nur settings.wkTalk (beantwortete Wochenbesprechung). */
+function gapDays(){const last=state.workouts.filter(dOk).reduce((a,w)=>w.day>a?w.day:a,'');return last?Math.round((parseDay(today())-parseDay(last))/864e5):99}
+function hamSleepT(){const t=today(),r=state.recovery.find(x=>x.day===t&&!x.demo),hs=(state.hcData&&state.hcData.sleep||{})[t];return num(r&&r.sleep)||num(hs)||0}
+/* Was heute noch fehlt (ohne Training), als kurzer Text */
+function hamOpenTxt(){
+  const q=dayQuests(today()).filter(x=>!x.done&&x.id!=='train'),out=[];
+  q.forEach(x=>{const l=x.max-x.cur;if(x.id==='prot')out.push(fmt(l)+' g Protein');else if(x.id==='water')out.push(fmt(l/1000,1)+' l Wasser');else if(x.id==='steps'&&x.max>0)out.push(fmt(l)+' Schritte');else if(x.id==='supp')out.push(l+' '+(l===1?'Supplement':'Supplements'))});
+  return out;
+}
+/* Mini-Training nach einer Pause: 3 häufige Übungen aus verschiedenen Muskeln, 2 Sätze, ca. 90 % */
+function miniTpl(){
+  const from=addDays(today(),-120),cnt={};
+  state.workouts.filter(w=>dOk(w)&&w.day>=from).forEach(w=>w.exercises.forEach(e=>{if(work(e.sets).length&&exById(e.exId))cnt[e.exId]=(cnt[e.exId]||0)+1}));
+  const ids=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]),mu=new Set(),pick=[];
+  ids.forEach(id=>{const m=exById(id).muscle;if(pick.length<3&&!mu.has(m)){mu.add(m);pick.push(id)}});
+  ids.forEach(id=>{if(pick.length<3&&!pick.includes(id))pick.push(id)});
+  return pick.length?{name:'Comeback-Mini',exercises:pick.map(id=>({exId:id,sets:2,reps:10}))}:null;
+}
+function comebackCard(){
+  const g=gapDays();if(g<4||g>=99||pauseNow()||state.active)return'';
+  const T=miniTpl();if(!T)return'';
+  return'<section class="card cbcard"><div class="row" style="gap:10px;align-items:center"><span class="cb-ham">'+hamSvg(hamStage(xpInfo().lv),'sad','',hamOpts())+'</span><div class="grow"><b>Comeback in 25 Minuten</b><small class="muted" style="display:block">'+g+' Tage ohne Training. Kein Plan nötig, nur 3 Übungen mit 2 leichten Sätzen.</small></div></div>'+
+    '<div class="chips wrap">'+T.exercises.map(e=>'<span class="chip">'+esc(exById(e.exId).name)+'</span>').join('')+'</div><button class="btn primary" data-act="ah-mini">Mini-Training starten</button></section>';
+}
+/* Wochenbesprechung: Sonntag (diese Woche) und Montag (letzte Woche), bis sie beantwortet ist */
+function wkTalkInfo(){
+  const t=today(),dow=parseDay(t).getDay();if(dow!==0&&dow!==1)return null;
+  const wk=weekStart(dow===1?addDays(t,-1):t);if(SET().wkTalk===wk)return null;
+  const all=state.workouts.filter(dOk);if(all.length<3)return null;
+  const end=addDays(wk,6),n=all.filter(w=>w.day>=wk&&w.day<=end).length,g=state.weeklyGoal||3,I=dayIdx(),pg=pGoal();
+  let pd=0,dn=0;for(let i=0;i<7;i++){const d=addDays(wk,i);if(d>t)break;dn++;if(pg>0&&(I.prot[d]||0)>=pg)pd++}
+  const sug=n>=g&&g<6?1:n>=g-1?0:-1;
+  return{wk:wk,n:n,g:g,pd:pd,dn:dn,sug:sug};
+}
+function wkTalkCard(){
+  const W=wkTalkInfo();if(!W)return'';
+  const say=W.sug>0?'Starke Woche! '+W.n+' von '+W.g+' Trainings. Nächste Woche eins mehr?':W.sug===0?W.n+' von '+W.g+' Trainings. Fast! Halten wir das Ziel und knacken es nächste Woche?':'Nur '+W.n+' von '+W.g+' Trainings. Kein Drama. Lieber ein Ziel, das wir sicher schaffen?';
+  const b=(v,l)=>'<button class="btn sm'+(v===W.sug?' primary':'')+'" data-act="ah-wk" data-v="'+v+'">'+l+'</button>';
+  return'<section class="card coach"><div class="coach-h"><span class="coach-ham">'+hamSvg(hamStage(xpInfo().lv),W.sug<0?'sad':'happy','',hamOpts())+'</span><div class="grow"><small>Wochenbesprechung</small><b>'+W.n+'/'+W.g+' Trainings'+(pGoal()>0?' · Protein an '+W.pd+' von '+W.dn+' Tagen':'')+'</b></div></div>'+
+    '<div class="hamb">'+esc(say)+'</div><div class="row wrap">'+(W.g<7?b(1,'Eins mehr ('+(W.g+1)+')'):'')+b(0,'Halten ('+W.g+')')+(W.g>1?b(-1,'Eins weniger ('+(W.g-1)+')'):'')+'</div></section>';
+}
+/* Stillstand: in den letzten 3 Wochen kein besseres 1RM als in den 6 Wochen davor */
+let STK=null;
+function stuckList(){
+  const key=state.workouts.length+'|'+today();if(STK&&STK.k===key)return STK.v;
+  const t=Date.now(),a=t-21*864e5,b=t-63*864e5,out=[],seen=new Set();
+  state.workouts.forEach(w=>w.exercises.forEach(e=>seen.add(e.exId)));
+  seen.forEach(id=>{const ex=exById(id);if(!ex||isTimed(id)||isBW(id))return;
+    const ses=sessionsFor(id).filter(x=>dOk(x.w)),rec=ses.filter(x=>x.t>=a),old=ses.filter(x=>x.t>=b&&x.t<a);
+    if(rec.length<3||old.length<2)return;const br=Math.max(...rec.map(x=>x.e1)),bo=Math.max(...old.map(x=>x.e1));
+    if(br<=bo*1.005)out.push({id:id,ex:ex,best:Math.max(br,bo),n:rec.length})});
+  out.sort((x,y)=>y.n-x.n);STK={k:key,v:out};return out;
+}
+function deloadKg(st){const ex=st.ex,step=+ex.mstep||(st.best<40?1:2.5);return Math.max(step,Math.round(st.best*0.7/step)*step)}
+/* Erinnerung: vor einem Jahr / halben Jahr */
+function hamMemory(){
+  const top=(e,day)=>{const ss=effSets(e.exId,e.sets,day).filter(x=>x.kg>0);if(!ss.length)return null;return ss.reduce((m,x)=>x.kg>m.kg||(x.kg===m.kg&&x.reps>m.reps)?x:m)};
+  for(const [off,lbl] of [[365,'Vor einem Jahr'],[182,'Vor einem halben Jahr']]){
+    const tg=addDays(today(),-off),lo=addDays(tg,-3),hi=addDays(tg,3),old=state.workouts.filter(w=>dOk(w)&&w.day>=lo&&w.day<=hi);
+    let best=null;
+    old.forEach(w=>w.exercises.forEach(e=>{if(isTimed(e.exId)||isBW(e.exId))return;const o=top(e,w.day);if(!o)return;
+      let nw=null;for(let i=state.workouts.length-1;i>=0;i--){const x=state.workouts[i];if(!dOk(x)||x.day<=hi)break;const ee=x.exercises.find(y=>y.exId===e.exId);if(ee){nw=top(ee,x.day);if(nw)break}}
+      if(!nw)return;const g=e1(nw.kg,nw.reps)/e1(o.kg,o.reps);if(g>=1.05&&(!best||g>best.g))best={g:g,ex:exById(e.exId),o:o,n:nw}}));
+    if(best&&best.ex)return lbl+': '+best.ex.name+' '+fmt(best.o.kg,1)+' kg × '+best.o.reps+'. Heute: '+fmt(best.n.kg,1)+' kg × '+best.n.reps+'. Was für ein Weg! 💪';
+  }
+  return null;
+}
+/* Sprechblasen mit Vorrang: Morgen, Comeback, Streak in Gefahr, Trainingstag, Abend, Stillstand, Erinnerung */
+function hamPri(){
+  const t=today(),h=new Date().getHours(),s=dailyStreak(),out=[],g=gapDays(),pz=pauseNow();
+  if(h>=5&&h<11){const sl=hamSleepT();
+    out.push(sl?(sl<6.5?'Guten Morgen! Nur '+fmt(sl,1)+' Std. Schlaf. Heute lieber RPE 7 statt Rekordjagd. 😴':sl>=7.5?'Guten Morgen! '+fmt(sl,1)+' Std. geschlafen. Perfekte Basis für Rekorde! ☀️':'Guten Morgen! '+fmt(sl,1)+' Std. Schlaf, solide. Auf geht’s! ☀️'):'Guten Morgen! ☀️ Wie hast du geschlafen? Trag es unter Erholung ein, dann plane ich den Tag mit dir.')}
+  if(g>=4&&g<99&&!pz)out.push(g+' Tage ohne Training … Ich hab dir ein Mini-Training gebaut: 3 Übungen, 25 Minuten. 💪');
+  if(h>=18&&!s.todayOk&&s.cur>0&&!pz)out.push('⚠️ Unsere Streak ('+s.cur+' '+(s.cur===1?'Tag':'Tage')+') reißt heute um Mitternacht! Training eintragen oder Protein- und Schrittziel schaffen.');
+  const tp=plannedTpl(t);if(tp&&h<21){const cg=state.targets.find(x=>!goalInfo(x).done&&tp.exercises.some(e=>e.exId===x.exId));let v='';if(cg){const c=coachInfo(cg);if(c.pres.kg)v=' Vorgabe '+c.ex.name+': '+c.pres.sets+' × '+c.pres.reps+' mit '+fmt(c.pres.kg,1)+' kg.'}
+    out.push('Heute ist '+tp.name+'-Tag! Ich hab die Hanteln schon geschleppt. 🏋️'+v)}
+  if(h>=19){const o=hamOpenTxt();if(o.length)out.push('Noch offen: '+o.join(', ')+'. Dann ist der Tag gesichert 🔥'+(o.some(x=>x.includes('Protein'))?' Tipp: 250 g Magerquark = 30 g Protein.':''))}
+  const st=stuckList()[0];if(st)out.push(st.ex.name+' steckt seit 3 Wochen fest. Vorschlag: eine Woche 3 × 8 mit '+fmt(deloadKg(st),1)+' kg, dann neu angreifen.');
+  const m=hamMemory();if(m)out.push(m);
+  if(g>=4&&g<99)out.push('Mein Zimmer verstaubt schon … 🕸️ Ein Training und ich putze sofort.');
+  return out;
+}
+/* Ansage vor dem nächsten Satz im Training */
+function hamNext(ei){
+  const A=state.active,e=A&&A.exercises[ei];if(!e)return null;
+  const j=e.sets.findIndex(x=>!x.done);if(j<0)return null;
+  const s=e.sets[j],left=e.sets.filter(x=>!x.done).length,prev=lastSets(e.exId,A.start),p=prev?(prev[j]||prev[prev.length-1]):null;
+  const TM=isTimed(e.exId),kg=num(s.kg)||(p?num(p.kg):0);let txt=left===1?'Letzter Satz! ':'';
+  if(p&&!TM)txt+='Letztes Mal '+fmt(p.kg,1)+' × '+(p.l!=null?p.l:p.reps)+'. ';
+  let need=0;
+  if(!TM&&!isBW(e.exId)&&kg>0&&s.t!=='w'){
+    const ses=sessionsFor(e.exId);let best=ses.length?Math.max(...ses.map(x=>x.e1)):0;
+    e.sets.forEach(x=>{if(x.done&&num(x.reps)>0)best=Math.max(best,e1(num(x.kg),num(x.reps)))});
+    if(best>0)for(let r=1;r<=30;r++)if(e1(kg,r)>best+0.01){need=r;break}
+  }
+  const base=p?(p.l!=null?p.l:p.reps):num(s.reps);
+  if(need&&need<=base+2)txt+='Heute '+need+' Wdh. = Rekord! 🏆';
+  else if(p&&!TM&&s.t!=='w'&&A.name!=='Comeback-Mini')txt+='Schaffst du '+(base+1)+'?';
+  else txt+=left===1?'':'Sauber und kontrolliert. 💪';
+  if(left===1&&!need)txt+=' Alles rein! 🔥';
+  return txt.trim();
+}
+function hamNextRest(R){
+  const A=state.active;if(!A)return null;
+  let i=A.exercises.findIndex(x=>x.exId===R.exId&&x.sets.some(s=>!s.done));
+  if(i<0){i=A.exercises.findIndex(x=>x.sets.some(s=>!s.done));if(i<0)return null;const t=hamNext(i);return'Nächste Übung: '+exById(A.exercises[i].exId).name+'. '+(t||'')}
+  return hamNext(i);
+}
+/* Ehrliches Urteil nach dem Training */
+function hamVerdict(w,prs){
+  const out=[],prev=[...state.workouts].reverse().find(x=>x.id!==w.id&&x.start<w.start&&(w.templateId?x.templateId===w.templateId:x.name===w.name));
+  if(prs.length){const n=[...new Set(prs.map(p=>exById(p.exId)?exById(p.exId).name:''))].filter(Boolean);if(n.length)out.push('Rekord bei '+n.slice(0,2).join(' und ')+'! 🏆')}
+  if(prev){const a=wkVol(w),b=wkVol(prev);if(b>0){const d=Math.round((a/b-1)*100);out.push(d>=3?'Volumen +'+d+' % gegenüber dem letzten '+w.name+'. Stark!':d<=-15?'Volumen '+d+' % gegenüber letztem Mal. Check Schlaf und Essen.':'Volumen wie beim letzten '+w.name+' ('+(d>0?'+':'')+d+' %).')}}
+  const dow=parseDay(w.day).getDay();
+  if(dow===0||dow>=4){const wk=weekStart(w.day),G={Beine:['Quadrizeps','Beinbeuger','Gesäß','Waden'],Rücken:['Rücken'],Brust:['Brust'],Schultern:['Schultern']},c={};
+    state.workouts.filter(x=>dOk(x)&&x.day>=wk&&x.day<=w.day).concat(state.workouts.includes(w)?[]:[w]).forEach(x=>x.exercises.forEach(e=>{const ex=exById(e.exId);if(!ex)return;Object.keys(G).forEach(k=>{if(G[k].includes(ex.muscle))c[k]=(c[k]||0)+work(e.sets).length})}));
+    const miss=Object.keys(G).filter(k=>!c[k]);if(miss.length&&miss.length<4)out.push(miss.join(' und ')+' kamen diese Woche zu kurz.')}
+  return out;
+}
+function ahAct(act,el){
+  if(act==='ah-mini'){const T=miniTpl();if(!T)return true;if(location.hash!=='#train')location.hash='#train';ui.tab='train';startWorkout(T);const A=state.active;if(A){A.exercises.forEach(e=>{const ex=exById(e.exId),st=+ex.mstep||2.5;e.sets.forEach(x=>{const k=num(x.kg);if(k>0)x.kg=Math.max(st,Math.round(k*0.9/st)*st)})});save();render();setTimeout(()=>hamTrSay('Schön, dass du wieder da bist! Heute zählt nur, dass du hier bist. 💚','hop',5000),500)}return true}
+  if(act==='ah-wk'){const W=wkTalkInfo(),v=+el.dataset.v;if(W){state.weeklyGoal=clamp((state.weeklyGoal||3)+v,1,7);state.settings.wkTalk=W.wk;save();render();toast(v>0?'Neues Wochenziel: '+state.weeklyGoal+' Trainings. Wir schaffen das!':v<0?'Wochenziel: '+state.weeklyGoal+' Trainings':'Wochenziel bleibt bei '+state.weeklyGoal)}return true}
+  if(act==='ah-deload'){const A=state.active,i=+el.dataset.i,e=A&&A.exercises[i];if(!e)return true;const st=stuckList().find(x=>x.id===e.exId);if(!st)return true;const kg=deloadKg(st);
+    e.sets=e.sets.filter(x=>x.t==='w').concat([0,1,2].map(()=>({kg:kg,reps:8,repsR:8,done:false})));e.deload=1;save();render();hamTrSay('Leichte Woche: 3 × 8 mit '+fmt(kg,1)+' kg. Sauber bewegen, nächste Woche greifen wir neu an. 💪','hop',5000);return true}
+  return false;
+}
+/* Benachrichtigungen vom Hamster (nur Android-App), werden beim Verlassen der App mit aktuellen Zahlen neu geplant */
+const HAMN_ID=2960;
+async function scheduleHam(L,ask){
+  if(SET().hamNotify===false||!hamOn())return;
+  let perm=L.checkPermissions?await L.checkPermissions():null;
+  if(!perm||perm.display!=='granted'){if(!ask)return;perm=await L.requestPermissions();if(!perm||perm.display!=='granted')return}
+  const now=new Date(),t=today(),N=[],title='🐹 '+hamName(),at=(day,hh,mm)=>{const d=parseDay(day);d.setHours(hh,mm||0,0,0);return d};
+  const add=(id,d,body)=>{if(d>now)N.push({id:HAMN_ID+id,title:title,body:tl(body),schedule:{at:d,allowWhileIdle:true}})};
+  /* 1 Trainingstag */
+  {let day=t,tp=plannedTpl(t);if(!tp||at(t,17)<=now){day=addDays(t,1);tp=plannedTpl(day)}
+   if(tp)add(0,at(day,17),'Heute ist '+tp.name+'-Tag! Ich hab die Hanteln schon geschleppt. 🏋️ Tippen und los!')}
+  if(!pauseNow()){
+    /* 2 Abend: was fehlt */
+    const o=hamOpenTxt();if(o.length)add(1,at(t,20),'Noch offen: '+o.join(', ')+'. Dann ist der Tag gesichert 🔥');
+    /* 3 Streak in Gefahr */
+    const s=dailyStreak();if(!s.todayOk&&s.cur>0)add(2,at(t,21,30),'Unsere Streak ('+s.cur+' '+(s.cur===1?'Tag':'Tage')+') reißt heute um Mitternacht! Schnell noch retten. ⚠️');
+    /* 5 Comeback */
+    const last=state.workouts.filter(dOk).reduce((a,w)=>w.day>a?w.day:a,'');
+    if(last){let d=addDays(last,4);if(d<t)d=t;let x=at(d,18);if(x<=now){d=addDays(d,1);x=at(d,18)}const g=Math.round((parseDay(d)-parseDay(last))/864e5);
+      add(3,x,g+' Tage ohne Training … Ich hab dir ein Mini-Training gebaut: 3 Übungen, 25 Minuten. 💪')}
+  }
+  if(N.length)await L.schedule({notifications:N});
+}
 /* Wochenrückblick: Sonntag 19 Uhr als lokale Benachrichtigung (nur App). Wird beim Verlassen der App
    mit den aktuellen Zahlen neu geplant. Alte Termin-Erinnerungen (3000+) werden entfernt. */
 const RECAP_ID=2900,SUPP_ID=2950;
@@ -4828,8 +4987,9 @@ function recapText(){
 async function scheduleLife(ask){
   const L=LN();if(!L||!state)return;
   try{
-    await L.cancel({notifications:Array.from({length:150},(_,i)=>({id:3000+i})).concat([{id:RECAP_ID},{id:SUPP_ID}])});
+    await L.cancel({notifications:Array.from({length:150},(_,i)=>({id:3000+i})).concat([{id:RECAP_ID},{id:SUPP_ID}],[0,1,2,3].map(i=>({id:HAMN_ID+i})))});
     await scheduleSupp(L,ask);
+    try{await scheduleHam(L,ask)}catch(e){}
     if(SET().weekRecap===false)return;
     const now=new Date(),at=new Date(now);at.setDate(now.getDate()+((7-now.getDay())%7));at.setHours(19,0,0,0);
     if(at<=now)at.setDate(at.getDate()+7);
@@ -5500,7 +5660,8 @@ function coachCard(){
 }
 /* Im Training: Vorgabe an der Übung mit Ziel */
 function coachStrip(a,e,i){
-  const t=state.targets.find(x=>x.exId===e.exId&&!goalInfo(x).done);if(!t||e.sets.some(x=>x.done))return'';
+  const t=state.targets.find(x=>x.exId===e.exId&&!goalInfo(x).done);if(e.sets.some(x=>x.done))return'';
+  if(!t){const st=e.deload?null:stuckList().find(x=>x.id===e.exId);return st?'<div class="coachs"><span>🐹 Steckt seit 3 Wochen fest · heute leichter: <b>3 × 8 mit '+fmt(deloadKg(st),1)+' kg</b></span><button class="btn sm" data-act="ah-deload" data-i="'+i+'">Übernehmen</button></div>':''}
   const c=coachInfo(t),P=c.pres;if(!P.kg)return'';
   return'<div class="coachs"><span>🐹 Ziel '+fmt(t.kg)+' kg · heute <b>'+P.n+': '+P.sets+' × '+P.reps+' mit '+fmt(P.kg,1)+' kg</b></span><button class="btn sm" data-act="coach-apply" data-i="'+i+'">Übernehmen</button></div>';
 }
@@ -6450,6 +6611,7 @@ function startWorkout(tpl){
   state.active={id:uid(),name:tpl?tpl.name:'Freies Training',templateId:tpl?tpl.id:null,start:Date.now(),exercises:exs};if(cb)state.active.comeback=1;
   save();wake(true);render();window.scrollTo(0,0);
   if(cb&&exs.length)setTimeout(()=>{toast('Wiedereinstieg nach Krankheit: Gewichte auf ca. 70 %');hamTrSay('Langsam wieder rein. Heute zählt nur, dass du da bist. 💚','hop')},400);
+  else if(exs.length&&tpl&&tpl.name!=='Comeback-Mini')setTimeout(()=>{const n=hamNext(0);if(n)hamTrSay(exById(exs[0].exId).name+': '+n,'hop',6000)},700);
   if(!exs.length)openPicker('active');
 }
 function newSetFor(exId){const p=lastSets(exId);const l=p&&p[p.length-1];return{kg:l?l.kg:'',reps:l?(l.l!=null?l.l:l.reps):'',repsR:l?(l.r!=null?l.r:l.reps):'',done:false}}
@@ -6495,11 +6657,11 @@ function tick(){
     if(left>0&&left<=1.2&&!r.cancelled&&document.visibilityState==='visible'){r.cancelled=true;restNotify(null)}
     if(left<=0){
       if(left<-12){hideRest();return}
-      r.done=true;r.hideAt=Date.now()+9000;restDone();hamTrSay('Pause vorbei! Nächster Satz! 💪','hop');
+      r.done=true;r.hideAt=Date.now()+9000;restDone();hamTrSay('Auf geht’s, nächster Satz! 💪','hop');
       const b=$('#restbar');b.classList.add('done');$('#restL').textContent='Pause vorbei, weiter geht’s';$('#restSkip').textContent='OK';$('#restT').textContent='0:00';$('#restP').style.width='0%';
       return;
     }
-    if(left<=10&&!r.hamA&&r.total>=30){r.hamA=1;hamTrSay(['Gleich geht’s weiter …','Noch 10 Sekunden! Hände an die Stange.','Bereit machen! 🔔'][Math.floor(Math.random()*3)],'antsy')}
+    if(left<=10&&!r.hamA&&r.total>=20){r.hamA=1;const nx=hamNextRest(r);hamTrSay('Noch 10 Sekunden! '+(nx||'Bereit machen!'),'antsy',8000)}
     $('#restT').textContent=mmss(left);$('#restP').style.width=(left/r.total*100)+'%';
   }else if(Date.now()>r.hideAt)hideRest();
 }
@@ -6757,6 +6919,7 @@ document.addEventListener('click',function(ev){
   if(act.startsWith('ham-')&&hamAct(act,el))return;
   if(act.startsWith('home-')&&homeAct(act,el))return;
   if(act.startsWith('coach-')&&coachAct(act,el))return;
+  if(act.startsWith('ah-')&&ahAct(act,el))return;
   if(act.startsWith('imp-')&&impAct(act,el))return;
   if((act.startsWith('caff-')&&caffAct(act,el))||(act.startsWith('xt-')&&xtAct(act,el)))return;
   if((act.startsWith('fd-')&&fdAct(act,el))||(act.startsWith('ai-')&&aiAct(act,el)))return;
@@ -6948,7 +7111,7 @@ document.addEventListener('click',function(ev){
     case'set-sfx':state.settings.sfx=el.dataset.v;save();renderSheets();setTimeout(()=>sfx('pr'),50);break;
     case'set-sound':state.settings.sound=el.dataset.v;save();playSound(el.dataset.v);renderSheets();break;
     case'snd-test':{playSound(SET().sound==='aus'?'klingel':SET().sound);try{if(SET().vib!==false&&navigator.vibrate)navigator.vibrate(200)}catch(e){}break}
-    case'flag':{const k=el.dataset.k;state.settings[k]=!(SET()[k]!==false);save();renderSheets();render();if(k==='weekRecap')scheduleLife(true);if(k==='widget'&&SET().widget===false){const G=GN();if(G&&G.widgetUpdate)G.widgetUpdate({title:'UPCURVE',big:'Upcurve',line1:'',line2:''}).catch(()=>{})}break}
+    case'flag':{const k=el.dataset.k;state.settings[k]=!(SET()[k]!==false);save();renderSheets();render();if(k==='weekRecap'||k==='hamNotify')scheduleLife(true);if(k==='widget'&&SET().widget===false){const G=GN();if(G&&G.widgetUpdate)G.widgetUpdate({title:'UPCURVE',big:'Upcurve',line1:'',line2:''}).catch(()=>{})}break}
     case'uni-toggle':{
       const ex=state.exercises.find(x=>x.id===el.dataset.id);
       if(ex){ex.uni=!ex.uni;if(ex.uni&&A)A.exercises.forEach(x=>{if(x.exId===ex.id)x.sets.forEach(st=>{if(st.repsR===''||st.repsR==null)st.repsR=st.reps})});save();render()}break}
