@@ -1150,7 +1150,6 @@ Zucker (g)	Sugar (g)
 Salz (g)	Salt (g)
 Kalorien (kcal)	Calories (kcal)
 Die Kalorien werden aus den Makros berechnet, solange du sie nicht selbst eingibst (4 kcal je g Protein und Kohlenhydrate, 9 kcal je g Fett).	Calories are calculated from the macros as long as you don't enter them yourself (4 kcal per g of protein and carbs, 9 kcal per g of fat).
-Tagesziele	Daily goals
 Kohlenhydrate (g)	Carbs (g)
 Wasser (ml)	Water (ml)
 Die Makros ergeben	The macros add up to
@@ -2879,3 +2878,38 @@ Volumen wie beim letzten {} (-# %).	Volume like your last {} (-# %).
 {} kamen diese Woche zu kurz.	{} came up short this week.
 {} und {} kamen diese Woche zu kurz.	{} and {} came up short this week.
 Beine	Legs
+# 2.12 Aufräumen
+Welt von {}	{}’s world
+⭐ # Punkte frei	⭐ # points free
+Zimmer	Room
+Karten (#)	Cards (#)
+🎒 Outfits und Spind	🎒 Outfits and locker
+Du kaufst mit deinen Punkten. Dein Level bleibt dabei, wie es ist.	You buy with your points. Your level stays the same.
+Noch # Punkte. Trainier ein bisschen, dann reicht es.	# more points needed. Train a little and you’ll get there.
+🏠 Welt ›	🏠 World ›
+Kurze Frage	Quick question
+Wie soll ich heißen?	What should I be called?
+Passt	Done
+Hamsti ist gut	Hamsti is fine
+{}! Gefällt mir. 🥰	{}! I like it. 🥰
+Hi! 👋 Ich bin dein Trainings-Hamster. Drei kurze Fragen, dann geht’s los. Was willst du erreichen?	Hi! 👋 I’m your training hamster. Three quick questions and we’re off. What do you want to achieve?
+Ein bisschen über dich. Damit rechne ich Kalorien und Protein. Alles freiwillig.	A bit about you, so I can work out calories and protein. All optional.
+Freut mich, {}! Ein bisschen über dich. Damit rechne ich Kalorien und Protein. Alles freiwillig.	Nice to meet you, {}! A bit about you, so I can work out calories and protein. All optional.
+👨 Mann	👨 Man
+👩 Frau	👩 Woman
+🙂 Keine Angabe	🙂 Prefer not to say
+Erweitert	Advanced
+Sprache, Import, Export, Musik, Plan einlesen	Language, import, export, music, scan plan
+Aussehen, Backup, Version	Appearance, backup, version
+Einlesen, CSV-Export und Import aus anderen Apps findest du unter Erweitert.	Restore, CSV export and import from other apps are under Advanced.
+Heute ist aufgeräumt: Hamster, eine wichtige Karte, dein nächstes Training mit Streak und alle Tagesziele in einer Karte	Today is tidied up: hamster, one important card, your next workout with streak and all daily goals in one card
+Die Hamster-Welt: Zimmer, Sammelkarten und Aussehen an einem Ort. Möbel kaufst du jetzt direkt mit Punkten, dein Level bleibt	The hamster world: room, collectible cards and looks in one place. You now buy furniture with points, your level stays
+Punkte leuchten kurz an der Level-Leiste auf statt großer Meldungen. Im Training gibt es nur noch einen Hinweis pro Übung	Points light up briefly on the level bar instead of big pop-ups. In workouts there’s just one tip per exercise
+Einrichtung in drei Schritten, seltene Einstellungen unter „Erweitert“	Setup in three steps, rarely used settings under “Advanced”
+Tagesziele	Daily goals
+Name für den Hamster	Name for the hamster
+🌱 Neu dabei	🌱 New to this
+🏋️ Etwas Erfahrung	🏋️ Some experience
+🏆 Erfahren	🏆 Experienced
+Seine Laune hängt an dir: Trainierst du länger nicht, wird er traurig. Nachts ist er müde. Outfits findest du im Spind. Und er hat ein paar Geheimnisse …	His mood depends on you: if you skip training for a while, he gets sad. At night he is sleepy. Outfits are in the locker. And he has a few secrets …
+Noch keine Sicherung außerhalb der App. Tippe auf „Backup speichern“ und wähle Google Drive, dann sind deine Daten auch sicher, wenn das Handy verloren geht.	No backup outside the app yet. Tap “Save backup” and choose Google Drive, then your data is safe even if you lose your phone.

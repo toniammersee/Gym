@@ -2,6 +2,16 @@
 
 Gym-App fürs Handy (früher „Gym Tracker“): Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Verlauf und Trainingsvergleich, Fortschritt, Körpermaße, Erholung und Schlaf, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Tages-Streak, Level mit Prestige, Quests, Abzeichen, Fortschrittsfotos und Farbwahl.
 
+Neu in 2.12.0: **Aufgeräumt**
+
+- **Heute** zeigt nur noch vier Dinge: den Hamster, eine wichtige Karte (Comeback, Wochenbesprechung oder Ziel-Coach), dein nächstes Training mit der Streak daneben und alle Tagesziele in einer Karte (mit Kalorien).
+- **Hamster-Welt**: Zimmer, Sammelkarten und Aussehen an einem Ort, erreichbar über „🏠 Welt“ unter dem Hamster. Möbel kaufst du direkt mit Punkten (keine Körner mehr), dein Level bleibt dabei.
+- **Weniger Meldungen**: Punkte und Tagesbonus leuchten kurz an der Level-Leiste auf.
+- **Training ruhiger**: ein Hinweis pro Übung, der Hamster spricht nur beim Start, vor Sätzen und bei Rekorden.
+- **Einrichtung in 3 Schritten** (Ziel, Körperdaten, Plan). Seinen Namen fragt der Hamster danach selbst.
+- **Einstellungen**: Seltenes (Sprache, Import, Export, Plan einlesen, Musik) unter „Erweitert“.
+- Technik: Der Code ist in mehrere Dateien aufgeteilt. In der App ändert sich dadurch nichts.
+
 Neu in 2.11.0: **Der Hamster wird aktiv**
 
 - **Er meldet sich von selbst** (Android-Benachrichtigungen, nur Text, abschaltbar unter Einstellungen → Benachrichtigungen → „Hamster meldet sich“): 17 Uhr am Trainingstag, 20 Uhr mit dem, was noch fehlt (Protein, Wasser, Schritte, Supplements), 21:30 wenn die Streak reißt, und nach 4 Tagen ohne Training.
@@ -179,7 +189,7 @@ Neu in 1.8.0:
 
 ## Aufbau
 
-- `www/index.html`: die ganze App (HTML, CSS, JavaScript)
+- `www/index.html`: Gerüst der App, Stil in `www/css/app.css`, Code in `www/js/*.js` (ohne Build-Schritt)
 - `www/lang-en.js`: englische Texte, erzeugt aus `i18n/en.tsv` mit `node scripts/build-lang.js`
 - `plugins/gym-native/`: eigenes Android-Plugin (Pausen-Timer, Health Connect)
 - `android-res/`: App-Icon
