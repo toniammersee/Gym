@@ -2913,3 +2913,34 @@ Name für den Hamster	Name for the hamster
 🏆 Erfahren	🏆 Experienced
 Seine Laune hängt an dir: Trainierst du länger nicht, wird er traurig. Nachts ist er müde. Outfits findest du im Spind. Und er hat ein paar Geheimnisse …	His mood depends on you: if you skip training for a while, he gets sad. At night he is sleepy. Outfits are in the locker. And he has a few secrets …
 Noch keine Sicherung außerhalb der App. Tippe auf „Backup speichern“ und wähle Google Drive, dann sind deine Daten auch sicher, wenn das Handy verloren geht.	No backup outside the app yet. Tap “Save backup” and choose Google Drive, then your data is safe even if you lose your phone.
+# 2.13 KI
+💬 Frag mich	💬 Ask me
+Frag {}	Ask {}
+Frag mich alles zu Training, Essen und Erholung. Ich kenne deine Daten der letzten 8 Wochen und sag dir ehrlich, was ich sehe.	Ask me anything about training, food and recovery. I know your data from the last 8 weeks and I’ll tell you honestly what I see.
+Wie war meine Woche?	How was my week?
+Was soll ich heute noch essen?	What should I eat today?
+Was trainiere ich heute?	What should I train today?
+Warum stagniert mein {}?	Why is my {} stuck?
+Wie schaffe ich # kg {}?	How do I reach # kg {}?
+Deine Frage …	Your question …
+Deine Frage	Your question
+Senden	Send
+Noch # Fragen heute.	# questions left today.
+Antworten können falsch sein. Für die Antwort gehen deine Trainings-, Essens- und Schlafdaten an Google Gemini.	Answers can be wrong. To answer, your training, food and sleep data is sent to Google Gemini.
+Verlauf löschen	Clear history
+Für die KI fehlt die Firebase-Verbindung	The AI needs the Firebase connection
+Melde dich an, dann kann die KI loslegen	Sign in and the AI can get started
+Die KI hat zu lange gebraucht. Versuch es nochmal.	The AI took too long. Please try again.
+Für heute sind deine # KI-Anfragen aufgebraucht. Morgen geht’s weiter.	You’ve used your # AI requests for today. More tomorrow.
+Die KI ist gerade ausgelastet. Versuch es in einer Minute nochmal.	The AI is busy right now. Try again in a minute.
+Melde dich neu an, dann klappt es wieder.	Sign in again and it will work.
+Keine Verbindung. Die KI braucht Internet.	No connection. The AI needs internet.
+📷 Nährwerttabelle abfotografieren	📷 Snap the nutrition label
+📷 Andere Tabelle scannen	📷 Scan another label
+Ich lese die Tabelle …	Reading the label …
+Ich kann auf dem Foto keine Nährwerttabelle lesen. Versuch es näher und gerade von vorn.	I can’t read a nutrition label in this photo. Try closer and straight on.
+Werte je 100 g übernommen. Kurz prüfen und Menge eintragen.	Values per 100 g filled in. Check them and enter the amount.
+Frag deinen Hamster: Er kennt deine Trainings, dein Essen und deinen Schlaf der letzten 8 Wochen und antwortet ehrlich (über „Frag mich“ auf Heute)	Ask your hamster: he knows your workouts, food and sleep from the last 8 weeks and answers honestly (via “Ask me” on Today)
+Nährwerttabelle abfotografieren: Beim Selbst-Eintragen werden die Werte je 100 g automatisch übernommen	Snap the nutrition label: when entering food yourself, the values per 100 g are filled in automatically
+Die Foto-Erkennung von Mahlzeiten funktioniert wieder	Meal photo recognition works again
+Die KI läuft über einen eigenen, abgesicherten Server: nur mit Anmeldung, 40 Anfragen pro Tag	The AI runs on its own secured server: sign-in required, 40 requests per day

@@ -1,0 +1,19 @@
+# Upcurve KI-Worker: prüft die Firebase-Anmeldung, zählt Anfragen pro Tag und fragt Gemini.
+# Veröffentlicht wird automatisch von .github/workflows/worker.yml. GEMINI_API_KEY ist ein Secret.
+name = "upcurve-ai"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+workers_dev = true
+
+[vars]
+PROJECT_ID = "gymapp-55e4e"
+MODEL = "gemini-4-hydrogen"
+DAILY_LIMIT = "40"
+
+[[durable_objects.bindings]]
+name = "LIMITER"
+class_name = "Limiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Limiter"]

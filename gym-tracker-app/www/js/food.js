@@ -603,6 +603,7 @@ function fdUnit(key,lab,unit,ph){return'<label class="field fdf"><span>'+lab+'</
 function fdOwn(d){
   const per=d.mode==='100',calc=Math.round(4*num(d.p)+4*num(d.c)+9*num(d.f));
   return hdr(d.id?'Eintrag bearbeiten':'Selbst eintragen')+fdTypes(d)+
+    (d.id?'':'<button class="btn block" data-act="fd-label"'+(d.lab==='load'?' disabled':'')+'>'+(d.lab==='load'?'<span class="aispin" aria-hidden="true"></span> Ich lese die Tabelle …':d.lab==='ok'?'📷 Andere Tabelle scannen':'📷 Nährwerttabelle abfotografieren')+'</button>')+
     '<label class="field"><span>Was hast du gegessen?</span><input class="in l" data-d="name" value="'+esc(d.name)+'" placeholder="z. B. Omas Lasagne"></label>'+
     '<div class="label">Die Werte stehen für …</div><div class="seg" role="group"><button data-act="fd-mode" data-v="por" aria-pressed="'+!per+'">die ganze Portion</button><button data-act="fd-mode" data-v="100" aria-pressed="'+per+'">100 g (Packung)</button></div>'+
     (per?fdUnit('g','Wie viel hast du gegessen?','g','z. B. 250'):'')+
@@ -657,41 +658,57 @@ function fdAct(act,el){
     case'fd-gstep':if(d){d.g=String(Math.max(0,Math.round(num(d.g)+ +el.dataset.v)));const i=$('#fdg');if(i)i.value=d.g;fdLivePaint()}return true;
     case'fd-online':if(d)fdOnline(d);return true;
     case'fd-ai':if(d)aiStart();return true;
+    case'fd-label':if(d)aiLabelStart();return true;
   }
   return false;
 }
-/* Foto-Erkennung: Gemini über Firebase AI Logic (Gemini Developer API), per REST wie die übrige Firebase-Anbindung */
-const AI_MODEL='gemini-4-hydrogen';
-function aiStart(){
-  if(!syncCfg()){toast('Für die Foto-Erkennung fehlt die Firebase-Verbindung');return}
-  if(!SY.auth){ui.sheet={type:'sync',draft:{}};renderSheets();toast('Melde dich an, dann kann die App Fotos erkennen');return}
-  filePick('aifood');
+/* KI über den eigenen Cloudflare-Worker (gym-tracker-app/worker): prüft die Anmeldung, zählt pro Tag, fragt Gemini.
+   Der Gemini-Schlüssel und die Anweisungen an die KI liegen nur im Worker. */
+const AI_URL='https://upcurve-ai.toni-ammersee.workers.dev/ai';
+function aiNeedLogin(){
+  if(!syncCfg()){toast('Für die KI fehlt die Firebase-Verbindung');return true}
+  if(!SY.auth){ui.sheet={type:'sync',draft:{}};renderSheets();toast('Melde dich an, dann kann die KI loslegen');return true}
+  return false;
 }
+function aiStart(){if(!aiNeedLogin())filePick('aifood')}
 async function aiImg(file){
-  const bmp=await imgDecode(file),M=768,k=Math.min(1,M/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+  const bmp=await imgDecode(file),M=1024,k=Math.min(1,M/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
   c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.8));
   const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.readAsDataURL(blob)});
   return{blob:blob,b64:b64};
 }
-const AI_SCHEMA={type:'object',properties:{items:{type:'array',items:{type:'object',properties:{name:{type:'string'},grams:{type:'number'},kcal100:{type:'number'},protein100:{type:'number'},carbs100:{type:'number'},fat100:{type:'number'}},required:['name','grams','kcal100','protein100','carbs100','fat100']}},food:{type:'boolean'}},required:['items','food']};
-async function aiAsk(b64){
-  const c=syncCfg(),tk=await fbToken();
-  const prompt=(LANG==='en'?'Answer in English. ':'Antworte auf Deutsch. ')+'Du bist Ernährungsberater. Erkenne auf dem Foto alle Bestandteile der Mahlzeit (z. B. Reis, Hähnchen, Soße, Getränk). Schätze für jeden Bestandteil realistisch die sichtbare Menge in Gramm und die Nährwerte je 100 g (kcal, Eiweiß, Kohlenhydrate, Fett). Verwende kurze, alltägliche Namen. Ist eine Verpackung mit Nährwerttabelle zu sehen, nimm deren Werte. Ist kein Essen zu sehen, setze food auf false und gib eine leere Liste zurück.';
+async function aiCall(task,payload){
+  if(!SY.auth){const x=new Error('auth');x.auth=true;throw x}
+  let tk;try{tk=await fbToken()}catch(e){const x=new Error('auth');x.auth=true;throw x}
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),60000);let r;
-  try{r=await fetch('https://firebasevertexai.googleapis.com/v1beta/projects/'+encodeURIComponent(c.projectId)+'/models/'+AI_MODEL+':generateContent',{method:'POST',signal:ac.signal,
-    headers:{'Content-Type':'application/json','x-goog-api-key':c.apiKey,'x-goog-api-client':'gl-js/ fire/rest','Authorization':'Firebase '+tk},
-    body:JSON.stringify({contents:[{role:'user',parts:[{inlineData:{mimeType:'image/jpeg',data:b64}},{text:prompt}]}],generationConfig:{responseMimeType:'application/json',responseSchema:AI_SCHEMA}})});
-  }catch(e){if(e&&e.name==='AbortError')throw new Error('Die Erkennung hat zu lange gedauert. Versuch es nochmal.');const x=new Error('offline');x.offline=true;throw x}finally{clearTimeout(to)}
+  try{r=await fetch(AI_URL,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+tk},body:JSON.stringify(Object.assign({task:task,lang:LANG},payload))})}
+  catch(e){if(e&&e.name==='AbortError')throw new Error('Die KI hat zu lange gebraucht. Versuch es nochmal.');const x=new Error('offline');x.offline=true;throw x}finally{clearTimeout(to)}
   const j=await r.json().catch(()=>({}));
-  if(!r.ok){const m=String(j&&j.error&&j.error.message||r.status);
-    if(/app check/i.test(m))throw new Error('Die Foto-Erkennung ist gerade gesperrt (App Check in Firebase).');
-    if(r.status===401){const x=new Error('auth');x.auth=true;throw x}
-    if(r.status===403||/not been used|disabled|PERMISSION_DENIED|not enabled/i.test(m))throw new Error('Die Foto-Erkennung ist in Firebase noch nicht eingeschaltet (AI Logic).');
-    if(r.status===429)throw new Error('Gerade zu viele Anfragen. Versuch es in einer Minute nochmal.');
-    throw new Error('Die Erkennung hat nicht geklappt ('+m.slice(0,80)+').')}
-  const t=(((j.candidates||[])[0]||{}).content||{parts:[]}).parts.map(p=>p.text||'').join('');
-  return JSON.parse(t);
+  if(j&&j.left!=null){ui.aiLeft=j.left;ui.aiLimit=j.limit||ui.aiLimit}
+  if(r.ok&&j.data)return j.data;
+  if(r.status===401){if(typeof a0==='function')a0();const x=new Error('auth');x.auth=true;throw x}
+  if(r.status===429)throw new Error('Für heute sind deine '+(j.limit||40)+' KI-Anfragen aufgebraucht. Morgen geht’s weiter.');
+  if(j.error==='busy')throw new Error('Die KI ist gerade ausgelastet. Versuch es in einer Minute nochmal.');
+  throw new Error('Die KI hat gerade nicht geantwortet ('+String(j.error||r.status).slice(0,40)+').');
+}
+function aiErrTxt(e){return e&&e.auth?'Melde dich neu an, dann klappt es wieder.':e&&e.offline?'Keine Verbindung. Die KI braucht Internet.':String(e&&e.message||e)}
+async function aiAsk(b64){return aiCall('food',{img:b64})}
+/* Nährwerttabelle abfotografieren: füllt „Selbst eintragen“ mit Werten je 100 g */
+function aiLabelStart(){if(!aiNeedLogin())filePick('ailabel')}
+async function aiLabel(file){
+  const d=ui.sheet&&ui.sheet.type==='meal'&&ui.sheet.draft;if(!file||!d)return;
+  let img;try{img=await aiImg(file)}catch(e){toast('Das Foto konnte nicht geladen werden');return}
+  d.lab='load';renderSheets();
+  try{const o=await aiCall('label',{img:img.b64});
+    if(!o.ok){d.lab='';toast('Ich kann auf dem Foto keine Nährwerttabelle lesen. Versuch es näher und gerade von vorn.');}
+    else{const v=x=>String(r1(Math.max(0,+x||0))).replace('.',LANG==='en'?'.':',');
+      Object.assign(d,{mode:'100',kcal:String(Math.round(Math.max(0,+o.kcal100||0))),p:v(o.protein100),c:v(o.carbs100),f:v(o.fat100),saveFood:true,lab:'ok'});
+      if(!(d.name||'').trim()&&o.name)d.name=String(o.name).slice(0,60);
+      if(+o.portionG>0&&!num(d.g))d.g=String(Math.round(+o.portionG));
+      buzz(15);toast('Werte je 100 g übernommen. Kurz prüfen und Menge eintragen.')}
+  }catch(e){d.lab='';toast(aiErrTxt(e))}
+  if(ui.sheet&&ui.sheet.draft===d)renderSheets();
 }
 async function aiRun(file){
   const d=ui.sheet&&ui.sheet.type==='meal'&&ui.sheet.draft;if(!file||!d)return;
@@ -705,7 +722,7 @@ async function aiRun(file){
       let ico=F?F.ico:'🍽️';if(!F){const q=fnorm(x.name);let bs=0;FDB.forEach(it=>{const v=fScore(it.keys,q);if(v>bs){bs=v;ico=v>=70?it.ico:ico}})}
       return{name:F?F.name:String(x.name).slice(0,60),ico:ico,g:String(Math.round(x.grams)),base:base,on:true}});
     if(!d.ai.items.length)d.ai.err=o.food===false?'Auf dem Foto erkenne ich kein Essen.':'Ich konnte nichts Genaues erkennen.';
-  }catch(e){d.ai.err=e.auth?'Melde dich neu an, dann klappt die Erkennung.':e.offline?'Keine Verbindung. Die Erkennung braucht Internet.':String(e.message||e)}
+  }catch(e){d.ai.err=aiErrTxt(e)}
   d.ai.loading=false;if(ui.sheet&&ui.sheet.draft===d)renderSheets();
 }
 function aiKcal(x){return Math.round(x.base.kcal*num(x.g)/100)}
