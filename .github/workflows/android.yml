@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Versionen prüfen
-        run: node gym-tracker-app/scripts/check-version.js
+        run: node scripts/check-version.js
 
       - uses: actions/setup-node@v4
         with:
