@@ -209,10 +209,36 @@ function nextSessionHtml(w){
   }
   return h;
 }
+/* 2.17: Trainingszeit nachträglich ändern */
+const hhmm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+function wkLastSet(a){let m=0;a.exercises.forEach(e=>e.sets.forEach(s=>{if(s.done&&s.at>m)m=s.at}));return m}
+function lateEnd(a,end){const l=wkLastSet(a);return l&&end-l>=25*60000?Math.min(end,l+3*60000):0}
+function wkLateHtml(s){
+  const w=s.w;if(!s.late||w.end<=s.late)return'';
+  return'<div class="card wklate"><b>⏰ Vergessen zu beenden?</b><span class="small muted">Dein letzter Satz war um '+hhmm(s.late-180000)+' Uhr, beendet hast du um '+hhmm(w.end)+' Uhr.</span><div class="row"><button class="btn primary sm grow" data-act="wt-late">Ende auf '+hhmm(s.late)+' Uhr setzen</button><button class="btn sm" data-act="wt-open" data-id="'+esc(w.id)+'">Selbst ändern</button></div></div>';
+}
+function wtCalc(d){
+  const ok=x=>/^\d\d:\d\d$/.test(x||'');if(!d.day||!ok(d.st)||!ok(d.en))return null;
+  const b=parseDay(d.day).getTime(),p=x=>{const q=x.split(':');return(+q[0]*60+ +q[1])*60000};
+  const s=b+p(d.st);let e=b+p(d.en);if(e<=s)e+=864e5;return{s:s,e:e,min:Math.round((e-s)/60000)};
+}
+function wtInfo(r){
+  if(!r)return'Trag Start und Ende ein.';
+  return'Dauer '+r.min+' Minuten.'+(r.e>Date.now()+60000?' Das Ende liegt in der Zukunft.':r.min>300?' Das ist ungewöhnlich lang.':'');
+}
+function wkTimeSheet(d){
+  return'<div class="sheet-h"><h3>Trainingszeit</h3><button class="x" data-act="wt-back" aria-label="Schließen">×</button></div>'+
+    '<label class="field"><span>Tag</span><input class="in l" type="date" data-d="day" value="'+esc(d.day)+'" max="'+today()+'"></label>'+
+    '<div class="g2"><label class="field"><span>Start</span><input class="in l" type="time" data-d="st" value="'+esc(d.st)+'"></label><label class="field"><span>Ende</span><input class="in l" type="time" data-d="en" value="'+esc(d.en)+'"></label></div>'+
+    '<div class="chips wrap">'+[30,45,60,75,90,120].map(m=>'<button class="chip" data-act="wt-dur" data-v="'+m+'">'+m+' min</button>').join('')+'</div>'+
+    '<p class="small muted" style="margin:0" id="wtinfo">'+wtInfo(wtCalc(d))+'</p>'+
+    '<button class="btn primary" data-act="wt-save">Speichern</button>';
+}
 function summaryHtml(s){
   const w=s.w,x=xpInfo(),fb=feedbackFor(w),row=x.table.find(r=>r.w===w);
   let b='<div class="sheet-h"><h3>'+(s.fresh?'Training gespeichert':esc(w.name))+'</h3><button class="x" data-act="close-sheet" aria-label="Schließen">×</button></div>'+
-    '<div class="stats"><div class="stat"><b>'+wkMin(w)+'</b><span>Minuten</span></div><div class="stat"><b>'+wkSets(w)+'</b><span>Sätze</span></div><div class="stat"><b>'+fmt(wkVol(w))+'</b><span>kg Volumen</span></div></div>';
+    '<div class="stats"><button class="stat stbtn" data-act="wt-open" data-id="'+esc(w.id)+'" aria-label="Trainingszeit ändern"><b>'+wkMin(w)+'</b><span>Minuten ✎</span></button><div class="stat"><b>'+wkSets(w)+'</b><span>Sätze</span></div><div class="stat"><b>'+fmt(wkVol(w))+'</b><span>kg Volumen</span></div></div>';
+  b+=wkLateHtml(s);
   if(s.fresh&&row){
     const before=levelOf(x.total-row.pts-PRS().base);
     const up=x.lv>before,an=s.anim!==true;s.anim=true;

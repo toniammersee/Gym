@@ -3286,3 +3286,25 @@ Ziel-Coach: setz dir ein Ziel wie # kg Bankdrücken. Dein Hamster sagt ehrlich, 
 Dezente Sounds beim Abhaken, bei Rekorden und am Trainingsende. Einstellbar unter App: Leise, Normal oder Aus	Subtle sounds when checking off sets, on records and at the end of a workout. Set it under App: quiet, normal or off
 Import aus Strong, Hevy und Liftoff (CSV oder Text), mit Umrechnung von Pfund in kg	Import from Strong, Hevy and Liftoff (CSV or text), converting pounds to kg
 Volumen # % unter dem letzten „{}“. Bei Müdigkeit ist das okay. Sonst peile nächstes Mal wieder die alten Sätze an.	Volume # % below the last “{}”. Fine if you’re tired. Otherwise aim for the old sets next time.
+# 2.16.1 Trainingszeit
+Trainingszeit nachträglich ändern: in der Zusammenfassung auf „Minuten“ tippen oder im Verlauf auf „Zeit“	Change workout time afterwards: tap “Minutes” in the summary or “Time” in the history
+Training vergessen zu beenden? Die App merkt es am letzten Satz und setzt das Ende mit einem Tipp richtig	Forgot to finish your workout? The app spots it from your last set and fixes the end with one tap
+Minuten ✎	Minutes ✎
+Trainingszeit ändern	Change workout time
+⏰ Vergessen zu beenden?	⏰ Forgot to finish?
+Dein letzter Satz war um # Uhr, beendet hast du um # Uhr.	Your last set was at #, you finished at #.
+Ende auf # Uhr setzen	Set end to #
+Selbst ändern	Edit yourself
+# min	# min
+Trag Start und Ende ein.	Enter start and end.
+Dauer # Minuten.	Duration # minutes.
+Das Ende liegt in der Zukunft.	The end is in the future.
+Das ist ungewöhnlich lang.	That’s unusually long.
+🕒 Zeit	🕒 Time
+Trag erst die Startzeit ein	Enter the start time first
+Trag Start und Ende ein	Enter start and end
+Das Ende liegt in der Zukunft	The end is in the future
+Höchstens # Stunden	At most # hours
+Trainingszeit gespeichert	Workout time saved
+Ende auf # Uhr gesetzt	End set to #
+Das Training dauerte # Minuten. Ab etwa # Minuten lässt die Qualität nach. Weniger Übungen oder kürzere Pausen helfen.	The workout took # minutes. From about # minutes quality drops. Fewer exercises or shorter rests help.

@@ -1517,3 +1517,8 @@ body.exsort #hamtr,body.exsort .rest{display:none}
 .wrapc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:#fff;border:0;background:linear-gradient(120deg,#7b3fe4,#ff5d73)}
 .wrapc>span:first-child{font-size:26px}.wrapc small{display:block;opacity:.85}.wrapc .chev{font-size:22px}
 @media (prefers-reduced-motion:reduce){.wr-s{animation:none}.wr-bars i.cur::after{animation:none;transform:scaleX(1)}}
+
+/* 2.17 Trainingszeit */
+.stbtn{font:inherit;color:inherit;text-align:left;cursor:pointer}
+.stbtn span{white-space:nowrap}
+.wklate{display:flex;flex-direction:column;gap:6px;border-color:var(--warn,#f5a524)}

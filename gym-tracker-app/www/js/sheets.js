@@ -150,6 +150,7 @@ function sheetMore(s){
   }
   if(s.type==='goal')return goalSheet(d);
   if(s.type==='bodygoal')return bodyGoalSheet(d);
+  if(s.type==='wktime')return wkTimeSheet(d);
   if(s.type==='shareimg')return shareImgSheet(d);
   if(s.type==='partner')return partnerSheet(d);
   if(s.type==='photoview'){

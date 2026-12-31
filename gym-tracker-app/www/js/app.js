@@ -145,7 +145,7 @@ function finishWorkout(){
   state.workouts.push(w);state.workouts.sort((x,y)=>x.start-y.start);
   state.active=null;save();wake(false);hideRest();
   XPC=null;DXC=null;const qd=dayQuests(today()).filter(q=>q.done&&!q0.includes(q.id));
-  ui.sheet={type:'summary',w:w,prs:prs,skip:skip,fresh:true,lv0:lv0,pct0:x0.pct,qd:qd};render();animSummary();sfx('done');if(prs.length)setTimeout(()=>fxRain(50,cosEq('fxpr')),300);
+  ui.sheet={type:'summary',w:w,prs:prs,skip:skip,late:lateEnd(a,w.end),fresh:true,lv0:lv0,pct0:x0.pct,qd:qd};render();animSummary();sfx('done');if(prs.length)setTimeout(()=>fxRain(50,cosEq('fxpr')),300);
   hcSync({force:true});wsumStart(w);
   celebrateSoon(1500);if(typeof partnerFinish==='function')partnerFinish(w);
 }
@@ -444,7 +444,7 @@ document.addEventListener('click',function(ev){
     case'toggle-set':{
       const row=el.closest('.setrow'),ei=+el.closest('[data-ex]').dataset.ex,si=+row.dataset.set,cur0=A.exercises[ei],s=cur0.sets[si],uni=!!exById(cur0.exId).uni;
       if(!s.done&&!(num(s.reps)>0)){toast(uni?'Trag erst die Wiederholungen für links ein':'Trag erst die Wiederholungen ein');return}
-      s.done=!s.done;if(s.done)s.ty={kg:1,reps:1};save();
+      s.done=!s.done;if(s.done){s.ty={kg:1,reps:1};s.at=Date.now()}save();
       if(s.done&&s.t==='d'){hideRest();toast('Dropsatz: sofort weiter, ohne Pause')}else if(s.done){const cur=A.exercises[ei],nx=A.exercises[ei+1];if(cur.ss&&nx&&nx.ss===cur.ss){hideRest();toast('Weiter mit '+exById(nx.exId).name)}else startRest(cur)}else hideRest();
       render();
       if(s.done){const ck=document.querySelector('[data-ex="'+ei+'"] [data-set="'+si+'"] .chk');if(ck)ck.classList.add('pop');setDoneFx(ck);const p=livePr(ei,si);sfx(p?'pr':'set');if(p)setTimeout(()=>prBanner(p),250);setTimeout(()=>hamTrSet(ei,si,!!p),60);if(typeof partnerPush==='function')partnerPush(p)}
@@ -478,6 +478,14 @@ document.addEventListener('click',function(ev){
       const w=ui.sheet.w,t={id:'t'+uid(),name:w.name,exercises:w.exercises.map(e=>({exId:e.exId,sets:e.sets.length,reps:e.sets[0].reps}))};
       state.templates.push(t);w.templateId=t.id;save();ui.sheet=null;render();toast('Vorlage „'+t.name+'“ gespeichert');break}
     case'toggle-wk':ui.open[el.dataset.id]=!ui.open[el.dataset.id];render();break;
+    case'wt-open':{const w=state.workouts.find(x=>x.id===el.dataset.id);if(!w)break;const ret=ui.sheet&&ui.sheet.type==='summary'?ui.sheet:null;ui.sheet={type:'wktime',draft:{id:w.id,day:w.day,st:hhmm(w.start),en:hhmm(w.end||w.start+36e5),ret:ret}};renderSheets();break}
+    case'wt-dur':{const d=ui.sheet.draft,r=wtCalc(Object.assign({},d,{en:d.st}));if(!r){toast('Trag erst die Startzeit ein');break}d.en=hhmm(r.s+(+el.dataset.v)*60000);renderSheets();break}
+    case'wt-back':ui.sheet=ui.sheet.draft&&ui.sheet.draft.ret||null;renderSheets();break;
+    case'wt-save':{const d=ui.sheet.draft,w=state.workouts.find(x=>x.id===d.id),r=wtCalc(d);if(!w)break;
+      if(!r){toast('Trag Start und Ende ein');break}if(r.e>Date.now()+60000){toast('Das Ende liegt in der Zukunft');break}if(r.min>720){toast('Höchstens 12 Stunden');break}
+      w.start=r.s;w.end=r.e;w.day=ymd(r.s);state.workouts.sort((x,y)=>x.start-y.start);XPC=null;DXC=null;save();hcSync({force:true});
+      const ret=d.ret;if(ret)ret.late=0;ui.sheet=ret||null;render();renderSheets();toast('Trainingszeit gespeichert · '+r.min+' min');break}
+    case'wt-late':{const s=ui.sheet,w=s&&s.w;if(!w||!s.late)break;w.end=s.late;s.late=0;XPC=null;DXC=null;save();hcSync({force:true});renderSheets();toast('Ende auf '+hhmm(w.end)+' Uhr gesetzt · '+wkMin(w)+' min');break}
     case'del-wk':state.workouts=state.workouts.filter(w=>w.id!==el.dataset.id);save();render();break;
     case'log-seg':ui.logView=el.dataset.v;render();break;
     case'prog-metric':ui.progMetric=el.dataset.v;render();break;
@@ -813,6 +821,7 @@ document.addEventListener('input',function(ev){
       if(ui.sheet.type==='goals'){const g=$('#goalcal');if(g)g.textContent='Die Makros ergeben '+fmt(4*num(d.p)+4*num(d.c)+9*num(d.f))+' kcal.'}
       if(ui.sheet.type==='calc'){const o=$('#calcout');if(o)o.innerHTML=calcOut(d)}
       if(ui.sheet.type==='goal'){const g=$('#gcoach');if(g)g.innerHTML=goalCoachPreview(d);if(AIX.goal&&AIX.goal.text){delete AIX.goal}}
+      if(ui.sheet.type==='wktime'){const g=$('#wtinfo');if(g)g.textContent=wtInfo(wtCalc(d))}
       if(ui.sheet.type==='bodygoal'){const g=$('#bgprev'),k=num(d.kg);if(AIX.body&&AIX.body.text)delete AIX.body;if(g)g.innerHTML=k>30&&bodyGoalPlan(k,num(d.bf))?bodyGoalHtml(bodyGoalPlan(k,num(d.bf)),k,num(d.bf)):'<p class="small muted" style="margin:0">Trag ein Wunschgewicht ein.</p>'}
       if(ui.sheet.type==='records'&&t.dataset.d==='q'){const l=$('#recl');if(l)l.innerHTML=recordsHtml(d.q,d.sort)}
       if(ui.sheet.type==='lib'&&t.dataset.d==='q'){const l=$('#liblist');if(l)l.innerHTML=libListHtml(d.q)}
