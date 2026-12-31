@@ -2,6 +2,13 @@
 
 Gym-App fürs Handy (früher „Gym Tracker“): Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Verlauf und Trainingsvergleich, Fortschritt, Körpermaße, Erholung und Schlaf, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Tages-Streak, Level mit Prestige, Quests, Abzeichen, Fortschrittsfotos und Farbwahl.
 
+Neu in 2.15.0: **Rang-Karten, schnelle KI, Updates ohne APK**
+- Rang-Aufstieg in einer Übung wird nach dem Training als Karte aufgedeckt; im Profil von Freunden werden die Ränge pro Übung verglichen.
+- KI deutlich schneller: schnelles Gemini-Modell mit Ersatzmodellen und Zeitlimit (gemessen 1–3 s statt 20–90 s).
+- Android lädt neue Web-Versionen von der PWA-Adresse und nutzt sie ab dem nächsten Start (`js/boot.js`, `ota.json`), mit Rückfall auf die eingebaute Version.
+- Übungen verschieben erst nach kurzem Gedrückthalten; Kraft-Meilensteine entfernt; Tagesziele oben auf Heute.
+- Über 30 neue Spind-Teile und 3 Sets, 5 neue Hamster-Outfits; der Hamster erscheint auch beim Essen, in der Erholung und manchmal groß.
+
 Neu in 2.14.0: **Schneller eintragen**
 
 - Im Satz stehen die Vorschläge (letztes Mal bzw. vorheriger Satz) grau im Feld. Drüber tippen ersetzt sie, ✓ übernimmt sie. Ein neues Gewicht im ersten Satz wandert als Vorschlag in die folgenden Sätze. Feld leeren holt den Vorschlag zurück.

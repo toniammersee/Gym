@@ -792,7 +792,7 @@ async function aiImg(file){
 async function aiCall(task,payload){
   if(!SY.auth){const x=new Error('auth');x.auth=true;throw x}
   let tk;try{tk=await fbToken()}catch(e){const x=new Error('auth');x.auth=true;throw x}
-  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),60000);let r;
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),50000);let r;
   try{r=await fetch(AI_URL,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+tk},body:JSON.stringify(Object.assign({task:task,lang:LANG},payload))})}
   catch(e){if(e&&e.name==='AbortError')throw new Error('Die KI hat zu lange gebraucht. Versuch es nochmal.');const x=new Error('offline');x.offline=true;throw x}finally{clearTimeout(to)}
   const j=await r.json().catch(()=>({}));

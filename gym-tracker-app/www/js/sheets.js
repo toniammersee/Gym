@@ -89,7 +89,7 @@ function sheetMore(s){
     const pg2=ui.setPage;
     if(!pg2)return hdr('Einstellungen')+'<div class="card setlist">'+PAGES.map(x=>'<button class="setlrow" data-act="set-page" data-v="'+x[0]+'"><span class="seti" aria-hidden="true">'+x[1]+'</span><span class="grow"><b>'+x[2]+'</b><small>'+x[3]+'</small></span><i aria-hidden="true">›</i></button>').join('')+'</div>'+
       (demo?'<section><button class="btn danger block" data-act="demo-remove" data-confirm="1">Beispieldaten entfernen</button></section>':'')+
-      '<button class="link small" data-act="whatsnew" style="align-self:center">Upcurve '+APP_VER+' · Was ist neu?</button>';
+      '<button class="link small" data-act="whatsnew" style="align-self:center">Upcurve '+APP_VER+' · Was ist neu?</button>'+otaLine();
     const P=PAGES.find(x=>x[0]===pg2)||PAGES[0];
     const stp=(act,v,lab,dn,up)=>'<span class="row" style="flex-wrap:nowrap;align-items:center"><button class="btn sm" data-act="'+act+'" data-n="-1" aria-label="'+dn+'">−</button><b style="min-width:64px;text-align:center">'+lab+'</b><button class="btn sm" data-act="'+act+'" data-n="1" aria-label="'+up+'">+</button></span>';
     let body='';
@@ -491,7 +491,7 @@ async function fbAuth(mode,email,pw){
   authSet(j);
 }
 function authSet(j){
-  SY.auth={uid:j.localId,email:j.email,idToken:j.idToken,refresh:j.refreshToken,exp:Date.now()+((+j.expiresIn||3600)-120)*1000};
+  SY.auth={uid:j.localId,email:j.email,idToken:j.idToken,refresh:j.refreshToken,exp:Date.now()+((+j.expiresIn||3600)-120)*1000};setTimeout(()=>{if(typeof vipCheck==='function')vipCheck()},0);
   SY.base={};SY.revs={};SY.first=true;syncSave();
 }
 /* Mit Google anmelden: Android nativ (Credential Manager), Web über Google Identity Services. Firebase per signInWithIdp */
@@ -527,6 +527,13 @@ async function googleSignIn(){
     await fbIdp('id_token='+encodeURIComponent(r.idToken));
   }else await googleWeb();
 }
+/* Updates ohne neue APK (siehe js/boot.js) */
+function otaLine(){
+  if(typeof window.otaCheck!=='function'||!window.Capacitor)return'';
+  return ui.otaNew?'<button class="btn primary block" data-act="ota-reload">⬇️ Update '+esc(ui.otaNew)+' ist geladen · Jetzt neu starten</button>':
+    '<button class="link small" data-act="ota-check" style="align-self:center">Nach Updates suchen</button>';
+}
+window.otaReady=function(v){ui.otaNew=v;toast('Update '+v+' geladen. Es gilt beim nächsten Start.');if(ui.sheet&&ui.sheet.type==='settings')renderSheets()};
 async function fbToken(){
   const a=SY.auth,c=syncCfg();if(!a)throw Object.assign(new Error('Nicht angemeldet'),{auth:true});
   if(a.idToken&&Date.now()<a.exp)return a.idToken;
