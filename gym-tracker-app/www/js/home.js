@@ -210,7 +210,7 @@ function bodyTodayCard(){
     '</div></section>';
 }
 /* ---------- Hamster-Begleiter (2.7) ---------- */
-const HAM_ST=[[1,'Flauschig'],[10,'Hantel-Neuling'],[20,'Stirnband-Profi'],[35,'Kraftpaket'],[50,'Bodybuilder']];
+const HAM_ST=[[1,'Flauschig'],[10,'Hantel-Neuling'],[20,'Stirnband-Profi'],[35,'Kraftpaket'],[50,'Bodybuilder'],[65,'Titan'],[80,'Legende']];
 function hamStage(lv){let s=0;HAM_ST.forEach((x,i)=>{if(lv>=x[0])s=i});return s}
 function hamName(){return(SET().hamName||'').trim()||'Hamsti'}
 function hamOn(){return SET().ham!==false}
@@ -238,7 +238,9 @@ function hamGoldNow(){return hamGoldDay(today())&&!(state.hamGold||[]).includes(
 function hamLook(){
   const s=dailyStreak(),last=state.workouts.filter(w=>!w.demo).reduce((a,w)=>w.day>a?w.day:a,'');
   const gap=last?Math.round((parseDay(today())-parseDay(last))/864e5):0;
-  return{glow:s.cur>=7,chub:gap>=7&&state.workouts.some(w=>!w.demo)};
+  /* 2.16 satt und rund beim Proteinziel, abends mit leerem Schälchen, wenn noch viel fehlt */
+  const pg=pGoal(),pr=pg>0?(dayIdx().prot[today()]||0):0,hh=new Date().getHours();
+  return{glow:s.cur>=7,chub:gap>=7&&state.workouts.some(w=>!w.demo),fed:pg>0&&pr>=pg,hungry:pg>0&&hh>=17&&pr<pg*0.6};
 }
 function hamOpts(){
   const V=COSV(),hol=hamHoliday(),gold=hamGoldNow();
@@ -256,6 +258,7 @@ function hamMood(){
   if(lw&&Date.now()-lw<2*36e5)return'tired';
   const gap=last?Math.round((parseDay(t)-parseDay(last))/864e5):99;
   if(gap>=4&&!s.todayOk&&ws.length)return'sad';
+  if(h>=23||h<5)return'sleep';
   if(h>=22||h<6)return'sleepy';
   return'happy';
 }
@@ -263,38 +266,45 @@ function hamSvg(st,mood,cls,o){
   o=o||hamOpts();
   const F=(HAM_FUR.find(f=>f[0]===o.fur)||HAM_FUR[0])[2],B=F[0],C=F[1],D=F[2],P=F[3],K='#2b1d14';
   const chub=o.chub?7:0;
-  let s='<svg class="ham '+(cls||'')+(o.glow||o.fur==='golden'?' hglow':'')+'" viewBox="0 0 120 120" aria-hidden="true"><g class="hb">';
+  const still=['sad','tired','love','sick','sleep','thumb','facepalm'].includes(mood);
+  let s='<svg class="ham '+(cls||'')+(o.glow||o.fur==='golden'||st>=6?' hglow':'')+'" viewBox="0 0 120 120" aria-hidden="true"><g class="hb">';
+  if(st>=6)s+='<ellipse cx="60" cy="70" rx="57" ry="50" fill="#ffd34d" opacity=".12"/><ellipse cx="60" cy="70" rx="49" ry="43" fill="#ffd34d" opacity=".1"/>';
+  /* Futterschälchen: leer, wenn er hungrig ist, voll, wenn das Proteinziel geschafft ist */
+  if(o.fed||o.hungry)s+='<path d="M3 103 h26 q-2 10 -13 10 q-11 0 -13 -10z" fill="#5b8def"/><path d="M3 103 h26" stroke="#3f6fd0" stroke-width="2" stroke-linecap="round"/>'+(o.fed?'<ellipse cx="11" cy="101" rx="3" ry="2" fill="#d9a25f"/><ellipse cx="17" cy="100" rx="3" ry="2" fill="#c4874a"/><ellipse cx="22" cy="101.5" rx="3" ry="2" fill="#d9a25f"/>':'');
   if(o.out==='cape')s+='<path d="M34 50 Q60 44 86 50 L98 108 Q60 116 22 108 Z" fill="#d8344a"/><path d="M34 50 Q60 44 86 50" stroke="#a0202f" stroke-width="3" fill="none"/>';
   s+='<ellipse cx="60" cy="113" rx="'+(30+st*2+chub)+'" ry="4.5" fill="#000" opacity=".22"/>';
   s+='<ellipse cx="46" cy="107" rx="9" ry="5" fill="'+P+'"/><ellipse cx="74" cy="107" rx="9" ry="5" fill="'+P+'"/>';
   const bw=30+st*2.2+chub;
   s+='<ellipse cx="60" cy="'+(81+chub/3)+'" rx="'+bw+'" ry="'+(28+chub/2)+'" fill="'+B+'"/>';
   if(st>=3&&!chub)s+='<ellipse cx="60" cy="74" rx="'+(bw+3)+'" ry="17" fill="'+B+'"/>';
-  s+='<ellipse cx="60" cy="'+(87+chub/3)+'" rx="'+(18+st+chub*1.4)+'" ry="'+(18+chub/2)+'" fill="'+C+'"/>';
+  const fb=o.fed&&!chub?5:0;
+  s+='<ellipse cx="60" cy="'+(87+chub/3)+'" rx="'+(18+st+chub*1.4+fb)+'" ry="'+(18+chub/2+fb*0.7)+'" fill="'+C+'"/>';
+  if(st>=5&&!chub)s+='<path d="M30 62 Q60 50 90 62 L84 70 Q60 62 36 70 Z" fill="'+B+'"/><path d="M40 66 q20 -7 40 0" stroke="'+D+'" stroke-width="1.4" fill="none" opacity=".5"/>';
   if(st>=4&&!chub)s+='<path d="M55 86 h4 M61 86 h4 M55 92 h4 M61 92 h4 M56 98 h3 M61 98 h3" stroke="'+D+'" stroke-width="1.6" stroke-linecap="round"/>';
   /* Arme */
-  const up=mood==='cheer',flex=(st>=2&&mood!=='sad'&&mood!=='tired'&&mood!=='love'&&mood!=='sick')||up,armsUp=[];
+  const up=mood==='cheer',flex=(st>=2&&!still)||up,armsUp=[];
   if(flex){
     const t=4+Math.max(st,1)*1.3,sx=60-bw+6;
-    const arm=m=>'<g'+(m?' transform="translate(120,0) scale(-1,1)"':'')+'><path d="M'+sx+' 78 Q'+(sx-14)+' 80 '+(sx-17)+' 70" stroke="'+B+'" stroke-width="'+(t*2)+'" stroke-linecap="round" fill="none"/><circle cx="'+(sx-9)+'" cy="'+(73-st*0.3)+'" r="'+(t*0.95+1)+'" fill="'+B+'"/><path d="M'+(sx-17)+' 70 L'+(sx-17)+' 56" stroke="'+B+'" stroke-width="'+(t*1.6)+'" stroke-linecap="round"/><circle cx="'+(sx-17)+'" cy="53" r="'+(4.5+st*0.6)+'" fill="'+P+'"/><path d="M'+(sx-10)+' 72 q3 -3 6 0" stroke="'+D+'" stroke-width="1.2" fill="none" opacity=".6"/></g>';
+    const arm=m=>'<g'+(m?' transform="translate(120,0) scale(-1,1)"':'')+'><path d="M'+sx+' 78 Q'+(sx-14)+' 80 '+(sx-17)+' 70" stroke="'+B+'" stroke-width="'+(t*2)+'" stroke-linecap="round" fill="none"/><circle cx="'+(sx-9)+'" cy="'+(73-st*0.3)+'" r="'+(t*0.95+1)+'" fill="'+B+'"/><path d="M'+(sx-17)+' 70 L'+(sx-17)+' 56" stroke="'+B+'" stroke-width="'+(t*1.6)+'" stroke-linecap="round"/><circle cx="'+(sx-17)+'" cy="53" r="'+(4.5+st*0.6)+'" fill="'+P+'"/><path d="M'+(sx-10)+' 72 q3 -3 6 0" stroke="'+D+'" stroke-width="1.2" fill="none" opacity=".6"/>'+(st>=5?'<path d="M'+(sx-12)+' 76 q-2 -4 1 -8 M'+(sx-18)+' 66 q2 -4 0 -8" stroke="'+D+'" stroke-width="1.1" fill="none" opacity=".55"/>':'')+'</g>';
     armsUp.push(arm(false),arm(true));
-  }else if(st>=1&&mood!=='sad'&&mood!=='love'&&mood!=='sick'){
+  }else if(st>=1&&!still){
     s+='<ellipse cx="44" cy="78" rx="5.5" ry="4.5" fill="'+P+'"/>';
     s+='<g class="hdb"><ellipse cx="'+(60+bw-4)+'" cy="84" rx="6.5" ry="9" fill="'+B+'"/><rect x="'+(60+bw-15)+'" y="93" width="24" height="3.4" rx="1.7" fill="#7b8794"/><rect x="'+(60+bw-18)+'" y="87.5" width="6" height="14" rx="2" fill="#4a5563"/><rect x="'+(60+bw+6)+'" y="87.5" width="6" height="14" rx="2" fill="#4a5563"/><circle cx="'+(60+bw-3)+'" cy="94.5" r="4.2" fill="'+P+'"/></g>';
   }else s+='<ellipse cx="49" cy="77" rx="5.5" ry="4.5" fill="'+P+'"/><ellipse cx="71" cy="77" rx="5.5" ry="4.5" fill="'+P+'"/>';
   s+=armsUp.join('');
   if(mood==='sick')s+='<path d="M14 92 Q60 70 106 92 L108 113 Q60 120 12 113 Z" fill="#7aa7e8"/><path d="M14 92 Q60 70 106 92" stroke="#fff" stroke-width="5" fill="none" opacity=".85"/><path d="M30 100 l8 8 M50 96 l8 8 M70 96 l8 8 M90 100 l6 6" stroke="#5a86c8" stroke-width="2.4" stroke-linecap="round"/>';
+  if(mood==='sleep')s+='<path d="M14 90 Q60 72 106 90 L108 113 Q60 120 12 113 Z" fill="#6c7bd8"/><path d="M14 90 Q60 72 106 90" stroke="#fff" stroke-width="5" fill="none" opacity=".8"/><circle cx="40" cy="102" r="2.4" fill="#fff" opacity=".6"/><circle cx="62" cy="98" r="2.4" fill="#fff" opacity=".6"/><circle cx="84" cy="103" r="2.4" fill="#fff" opacity=".6"/>';
   /* Kopf */
   s+='<circle cx="35" cy="24" r="10" fill="'+B+'"/><circle cx="35" cy="24" r="5.8" fill="#f4a6a6"/><circle cx="85" cy="24" r="10" fill="'+B+'"/><circle cx="85" cy="24" r="5.8" fill="#f4a6a6"/>';
   s+='<ellipse cx="60" cy="47" rx="'+(33+chub/2)+'" ry="28" fill="'+B+'"/><ellipse cx="60" cy="57" rx="'+(23+chub/2)+'" ry="16" fill="'+C+'"/>';
   s+='<path d="M54 22 q6 -6 12 0" stroke="'+D+'" stroke-width="2" fill="none" stroke-linecap="round" opacity=".55"/>';
-  if(st>=2&&!['cap','santa','witch','headband','ninja','viking','astro'].includes(o.out))s+='<path d="M28 35 q32 -12 64 0" stroke="#ef4f5f" stroke-width="6.5" fill="none" stroke-linecap="round"/><path d="M91 35 l9 -4 l-2 8 z M91 35 l8 6 l-8 1 z" fill="#ef4f5f"/><path d="M48 30.5 h24" stroke="#fff" stroke-width="1.4" opacity=".6" stroke-linecap="round"/>';
+  if(st>=2&&mood!=='sleep'&&!['cap','santa','witch','headband','ninja','viking','astro'].includes(o.out))s+='<path d="M28 35 q32 -12 64 0" stroke="#ef4f5f" stroke-width="6.5" fill="none" stroke-linecap="round"/><path d="M91 35 l9 -4 l-2 8 z M91 35 l8 6 l-8 1 z" fill="#ef4f5f"/><path d="M48 30.5 h24" stroke="#fff" stroke-width="1.4" opacity=".6" stroke-linecap="round"/>';
   /* Gesicht */
   const eyes='<g class="heye"><circle cx="47" cy="46" r="6" fill="'+K+'"/><circle cx="73" cy="46" r="6" fill="'+K+'"/><circle cx="49.2" cy="43.6" r="2.2" fill="#fff"/><circle cx="75.2" cy="43.6" r="2.2" fill="#fff"/><circle cx="45" cy="48.5" r="1" fill="#fff"/><circle cx="71" cy="48.5" r="1" fill="#fff"/></g>';
-  if(mood==='sleepy')s+='<path d="M41 47 q6 4 12 0 M67 47 q6 4 12 0" stroke="'+K+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+  if(mood==='sleepy'||mood==='sleep')s+='<path d="M41 47 q6 4 12 0 M67 47 q6 4 12 0" stroke="'+K+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
   else if(mood==='tired')s+='<path d="M41 46 h12 M67 46 h12" stroke="'+K+'" stroke-width="2.6" stroke-linecap="round"/><path d="M42 49 q5 3 10 0 M68 49 q5 3 10 0" stroke="'+K+'" stroke-width="1.4" fill="none" opacity=".5"/><path d="M88 30 q3 6 0 9 q-3 -3 0 -9z" fill="#7cc3ff" class="hsw"/><path d="M30 36 q2.5 5 0 7 q-2.5 -2 0 -7z" fill="#7cc3ff" class="hsw hsw2"/>';
   else if(mood==='sick')s+='<path d="M41 47 q6 3.5 12 0 M67 47 q6 3.5 12 0" stroke="'+K+'" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M42 44 h10 M68 44 h10" stroke="'+K+'" stroke-width="1.2" opacity=".35"/>';
-  else if(mood==='cheer'||mood==='love')s+='<path d="M41 48 q6 -7 12 0 M67 48 q6 -7 12 0" stroke="'+K+'" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+  else if(mood==='cheer'||mood==='love'||mood==='thumb')s+='<path d="M41 48 q6 -7 12 0 M67 48 q6 -7 12 0" stroke="'+K+'" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
   else{
     s+=eyes;
     if(mood==='sad')s+='<path d="M39 37 l11 3 M81 37 l-11 3" stroke="'+K+'" stroke-width="2" stroke-linecap="round"/><path d="M80 52 q2.5 5 0 7 q-2.5 -2 0 -7z" fill="#7cc3ff"/>';
@@ -306,10 +316,12 @@ function hamSvg(st,mood,cls,o){
   s+='<ellipse cx="60" cy="53.5" rx="'+(mood==='sick'?4.2:3.2)+'" ry="'+(mood==='sick'?3.2:2.3)+'" fill="'+(mood==='sick'?'#e2445a':'#e57b8a')+'"/>';
   if(mood==='sick')s+='<path d="M61 61 l17 -6" stroke="#e9eef3" stroke-width="3.4" stroke-linecap="round"/><circle cx="79.5" cy="54.5" r="2.8" fill="#ef4f5f"/><ellipse cx="60" cy="61" rx="3" ry="2.2" fill="'+K+'"/><rect x="45" y="19" width="30" height="10" rx="5" fill="#9fd3ff" opacity=".95"/><path d="M50 24 h20" stroke="#fff" stroke-width="1.4" opacity=".7" stroke-linecap="round"/>';
   if(mood==='sad')s+='<path d="M54 62 q6 -4.5 12 0" stroke="'+K+'" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+  else if(mood==='sleep')s+='<ellipse cx="60" cy="60.5" rx="2.4" ry="2.4" fill="'+K+'"/><text x="90" y="24" font-size="14" font-weight="800" fill="var(--accent)" class="hz">Z</text><text x="102" y="12" font-size="10" font-weight="800" fill="var(--accent)" class="hz hz2">z</text>';
+  else if(mood==='facepalm')s+='<path d="M54 62 h12" stroke="'+K+'" stroke-width="2" stroke-linecap="round"/>';
   else if(mood==='sleepy')s+='<ellipse cx="60" cy="60" rx="2.6" ry="2" fill="'+K+'"/><text x="92" y="20" font-size="11" font-weight="800" fill="var(--accent)" class="hz">z</text><text x="100" y="11" font-size="8" font-weight="800" fill="var(--accent)" class="hz hz2">z</text>';
   else if(mood==='tired')s+='<ellipse cx="60" cy="61" rx="3.4" ry="2.8" fill="'+K+'"/>';
   else if(mood==='angry')s+='<path d="M54 62 h12" stroke="'+K+'" stroke-width="2" stroke-linecap="round"/>';
-  else if(mood==='cheer')s+='<path d="M52 57.5 q8 10 16 0 z" fill="'+K+'"/><path d="M55 61 q5 3 10 0" fill="#e57b8a"/>';
+  else if(mood==='cheer'||mood==='thumb')s+='<path d="M52 57.5 q8 10 16 0 z" fill="'+K+'"/><path d="M55 61 q5 3 10 0" fill="#e57b8a"/>';
   else s+='<rect x="57.6" y="58.2" width="4.8" height="4.2" rx="1" fill="#fff"/><path d="M53.5 57 q3.25 3.6 6.5 0 q3.25 3.6 6.5 0" stroke="'+K+'" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
   if(mood==='love')s+='<g class="hht"><path d="M92 22 c0 -4 6 -4 6 0 c0 -4 6 -4 6 0 c0 4 -6 7 -6 9 c0 -2 -6 -5 -6 -9z" fill="#ff6b8b"/><path d="M14 30 c0 -3 4.5 -3 4.5 0 c0 -3 4.5 -3 4.5 0 c0 3 -4.5 5 -4.5 7 c0 -2 -4.5 -4 -4.5 -7z" fill="#ff6b8b"/></g>';
   if(st>=3&&!chub)s+='<path d="M46 79 q7 4.5 14 0 M60 79 q7 4.5 14 0" stroke="'+D+'" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
@@ -325,6 +337,9 @@ function hamSvg(st,mood,cls,o){
   if(o.out==='viking')s+='<path d="M30 30 Q30 6 60 6 Q90 6 90 30 Z" fill="#8a929c"/><path d="M30 30 h60" stroke="#5d646d" stroke-width="5"/><path d="M60 6 v24" stroke="#5d646d" stroke-width="3"/><path d="M31 24 Q16 18 14 2 Q24 12 34 14 Z M89 24 Q104 18 106 2 Q96 12 86 14 Z" fill="#f3ead8" stroke="#c9b98f" stroke-width="1.4"/>';
   if(o.out==='astro')s+='<circle cx="60" cy="42" r="42" fill="#bfe6ff" fill-opacity=".18" stroke="#e8eef6" stroke-width="4"/><path d="M34 22 Q42 12 54 10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>';
   if(o.out==='crown')s+='<path d="M40 22 L42 4 L51 14 L60 1 L69 14 L78 4 L80 22 Z" fill="#f5c542" stroke="#c9961c" stroke-width="1.4"/><circle cx="60" cy="15" r="2.6" fill="#ef4f5f"/><circle cx="48" cy="18" r="1.8" fill="#5ea8ff"/><circle cx="72" cy="18" r="1.8" fill="#5ea8ff"/>';
+  if(mood==='sleep'&&!['cap','santa','witch','party','crown','viking','astro'].includes(o.out))s+='<path d="M32 30 Q46 2 80 8 Q98 14 104 34 Q96 24 84 22 Q58 18 32 30Z" fill="#6c7bd8"/><path d="M30 31 Q60 17 88 24" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/><circle cx="104" cy="35" r="5" fill="#fff"/>';
+  if(mood==='thumb')s+='<path d="M'+(60+bw-6)+' 82 Q'+(60+bw+8)+' 76 '+(60+bw+9)+' 60" stroke="'+B+'" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="'+(60+bw+9)+'" cy="57" r="7.5" fill="'+P+'"/><rect x="'+(60+bw+6.5)+'" y="42" width="6" height="13" rx="3" fill="'+P+'"/><path d="M'+(60+bw+4)+' 56 h9 M'+(60+bw+4)+' 60 h9" stroke="'+D+'" stroke-width="1" opacity=".5"/>';
+  if(mood==='facepalm')s+='<path d="M'+(60-bw+8)+' 84 Q'+(60-bw-2)+' 66 46 52" stroke="'+B+'" stroke-width="10" stroke-linecap="round" fill="none"/><ellipse cx="56" cy="44" rx="17" ry="9.5" fill="'+P+'" transform="rotate(-8 56 44)"/><path d="M47 39 v9 M54 37 v10 M61 37 v10 M68 39 v8" stroke="'+D+'" stroke-width="1.1" opacity=".45" stroke-linecap="round"/><path d="M88 30 q3 6 0 9 q-3 -3 0 -9z" fill="#7cc3ff"/>';
   if(st>=4||o.glow||o.fur==='golden')s+='<path d="M98 30 l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2z" fill="#ffe27a" class="hsp"/>'+(o.glow||o.fur==='golden'?'<path d="M14 60 l1.5 -4 l1.5 4 l4 1.5 l-4 1.5 l-1.5 4 l-1.5 -4 l-4 -1.5z" fill="#ffe27a" class="hsp hsp2"/>':'');
   return s+'</g></svg>';
 }
@@ -336,6 +351,7 @@ function hamLines0(){
   const t=today(),I=dayIdx(),s=dailyStreak(),mood=hamMood(),h=new Date().getHours(),nm=SET().name,out=[];
   if(mood==='angry')return['Hey! Ich bin doch kein Knopf! 😤'];
   if(mood==='love')return['Hrrr … 🥰 Weiter so, genau da.'];
+  if(mood==='sleep')return['Zzz … 😴','Psst … er schläft. Und du solltest das auch. 🌙','Schlaf ist der beste Muskelaufbau. Gute Nacht! 💤'];
   if(mood==='sick')return['Gute Besserung! 🤒 Ich pass auf die Streak auf.','Viel schlafen, viel trinken. Training kann warten.','Wenn es dir besser geht, starten wir leicht. Mit etwa 70 % der Gewichte.'];
   if(hamGoldNow())return['✨ Psst … ich bin heute golden. Tipp mich an!'];
   const hol=hamHoliday();if(hol)out.push(hol.line);
@@ -344,6 +360,8 @@ function hamLines0(){
   if(mood==='sleepy')out.push('Gähn … Schlaf ist Muskelaufbau. Ab ins Bett! 😴','Ich träum schon von neuen Rekorden …');
   const L=hamLook();if(L.chub)out.push('Ich werd langsam pummelig … wir sollten mal wieder trainieren. 🍩');
   if(L.glow)out.push('Schau mal, wie mein Fell glänzt! Das macht deine Streak. ✨');
+  if(L.fed)out.push('Pappsatt! 🥜 Proteinziel geschafft, ich bin kugelrund.');
+  if(L.hungry)out.push('Mein Schälchen ist leer … 🥣 Noch '+fmt(Math.max(0,pGoal()-(I.prot[t]||0)))+' g Protein heute.');
   const tp=plannedTpl(t);if(tp&&!I.wd[t])out.push('Heute steht '+tp.name+' an. Ich mach mich schon warm! 💪');
   const miss=Math.max(0,pGoal()-(I.prot[t]||0));if(pGoal()>0&&miss>0&&h>=11)out.push('Noch '+fmt(miss)+' g Protein heute. Skyr oder Quark? 🥛');
   const w=(state.water[t]||0),wg=state.goals.water||3000;if(w<wg&&h>=10&&h<22)out.push('Trink mal was 💧 Noch '+fmt((wg-w)/1000,1)+' l bis zum Ziel.');
@@ -359,7 +377,8 @@ function hamCard(){
   if(!hamOn())return'';
   const x=xpInfo(),st=hamStage(x.lv),mood=hamMood(),L=hamLines();
   if(ui.hamI==null)ui.hamI=0;const line=L[ui.hamI%L.length];
-  return'<div class="hamc"><button class="hamc-h" data-act="ham-poke" data-ham="1" data-notr aria-label="'+esc(LANG==='en'?'Tap '+hamName():hamName()+' antippen')+'">'+hamSvg(st,mood,'big')+'</button><div class="hamc-b"><div class="hamb">'+esc(line)+'</div><span class="hamc-l"><button class="hamc-n" data-act="home-open"><span data-notr>'+esc(hamName())+'</span> · <span>🏠 Welt ›</span></button><button class="hamc-n hamc-ask" data-act="ai-chat">💬 Frag mich</button></span></div></div>';
+  const sp=stepsOn(today()),sg=stepGoal(),wh=sp>0?'<span class="hwheel'+(sp>=sg?' done':'')+'" style="--sp:'+(sp>=sg?0.9:r1(6-4.5*sp/sg))+'s" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="20" cy="20" r="3" fill="currentColor"/><path d="M20 3v34M3 20h34M8 8l24 24M32 8L8 32" stroke="currentColor" stroke-width="1.2" opacity=".7"/></svg></span>':'';
+  return'<div class="hamc"><button class="hamc-h" data-act="ham-poke" data-ham="1" data-notr aria-label="'+esc(LANG==='en'?'Tap '+hamName():hamName()+' antippen')+'">'+wh+hamSvg(st,mood,'big')+'</button><div class="hamc-b"><div class="hamb">'+esc(line)+'</div><span class="hamc-l"><button class="hamc-n" data-act="home-open"><span data-notr>'+esc(hamName())+'</span> · <span>🏠 Welt ›</span></button><button class="hamc-n hamc-ask" data-act="ai-chat">💬 Frag mich</button>'+(sp>0?'<span class="hamc-n hwh-t">🛞 '+fmt(sp)+' / '+fmt(sg)+' Schritte</span>':'')+'</span></div></div>';
 }
 function hamFurChips(cur,act){
   const ok=(state.hamGold||[]).length>0||VIP;
@@ -377,7 +396,7 @@ function hamSheet(d){
 }
 /* kleiner Hamster am Rand: guckt raus, wo er nicht stört */
 let hamT=0,hamScrollT=0;
-function hamKey(st,mood){const o=hamOpts();return st+'|'+mood+'|'+o.fur+'|'+o.out+'|'+o.glow+'|'+o.chub}
+function hamKey(st,mood){const o=hamOpts();return st+'|'+mood+'|'+o.fur+'|'+o.out+'|'+o.glow+'|'+o.chub+'|'+o.fed+'|'+o.hungry}
 function hamPeekPaint(){
   let el=document.getElementById('hampeek');
   /* nie zwei Hamster gleichzeitig: steht schon einer auf der Seite (Essen, Erholung, Training), bleibt der kleine am Rand weg */
@@ -449,7 +468,7 @@ function hamTrPaint(){
   if(!show){if(el)el.hidden=true;return}
   if(!el){el=document.createElement('div');el.id='hamtr';el.innerHTML='<button class="hamtr-h" data-act="ham-tr" data-ham="1"></button><span class="hamtrb"></span>';document.body.appendChild(el)}
   const st=hamStage(xpInfo().lv),mood=ui.hamMood&&ui.hamMood.until>Date.now()?ui.hamMood.m:'happy',k=hamKey(st,mood);
-  const b=el.querySelector('.hamtr-h');if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=hamSvg(st,mood,'')}
+  const b=el.querySelector('.hamtr-h');if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=hamSvg(st,mood,'')+'<span class="hrep" aria-hidden="true"><svg viewBox="0 0 40 14"><rect x="6" y="5.5" width="28" height="3" rx="1.5" fill="#9aa6b4"/><rect x="1" y="1" width="7" height="12" rx="2" fill="#4a5563"/><rect x="32" y="1" width="7" height="12" rx="2" fill="#4a5563"/></svg></span>'}
   b.setAttribute('aria-label',LANG==='en'?'Tap '+hamName():hamName()+' antippen');
   const rb=document.getElementById('restbar');
   let top=dock.offsetTop;if(rb&&!rb.hidden&&rb.offsetHeight)top=Math.min(top,rb.offsetTop);
@@ -464,11 +483,18 @@ function hamTrSay(txt,cls,ms){
 }
 function hamTrSet(ei,si,pr){
   if(!hamOn())return;
-  if(pr){hamFeel('cheer',2600,'NEUER REKORD! 🏆 Ich wusste es!');hamTrSay(null,'cheer');return}
+  if(pr){hamFeel('thumb',2600,'NEUER REKORD! 👍 Ich wusste es!');hamTrSay(null,'cheer');return}
+  {const s=state.active&&state.active.exercises[ei]&&state.active.exercises[ei].sets[si];hamReps(s?Math.round(num(s.reps)):0)}
   const e=state.active&&state.active.exercises[ei];const left=e?e.sets.filter(s=>!s.done).length:0;
   if(e&&left===1){hamTrSay('Letzter Satz! Alles raus! 🔥','lift');return}
   /* 2.12: keine allgemeinen Sprüche mehr nach jedem Satz, nur eine kleine Bewegung */
   hamTrSay(null,'lift');
+}
+/* 2.16 hebt seine Mini-Hantel so oft, wie du Wiederholungen gemacht hast */
+function hamReps(n){
+  const r=document.querySelector('#hamtr .hrep');if(!r||RM()||!(n>0))return;n=Math.min(n,15);
+  r.style.animation='none';void r.offsetWidth;r.style.animation='hrepUp .42s ease-in-out '+n;
+  clearTimeout(hamReps.t);hamReps.t=setTimeout(()=>{r.style.animation=''},n*420+60);
 }
 /* Hamster an weiteren Stellen: kleine Zeile mit Sprechblase, bei besonderen Momenten groß */
 function hamSay(mood,line,big){
@@ -493,13 +519,15 @@ function hamRec(r,sc){
   if(sc<50)return hamSay('tired','Dein Körper braucht Pause. Spazieren gehen zählt auch. 🚶');
   return hamSay('happy','Solide erholt. Normal trainieren passt.');
 }
-function hamSum(w,prs){
+function hamSum(w,prs,skip){
   if(!hamOn())return'';
   const t=wkVol(w)/1000,n=prs.length,st=hamStage(xpInfo().lv);
   const v=hamVerdict(w,prs),line=v.length?v.join(' '):(n?n+' '+(n===1?'Rekord':'Rekorde')+', ':'')+fmt(t,1)+' t bewegt. '+(wkSets(w)>=20?'Ich bin komplett platt! 😮‍💨':n?'Was für ein Tag! 🏆':'Gute Arbeit. Ich leg mich jetzt hin. 😴');
-  return'<div class="hamc hamsum"><span class="hamc-h">'+hamSvg(st,n?'cheer':'tired','big')+'</span><div class="hamc-b"><div class="hamb">'+esc(line)+'</div></div></div>';
+  const fp=!n&&skip>=3;
+  return'<div class="hamc hamsum"><span class="hamc-h">'+hamSvg(st,n?'thumb':fp?'facepalm':'tired','big')+'</span><div class="hamc-b"><div class="hamb">'+(fp?'<span>'+skip+' Sätze ausgelassen? 🤦 Nächstes Mal ziehen wir alle durch.</span> ':'')+'<span>'+esc(line)+'</span>'+'</div></div></div>';
 }
 function hamAct(act,el){
+  if((act==='ham-poke'||act==='ham-peek')&&!hamPressed&&hamMood()==='sleep'&&!hamGoldNow()){hamFeel('sleepy',3500,'Hm? … *gähn* … Es ist spät. Ab ins Bett! 😴');buzz(10);return true}
   if(act==='ham-poke'){if(hamPressed){hamPressed=false;return true}if(hamGoldCatch()||hamTap())return true;
     ui.hamI=(ui.hamI||0)+1;const c=document.querySelector('.hamc');if(c){const L=hamLines();c.querySelector('.hamb').textContent=L[ui.hamI%L.length];hamAnim('hop',600)}buzz(10);return true}
   if(act==='ham-peek'){if(hamPressed){hamPressed=false;return true}if(hamGoldCatch()||hamTap())return true;hamPeekSay();return true}
@@ -605,7 +633,7 @@ function homeParse(lh){const seg=String(lh||'').split(';').find(x=>x.slice(0,3)=
 function vHome(){
   const t=today(),nm=SET().name;
   return'<h2>'+(nm?(LANG==='en'?'Hi ':'Hallo ')+'<span data-notr>'+esc(nm)+'</span>':'Heute')+'</h2><p class="small muted lead">'+WDF[parseDay(t).getDay()]+', '+parseDay(t).getDate()+(LANG==='en'?' ':'. ')+MONF[parseDay(t).getMonth()]+'</p>'+
-    dqCard()+hamCard()+(comebackCard()||wkTalkCard()||hamNameCard()||coachCard())+invCards()+nextRow()+iosHint();
+    dqCard()+hamCard()+(comebackCard()||wkTalkCard()||wrapCard()||hamNameCard()||coachCard())+invCards()+nextRow()+iosHint();
 }
 function trainSeg(){return'<div class="seg" role="group" aria-label="Bereich">'+[['start','Training'],['verlauf','Verlauf'],['fort','Fortschritt']].map(t=>'<button data-act="train-tab" data-v="'+t[0]+'" aria-pressed="'+((ui.trainTab||'start')===t[0])+'">'+t[1]+'</button>').join('')+'</div>'}
 const noH2=h=>h.replace(/^<h2>[^<]*<\/h2>/,'');
@@ -648,8 +676,9 @@ async function imgDecode(file){
   const url=URL.createObjectURL(file);
   try{return await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=url})}finally{setTimeout(()=>URL.revokeObjectURL(url),5000)}
 }
-const APP_VER='2.15.1';
-const NEWS=[['2.15.1',[['🐹','Hamster-Sprechblasen repariert: Sie bleiben normal groß, verdecken keine Knöpfe mehr und verschwinden beim Scrollen. Und es ist immer nur ein Hamster zu sehen']]],
+const APP_VER='2.16.0';
+const NEWS=[['2.16.0',[['✨','Dein Jahresrückblick als Story zum Durchtippen, mit deinem Trainingstyp'],['🐹','Dein Hamster wird satt und rund, wenn du dein Proteinziel schaffst, und schaut abends in ein leeres Schälchen, wenn noch viel fehlt'],['🛞','Sein Laufrad dreht sich so schnell, wie du heute Schritte machst'],['🏋️','Im Training hebt er seine Mini-Hantel so oft, wie du Wiederholungen machst. Bei Rekorden gibt’s Daumen hoch, beim Schwänzen einen Facepalm'],['😴','Nachts schläft er mit Mütze und Decke, und ab Level 65 und 80 bekommt er zwei neue Stufen'],['📈','Projektion: Wohin dein Gewicht beim aktuellen Tempo geht, mit ehrlicher Einschätzung'],['🎯','Zielkörper: Wunschgewicht und Körperfett ergeben einen Plan mit Aufbau- und Diätphasen'],['🤖','KI-Fazit nach jedem Training, KI-Check für Ziele und ehrlicher Vergleich mit dir vor ein paar Monaten'],['👥','Gemeinsames Training zeigt die Sätze deines Partners live und ein Duell um das Volumen'],['📷','Freunde per QR-Code im Gym hinzufügen']]],
+  ['2.15.1',[['🐹','Hamster-Sprechblasen repariert: Sie bleiben normal groß, verdecken keine Knöpfe mehr und verschwinden beim Scrollen. Und es ist immer nur ein Hamster zu sehen']]],
   ['2.15.0',[['🃏','Steigst du in einer Übung im Rang auf, deckst du nach dem Training eine Rang-Karte auf'],['👥','Im Profil von Freunden siehst du jetzt eure Ränge pro Übung im Vergleich'],
   ['⚡','Die KI antwortet jetzt meist in 1 bis 3 Sekunden statt nach einer Ewigkeit'],['⬇️','Updates kommen in der Android-App jetzt auch ohne neue APK'],['✋','Übungen verschieben erst nach kurzem Gedrückthalten, kein versehentliches Ziehen mehr'],
   ['🎨','Über 30 neue Spind-Teile: Rahmen, Banner, Namensfarben, Auren, Effekte, Hamster-Outfits und 3 neue Sets'],['🐹','Dein Hamster taucht öfter auf, beim Essen, in der Erholung und manchmal ganz groß'],['🎯','Auf Heute stehen die Tagesziele jetzt ganz oben']]],
@@ -842,7 +871,7 @@ function vCompare(ws){
 function vProgress(){
   let h='<h2>Fortschritt</h2><div class="seg" role="group" aria-label="Bereich">'+[['kraft','Kraft'],['level','Level'],['koerper','Körper']].map(t=>'<button data-act="prog-tab" data-v="'+t[0]+'" aria-pressed="'+(ui.progTab===t[0])+'">'+t[1]+'</button>').join('')+'</div>';
   if(ui.progTab==='level')return h+levelSection()+questSection()+goalsSection()+duelSection()+rankSection()+streakSection();
-  if(ui.progTab==='koerper')return h+bodyWeightSection()+bfSection()+activitySection()+measuresSection()+photosSection();
+  if(ui.progTab==='koerper')return h+bodyWeightSection()+bodyGoalSection()+bfSection()+activitySection()+measuresSection()+photosSection();
   return h+kraftSection();
 }
 function levelSection0(){
@@ -851,6 +880,63 @@ function levelSection0(){
     '<div class="stats"><div class="stat"><b>'+fmt(x.week)+'</b><span>Punkte diese Woche</span></div><div class="stat"><b>'+x.streak+'</b><span>Wochen Serie</span></div><div class="stat"><b>'+state.workouts.length+'</b><span>Trainings</span></div></div>'+rankCard()+xpBreakdown()+'</section>';
 }
 function levelSection(){return levelSection0()+'<button class="btn block" data-act="week-share">📤 Meine Woche teilen</button>'}
+/* 2.16 Projektion: wohin führt der Trend der letzten 8 Wochen? */
+function bwTrend(){
+  const a=allKg();if(a.length<3)return null;const last=a[a.length-1];
+  const rec=a.filter(x=>x.day>=addDays(last.day,-56)).map(x=>({t:parseDay(x.day).getTime(),v:x.kg}));
+  if(rec.length<3||rec[rec.length-1].t-rec[0].t<6*864e5)return null;
+  const sl=slopePerDay(rec);return sl==null?null:{sl:sl,kg:last.kg};
+}
+function bwProjHtml(){
+  const T=bwTrend();if(!T)return'';
+  const wk=T.sl*7,pct=wk/T.kg*100,at=n=>T.kg+T.sl*n,mo=n=>new Date(Date.now()+n*864e5).toLocaleDateString(LOC,{month:'long'});
+  const g=state.goal;let v='';
+  if(Math.abs(pct)<0.1)v=g==='auf'?'Dein Gewicht steht. Für Muskelaufbau fehlen Kalorien: etwa 200 bis 300 kcal mehr am Tag.':g==='ab'?'Dein Gewicht steht. Zum Abnehmen fehlt ein Defizit: etwa 300 bis 500 kcal weniger am Tag.':'Stabil. Passt zum Ziel „Fit bleiben“.';
+  else if(g==='auf')v=pct<0?'Du nimmst ab, obwohl du aufbauen willst. Iss mehr.':pct>0.6?'Das ist schneller als nötig, ein Teil wird Fett. Ideal sind 0,25 bis 0,5 % pro Woche.':pct>=0.2?'Gutes Aufbautempo.':'Etwas langsam. 100 bis 200 kcal mehr am Tag würden helfen.';
+  else if(g==='ab')v=pct>0?'Du nimmst zu, obwohl du abnehmen willst. Zeit für ein kleines Defizit.':pct<-1.1?'Sehr schnell. Achte auf genug Protein, sonst geht Muskel mit.':pct<=-0.4?'Gutes Diättempo.':'Etwas langsam. Ein paar Schritte oder 150 kcal weniger am Tag helfen.';
+  else v=Math.abs(pct)>0.3?'Für „Fit bleiben“ bewegt sich dein Gewicht recht deutlich.':'Fast stabil, passt.';
+  return'<div class="card bwproj"><div class="label">Projektion aus den letzten 8 Wochen</div><div class="stats"><div class="stat"><b>'+(wk>0?'+':wk<0?'−':'±')+fmt(Math.abs(wk),2)+'</b><span>kg pro Woche</span></div><div class="stat"><b>'+fmt(at(28),1)+'</b><span>kg in 4 Wochen</span></div><div class="stat"><b>'+fmt(at(91),1)+'</b><span>kg im '+mo(91)+'</span></div></div><p class="small" style="margin:0">'+v+'</p></div>';
+}
+/* 2.16 Zielkörper: Wunschgewicht und Körperfett ergeben einen Zeitplan in Phasen */
+function bodyGoalPlan(tkg,tbf){
+  const kg=bwKg(today()),L=bfLog(),bf=L.length?L[L.length-1].v:null,man=SET().sex!=='w',out={kg:kg,bf:bf,ph:[],warn:''};
+  if(!(tkg>30)||!allKg().length)return null;
+  if(tbf>0&&tbf<(man?6:14))out.warn='So wenig Körperfett ist kaum dauerhaft zu halten. Realistischer sind '+(man?'10 bis 15':'18 bis 24')+' %.';
+  if(bf==null||!(tbf>0)){
+    const d=tkg-kg;if(Math.abs(d)<0.5){out.ph.push({k:'hold',w:0});return out}
+    out.ph.push(d<0?{k:'cut',w:Math.ceil(-d/(kg*0.006)),kg:d}:{k:'bulk',w:Math.ceil(d/(kg*0.0035)),kg:d});return out;
+  }
+  const lean0=kg*(1-bf/100),fat0=kg-lean0,tLean=tkg*(1-tbf/100),tFat=tkg-tLean,lg=tLean-lean0;
+  const bulkW=lg>0.5?Math.ceil(lg/0.7*4.35):0,fatAfter=fat0+(lg>0.5?lg:0),cutKg=Math.max(0,fatAfter-tFat),cutW=cutKg>0.5?Math.ceil(cutKg/(kg*0.0065)):0;
+  const cutFirst=bf>(man?18:28);
+  const B={k:'bulk',w:bulkW,kg:lg>0.5?lg*2:0},C={k:'cut',w:cutW,kg:-cutKg};
+  (cutFirst?[C,B]:[B,C]).forEach(p=>{if(p.w>0)out.ph.push(p)});
+  if(!out.ph.length)out.ph.push({k:'hold',w:0});
+  out.lean=lg;return out;
+}
+function bodyGoalSection(){
+  const tkg=num(state.settings.bwGoal),tbf=num(state.settings.bfGoal);
+  let h='<section><div class="sec-h"><h3>Zielkörper</h3><button class="link" data-act="bg-open">'+(tkg?'Ändern':'Festlegen')+'</button></div>';
+  if(!tkg)return h+'<p class="empty">Leg Wunschgewicht und Körperfett fest. Ich rechne dir aus, welche Phasen (Aufbau, Diät) du brauchst und wie lange das ehrlich dauert.</p></section>';
+  const P=bodyGoalPlan(tkg,tbf);if(!P)return h+'<p class="empty">Trag zuerst dein aktuelles Gewicht ein.</p></section>';
+  return h+'<div class="card stack">'+bodyGoalHtml(P,tkg,tbf)+'</div></section>';
+}
+function bodyGoalHtml(P,tkg,tbf){
+  const tot=P.ph.reduce((a,p)=>a+p.w,0),nm={bulk:['💪','Aufbau','+'],cut:['🔥','Diät','−'],hold:['⚖️','Halten','']};
+  let h='<div class="bgr"><div><small>jetzt</small><b>'+fmt(P.kg,1)+' kg'+(P.bf!=null?' · '+fmt(P.bf,1)+' %':'')+'</b></div><span>→</span><div><small>Ziel</small><b>'+fmt(tkg,1)+' kg'+(tbf?' · '+fmt(tbf,1)+' %':'')+'</b></div></div>';
+  h+=P.ph.map(p=>'<div class="bgp"><span>'+nm[p.k][0]+'</span><div class="grow"><b>'+nm[p.k][1]+'</b><small>'+(p.k==='hold'?'Du bist schon da. Halten und stärker werden.':'etwa '+p.w+' Wochen'+(p.kg?', '+nm[p.k][2]+fmt(Math.abs(p.kg),1)+' kg':''))+'</small></div></div>').join('');
+  if(tot>0)h+='<p class="small" style="margin:0">Realistisch erreichbar etwa <b>'+new Date(Date.now()+tot*7*864e5).toLocaleDateString(LOC,{month:'long',year:'numeric'})+'</b> ('+(tot>=9?fmt(tot/4.35,0)+' Monate':tot+' Wochen')+').</p>';
+  if(P.bf==null&&tbf)h+='<p class="small muted" style="margin:0">Für einen Plan mit Körperfett schätze zuerst deinen Körperfettanteil (unten).</p>';
+  if(P.warn)h+='<p class="small warn" style="margin:0">'+esc(P.warn)+'</p>';
+  return h+'<p class="small muted" style="margin:0">Grobe Rechnung: Muskelaufbau etwa 0,7 kg im Monat, Diät etwa 0,65 % des Gewichts pro Woche.</p>';
+}
+function bodyGoalSheet(d){
+  const tkg=num(d.kg),tbf=num(d.bf),P=tkg>30?bodyGoalPlan(tkg,tbf):null;
+  return hdr('Zielkörper')+'<div class="row"><label class="field grow"><span>Wunschgewicht (kg)</span><input class="in l" inputmode="decimal" data-d="kg" data-bg="1" value="'+esc(d.kg||'')+'" placeholder="z. B. 80"></label><label class="field grow"><span>Körperfett (%)</span><input class="in l" inputmode="decimal" data-d="bf" data-bg="1" value="'+esc(d.bf||'')+'" placeholder="z. B. 12"></label></div>'+
+    '<div id="bgprev" class="card stack">'+(P?bodyGoalHtml(P,tkg,tbf):'<p class="small muted" style="margin:0">Trag ein Wunschgewicht ein.</p>')+'</div>'+
+    aiBox('body','🤖 KI-Check: Ist das realistisch?','bg-ai')+
+    '<div class="row"><button class="btn primary grow" data-act="bg-save">Speichern</button>'+(state.settings.bwGoal?'<button class="btn danger" data-act="bg-del">Entfernen</button>':'')+'</div>';
+}
 function bodyWeightSection(){
   const a=allKg(),bw=a.map(r=>({t:parseDay(r.day).getTime(),v:r.kg}));
   let h='<section><div class="sec-h"><h3>Körpergewicht</h3><button class="link" data-act="bw-open">+ Gewicht</button></div>';
@@ -868,8 +954,9 @@ function bodyWeightSection(){
       else if((diff>0&&sl>=-0.005)||(diff<0&&sl<=0.005))fc=' Der aktuelle Trend geht noch nicht in Richtung Ziel.';
       else{const days=Math.round(Math.abs(diff)/Math.abs(sl));fc=days>900?' Beim aktuellen Tempo dauert es mehr als zwei Jahre.':' Prognose: etwa '+new Date(Date.now()+days*864e5).toLocaleDateString(LOC,{day:'numeric',month:'short',year:'numeric'})+' bei '+(sl>0?'+':'−')+fmt(Math.abs(sl)*7,2)+' kg pro Woche.'}
     }
-    h+='<p class="small muted" style="margin:0">Zielgewicht '+fmt(goal,1)+' kg: '+(Math.abs(diff)<0.3?'erreicht.':'noch '+fmt(Math.abs(diff),1)+' kg '+(diff>0?'abnehmen':'zunehmen')+'.')+fc+'</p>';
+    h+=bwProjHtml(true)+'<p class="small muted" style="margin:0">Zielgewicht '+fmt(goal,1)+' kg: '+(Math.abs(diff)<0.3?'erreicht.':'noch '+fmt(Math.abs(diff),1)+' kg '+(diff>0?'abnehmen':'zunehmen')+'.')+fc+'</p>';
   }
+  else h+=bwProjHtml(false);
   return h+'</section>';
 }
 /* 2.9 Ich gegen mich: heute verglichen mit vor 3, 6 oder 12 Monaten */
@@ -894,7 +981,8 @@ function meVsMe(){
   rows+=row('Trainings pro Woche',A.n,B.n,'',1,true)+row('Volumen pro Woche',A.vol/1000,B.vol/1000,'t',1,true)+row('Ø Protein am Tag',A.p,B.p,'g',0,true)+row('Körpergewicht',A.kg,B.kg,'kg',1,null);
   const better=ids.filter(id=>bestUntil(id,t)>bestUntil(id,then)*1.02).length;
   const verdict=better>=Math.max(1,Math.ceil(ids.length/2))?'Klar stärker als dein Ich von vor '+m+' Monaten. 💪':better?'Bei manchen Übungen stärker. Bleib bei den anderen dran.':'Kaum Steigerung. Zeit für einen neuen Reiz: mehr Wiederholungen, mehr Sätze oder eine Ersatzübung.';
-  return h+'<div class="card stack mvmc"><div class="mvm mvm-h"><span class="grow"></span><span class="mvm-a">vor '+m+' M</span><span class="mvm-ar"></span><b>heute</b><span class="mvm-d"></span></div>'+rows+'<p class="small" style="margin:4px 0 0">'+verdict+'</p></div></section>';
+  ui.mvmTxt='Vergleich heute mit vor '+m+' Monaten (vorher → heute): '+ids.map(id=>exById(id).name+' 1RM '+fmt(bestUntil(id,then),0)+' → '+fmt(bestUntil(id,t),0)+' kg').join(', ')+'; Trainings pro Woche '+fmt(A.n,1)+' → '+fmt(B.n,1)+'; Volumen pro Woche '+fmt(A.vol/1000,1)+' → '+fmt(B.vol/1000,1)+' t; Protein am Tag '+fmt(A.p,0)+' → '+fmt(B.p,0)+' g; Körpergewicht '+fmt(A.kg,1)+' → '+fmt(B.kg,1)+' kg.';
+  return h+'<div class="card stack mvmc"><div class="mvm mvm-h"><span class="grow"></span><span class="mvm-a">vor '+m+' M</span><span class="mvm-ar"></span><b>heute</b><span class="mvm-d"></span></div>'+rows+'<p class="small" style="margin:4px 0 0">'+verdict+'</p></div>'+aiBox('mvm'+m,'🤖 Ehrliche Einschätzung von '+esc(hamName()),'mvm-ai',' data-v="'+m+'"')+'</section>';
 }
 function kraftSection(){
   if(!state.workouts.length)return'<p class="empty">Sobald du Trainings gespeichert hast, siehst du hier Kraftentwicklung, Rekorde und Volumen.</p>';

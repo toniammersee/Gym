@@ -327,7 +327,7 @@ function srNow(){const o={};stdRows().forEach(r=>{o[r.name]=[r.lv,r1(r.e)]});ret
 var celT=0;
 function celebrateSoon(ms){clearTimeout(celT);celT=setTimeout(celebrate,ms==null?900:ms)}
 function celebrate(){
-  if(!state||document.getElementById('lvup')||document.getElementById('rkup'))return;
+  if(!state||document.getElementById('lvup')||document.getElementById('rkup')||document.getElementById('wrap'))return;
   const prev=seenGet(),now=seenNow();localStorage.setItem(SEEN_LS,JSON.stringify(now));
   if(!prev)return;
   /* Rang-Aufstieg in einer Übung: erst die Karte(n) aufdecken, danach der Rest */
@@ -639,7 +639,7 @@ function goalSheet(d){
   const cur=d.exId?(()=>{const s=sessionsFor(d.exId);return s.length?Math.max(...s.map(x=>x.e1)):0})():0;
   return hdr(d.id?'Ziel bearbeiten':'Neues Saisonziel')+'<label class="field"><span>Übung</span><select class="sel" data-d="exId"'+(d.id?' disabled':'')+'>'+ex.map(e=>'<option value="'+esc(e.id)+'"'+(e.id===d.exId?' selected':'')+'>'+esc(e.name)+'</option>').join('')+'</select></label>'+
     '<label class="field"><span>Zielgewicht (geschätztes 1RM in kg)</span><input class="in l" inputmode="decimal" data-d="kg" value="'+esc(d.kg)+'" placeholder="z. B. 100"></label>'+
-'<div id="gcoach" class="stack">'+goalCoachPreview(d)+'</div>'+
+'<div id="gcoach" class="stack">'+goalCoachPreview(d)+'</div>'+aiBox('goal','🤖 KI-Check: Ist das realistisch?','goal-ai')+
     '<label class="field"><span>Bis wann? (optional)</span><input class="in l" type="date" data-d="by" value="'+esc(d.by||'')+'"></label>'+
     '<div class="chips wrap">'+q.map(x=>'<button class="chip" data-act="goal-by" data-v="'+x[1]+'" aria-pressed="'+(d.by===x[1])+'">'+x[0]+'</button>').join('')+(d.by?'<button class="chip" data-act="goal-by" data-v="">Ohne Datum</button>':'')+'</div>'+
     '<p class="small muted" style="margin:0">Der Weg wird in vier Meilensteine geteilt (25, 50, 75 und 100 %). Jeder bringt Punkte. Mit Datum zeigt die App, ob du im Plan bist.</p>'+
@@ -853,7 +853,7 @@ function motAct(act,el){
 
 /* Trainingspartner: gemeinsames Training über Firebase (partner/{code}/m/{uid}) */
 const PT_LS='gt.partner',PTCH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const PT={code:'',me:null,others:{},timer:0,busy:false,err:'',seen:{}};
+const PT={code:'',me:null,others:{},timer:0,busy:false,err:'',seen:{},fresh:{}};
 try{const o=JSON.parse(localStorage.getItem(PT_LS)||'null');if(o&&o.code){PT.code=o.code;PT.me=o.me}}catch(e){}
 function ptSave(){try{localStorage.setItem(PT_LS,JSON.stringify(PT.code?{code:PT.code,me:PT.me}:null))}catch(e){}}
 function ptNewCode(){const a=new Uint32Array(8);crypto.getRandomValues(a);return Array.from(a,x=>PTCH[x%PTCH.length]).join('')}
@@ -886,6 +886,7 @@ async function ptPoll(){
       else{
         if(m.cheer>o.cheer)ptCheered(m.n);
         const nf=m.feed.filter(x=>!o.feed.includes(x));nf.forEach(x=>{if(/Rekord/.test(x))toast('🏆 '+m.n+': '+x)});
+        if(nf.some(x=>x[0]==='✓')){PT.fresh[id]=Date.now();buzz(8)}
         if(m.fin&&!o.fin)toast(m.n+' hat das Training beendet');
       }
     });
@@ -913,6 +914,7 @@ function ptStats(){
 }
 function partnerPush(pr){
   if(!PT.code||!PT.me)return;Object.assign(PT.me,ptStats());
+  if(PT.me.last)PT.me.feed.push('✓ '+PT.me.ex+' '+PT.me.last+' #'+PT.me.sets);
   if(pr){PT.me.prs++;PT.me.feed.push('Rekord '+pr.name+' '+fmt(pr.kg,2)+' × '+pr.reps)}
   ptWrite().then(ptPaint);
 }
@@ -926,8 +928,10 @@ function ptCheer(){if(!PT.me)return;PT.me.cheer++;buzz(20);ptWrite();const b=doc
 function partnerStrip(){
   if(!PT.code)return'';
   const os=Object.values(PT.others);
+  const sl=m=>{const L=m.feed.filter(x=>x[0]==='✓').slice(-3).reverse();return L.length?'<ul class="pt-sets">'+L.map((x,i)=>'<li'+(i===0&&Date.now()-(PT.fresh[m.id]||0)<5000?' class="new"':'')+'>'+esc(x.slice(2).replace(/ #\d+$/,''))+'</li>').join('')+'</ul>':''};
+  const me=PT.me||{},duel=os.length?(()=>{const o=os[0],a=+me.vol||0,b=+o.vol||0,p=a+b>0?a/(a+b)*100:50;return'<div class="pt-duel"><div class="pt-db"><i style="width:'+p+'%"></i></div><div class="pt-dl"><span>Du '+fmt(a/1000,2)+' t · '+(me.sets||0)+' Sätze</span><span>'+esc(o.n)+' '+fmt(b/1000,2)+' t · '+(o.sets||0)+' Sätze</span></div></div>'})():'';
   const body=os.length?os.map(m=>{const age=(Date.now()-m.ts)/1000;
-    return'<div class="pt-m"><div class="pt-av">'+esc(m.n.slice(0,1).toUpperCase())+'</div><div class="grow"><b>'+esc(m.n)+(m.fin?' · fertig':age>120?' · inaktiv':'')+'</b><small>'+(m.ex?esc(m.ex)+(m.last?' · '+esc(m.last):''):'wärmt sich auf')+'</small>'+(m.tpl?'<button class="link" data-act="pt-tpl" data-id="'+esc(m.id)+'">Übungen von '+esc(m.n)+' übernehmen</button>':'')+'<small>'+m.sets+' Sätze · '+fmt(m.vol/1000,1)+' t'+(m.prs?' · 🏆 '+m.prs:'')+'</small></div></div>'}).join('')
+    return'<div class="pt-m"><div class="pt-av">'+esc(m.n.slice(0,1).toUpperCase())+'</div><div class="grow"><b>'+esc(m.n)+(m.fin?' · fertig':age>120?' · inaktiv':'')+'</b><small>'+(m.ex?esc(m.ex)+(m.last?' · '+esc(m.last):''):'wärmt sich auf')+'</small>'+(m.tpl?'<button class="link" data-act="pt-tpl" data-id="'+esc(m.id)+'">Übungen von '+esc(m.n)+' übernehmen</button>':'')+sl(m)+'<small>'+m.sets+' Sätze · '+fmt(m.vol/1000,1)+' t'+(m.prs?' · 🏆 '+m.prs:'')+'</small></div></div>'}).join('')+duel
     :'<p class="small muted" style="margin:0">Warte auf deinen Partner. Code: <b class="pt-code">'+PT.code+'</b></p>';
   return'<div class="card pstrip" id="pstrip"><div class="pt-h"><span>👥 Trainingspartner</span>'+(PT.err?'<small class="warn">'+esc(PT.err)+'</small>':'<i class="pt-live" aria-hidden="true"></i>')+'</div>'+body+
     '<div class="row"><button class="btn sm grow" data-act="pt-cheer"'+(os.length?'':' disabled')+'>🔥 Anfeuern</button><button class="btn sm ghost" data-act="pt-open">Code</button></div></div>';
@@ -1093,11 +1097,13 @@ function friendsSection(){
     '<div class="card frl">'+frRows()+'</div>'+(SET().feed===false?'':frFeed())+
     (FRL().length?'':'<p class="small muted" style="margin:0">Noch keine Freunde. Tippe auf „Hinzufügen“ und schick deinen Code.</p>')+'</section>';
 }
+const FR_URL='https://toniammersee.github.io/Gym/#friend=';
+const frFromQr=t=>{const m=/#friend=([A-HJ-NP-Z2-9]{8})/.exec(String(t||''));return m?m[1]:''};
 function friendsSheet(d){
   let h=hdr('Freunde');
   if(!syncOn())return h+'<p class="small" style="margin:0">Für Freunde brauchst du ein Konto (Synchronisierung). Dein Freund braucht auch eins.</p><button class="btn primary" data-act="sync-open">Konto einrichten</button>';
   return h+'<div class="swrow"><div><b>Du erscheinst als</b><small class="muted" style="display:block">'+esc(SET().name||'noch kein Name')+'</small></div><button class="btn sm" data-act="prof-edit">Ändern</button></div>'+
-    '<div class="field"><span>Dein Freundescode</span><div class="pt-big">'+(SY.fcode||'…')+'</div><button class="btn" data-act="fr-copy"'+(SY.fcode?'':' disabled')+'>Code kopieren</button></div>'+
+    '<div class="field"><span>Dein Freundescode</span>'+(SY.fcode?'<div class="qrbox frqr">'+QR.svg(FR_URL+SY.fcode,'qr')+'<small class="muted">Im Gym einfach scannen lassen</small></div>':'')+'<div class="pt-big">'+(SY.fcode||'…')+'</div><div class="row"><button class="btn grow" data-act="fr-copy"'+(SY.fcode?'':' disabled')+'>Code kopieren</button><button class="btn grow" data-act="fr-scan">📷 Code scannen</button></div><video id="qrvid" class="qrvid" playsinline muted hidden></video></div>'+
     '<label class="field"><span>Code von einem Freund</span><div class="row" style="flex-wrap:nowrap"><input class="in l grow" data-d="code" value="'+esc(d.code||'')+'" placeholder="z. B. K7M2Q9XA" maxlength="9" autocapitalize="characters" autocomplete="off"><button class="btn primary" data-act="fr-add">Hinzufügen</button></div></label>'+
     (FR.err?'<p class="small warn" style="margin:0">'+esc(FR.err)+'</p>':'')+
     '<p class="small muted" style="margin:0">Dein Freund sieht dich danach automatisch auch. Geteilt werden nur Name, Level, Punkte, Streak, Trainings und Volumen dieser Woche und deine Bestwerte bei den großen Übungen.</p>';
@@ -1131,6 +1137,7 @@ async function frAct(act,el){
   switch(act){
     case'friends-open':ui.sheet={type:'friends',draft:{name:SET().name||'',code:''}};renderSheets();if(syncOn()&&!SY.fcode)frEnsureCode().then(()=>renderSheets()).catch(e=>{FR.err=String(e.message||e);renderSheets()});return true;
     case'fr-name':{const v=(ui.sheet.draft.name||'').trim().slice(0,24);state.settings.name=v;save();frPublish(true);toast('Name gespeichert');renderSheets();return true}
+    case'fr-scan':qrScan();return true;
     case'fr-copy':copyText(SY.fcode).then(ok=>toast(ok?'Code kopiert':'Kopieren nicht möglich'));return true;
     case'fr-add':{try{const P=await frAdd(ui.sheet.draft.code);ui.sheet.draft.code='';toast(P.n+' hinzugefügt');FR.err=''}catch(e){FR.err=String(e.message||e)}renderSheets();render();return true}
     case'fr-rk':ui.rkv=el.dataset.v;render();break;
@@ -1346,6 +1353,48 @@ async function chatSend(q){
   d.busy=false;if(ui.sheet&&ui.sheet.draft===d){renderSheets();chatScroll()}
 }
 function chatScroll(){setTimeout(()=>{const s=document.querySelector('#sheet .sheet')||document.getElementById('sheet'),c=document.getElementById('aichat');if(c&&c.lastElementChild)c.lastElementChild.scrollIntoView({block:'end',behavior:RM()?'auto':'smooth'})},40)}
+/* 2.16 KI-Einzelantworten über den Coach-Chat (zählen wie eine Frage): Satz nach dem Training, Ziel-Check, Vergleich mit dir früher */
+const AIX={};
+async function aiOne(key,prompt,after){
+  const o=AIX[key]=AIX[key]||{};if(o.busy)return null;o.busy=true;o.err='';if(after)after();
+  try{const r=await aiCall('chat',{messages:[{r:'u',t:prompt}],ctx:aiCtx(),ham:hamName()});o.text=String(r.text||'').trim().slice(0,1500)}
+  catch(e){o.err=aiErrTxt(e);o.text=''}
+  o.busy=false;if(after)after();return o.text||null;
+}
+function aiBox(key,label,act,attr){
+  const o=AIX[key]||{},h=hamSvg(hamStage(xpInfo().lv),'happy','',hamOpts());
+  if(o.busy)return'<div class="aim a aibox"><span class="aim-h">'+h+'</span><div class="hamb aityp"><i></i><i></i><i></i></div></div>';
+  if(o.text)return'<div class="aim a aibox"><span class="aim-h">'+h+'</span><div class="hamb" data-notr>'+chatTxt(o.text)+'</div></div>';
+  return(o.err?'<p class="small aierr" style="margin:0">'+esc(o.err)+'</p>':'')+'<button class="btn block aibtn" data-act="'+act+'"'+(attr||'')+'>'+label+'</button>';
+}
+const aiRe=()=>{if(ui.sheet)renderSheets();else render()};
+function goalAiPrompt(d){
+  const ex=exById(d.exId)||{},s=sessionsFor(d.exId),cur=s.length?Math.max(...s.map(x=>x.e1)):0;
+  return'Ist mein Kraftziel realistisch? '+(ex.name||'Übung')+': '+fmt(num(d.kg))+' kg geschätztes 1RM'+(d.by?' bis '+d.by:' (ohne Datum)')+'. Mein bisher bestes geschätztes 1RM: '+fmt(cur,1)+' kg. Antworte ehrlich in 2 bis 4 Sätzen: realistisch, ambitioniert oder unrealistisch, ein realistischeres Datum oder Gewicht, falls nötig, und ein konkreter Tipp.';
+}
+function bodyAiPrompt(d){
+  const P=bodyGoalPlan(num(d.kg),num(d.bf));
+  return'Ist mein Zielkörper realistisch? Jetzt '+fmt(P.kg,1)+' kg'+(P.bf!=null?' bei '+fmt(P.bf,1)+' % Körperfett':'')+', Ziel '+fmt(num(d.kg),1)+' kg'+(num(d.bf)?' bei '+fmt(num(d.bf),1)+' %':'')+'. Die App plant: '+P.ph.map(p=>p.k==='bulk'?'Aufbau '+p.w+' Wochen':p.k==='cut'?'Diät '+p.w+' Wochen':'halten').join(', ')+'. Antworte ehrlich in 2 bis 4 Sätzen: Passt der Plan, was würdest du anders machen, und ein konkreter Tipp für Training und Ernährung.';
+}
+function wsumStart(w){
+  if(!w||w.ai||!SY.auth||!syncCfg()||SET().aiSum===false)return;
+  const p='Fasse mein gerade beendetes Training vom '+w.day+' („'+(w.name||'Training')+'“) in genau einem ehrlichen Satz zusammen, höchstens 30 Wörter. Nenne eine konkrete Stärke und, wenn es eine gibt, eine Schwachstelle im Vergleich zu meinen letzten Trainings. Keine Aufzählung, keine Begrüßung.';
+  aiOne('w'+w.id,p,()=>{if(ui.sheet&&ui.sheet.type==='summary'&&ui.sheet.w===w)renderSheets()}).then(t=>{if(t){w.ai=t.slice(0,400);save();if(ui.sheet&&ui.sheet.type==='summary'&&ui.sheet.w===w)renderSheets()}});
+}
+function wsumHtml(w){
+  const o=AIX['w'+w.id]||{};
+  if(w.ai)return'<div class="card aisum"><small>🤖 KI-Fazit</small><p data-notr>'+esc(w.ai)+'</p></div>';
+  if(o.busy)return'<div class="card aisum"><small>🤖 KI-Fazit</small><div class="hamb aityp"><i></i><i></i><i></i></div></div>';
+  if(o.err)return'<div class="card aisum"><small>🤖 KI-Fazit</small><p class="small aierr" style="margin:0">'+esc(o.err)+'</p></div>';
+  return'';
+}
+function aiXAct(act,el){
+  const d=ui.sheet&&ui.sheet.draft;
+  if(act==='goal-ai'){if(aiNeedLogin())return true;if(!d||!(num(d.kg)>0)){toast('Trag ein Zielgewicht ein');return true}aiOne('goal',goalAiPrompt(d),aiRe);return true}
+  if(act==='bg-ai'){if(aiNeedLogin())return true;if(!d||!(num(d.kg)>30)){toast('Trag ein Wunschgewicht ein');return true}aiOne('body',bodyAiPrompt(d),aiRe);return true}
+  if(act==='mvm-ai'){if(aiNeedLogin())return true;const m=el.dataset.v;aiOne('mvm'+m,'Vergleiche mich ehrlich mit mir vor '+m+' Monaten. '+(ui.mvmTxt||'')+' Antworte in 3 bis 5 Sätzen: Was ist klar besser geworden, was nicht, woran liegt es vermutlich und was soll ich in den nächsten 4 Wochen konkret ändern?',aiRe);return true}
+  return false;
+}
 function chatAct(act,el){
   if(act==='ai-chat'){if(aiNeedLogin())return true;ui.sheet={type:'aichat',draft:{q:''}};renderSheets();chatScroll();return true}
   const d=ui.sheet&&ui.sheet.type==='aichat'&&ui.sheet.draft;if(!d)return false;

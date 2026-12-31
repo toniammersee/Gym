@@ -2,6 +2,13 @@
 
 Gym-App fürs Handy (früher „Gym Tracker“): Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Verlauf und Trainingsvergleich, Fortschritt, Körpermaße, Erholung und Schlaf, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Tages-Streak, Level mit Prestige, Quests, Abzeichen, Fortschrittsfotos und Farbwahl.
 
+Neu in 2.16.0: **Jahresrückblick, Zielkörper, lebendiger Hamster**
+- Jahresrückblick als Story zum Durchtippen (mit Trainingstyp), als Karte auf Heute vom 15.12. bis 15.1.
+- Gewichts-Projektion aus den letzten 8 Wochen mit ehrlicher Einschätzung; Zielkörper (Wunschgewicht + KFA) mit Aufbau- und Diätphasen
+- Hamster: satt und rund bei Proteinziel, leeres Schälchen abends, Laufrad nach Schritten, Mini-Hantel im Takt der Wiederholungen, Daumen hoch bei Rekorden, Facepalm beim Auslassen/Abbrechen, schläft nachts, neue Stufen Titan (Level 65) und Legende (Level 80)
+- KI: Fazit in einem Satz nach jedem Training (abschaltbar, zählt als eine Anfrage), KI-Check für Ziele und Zielkörper, ehrlicher Vergleich mit dir vor 3 Monaten
+- Gemeinsames Training mit Live-Sätzen des Partners und Volumen-Duell; Freunde per QR-Code hinzufügen
+
 Neu in 2.15.1: Hamster-Sprechblasen bleiben normal groß und lassen Klicks durch, verschwinden beim Scrollen, großer Auftritt höchstens alle 3 Minuten; nie zwei Hamster gleichzeitig.
 
 Neu in 2.15.0: **Rang-Karten, schnelle KI, Updates ohne APK**

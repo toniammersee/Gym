@@ -217,9 +217,10 @@ function summaryHtml(s){
     const before=levelOf(x.total-row.pts-PRS().base);
     const up=x.lv>before,an=s.anim!==true;s.anim=true;
     b+='<div class="card pts'+(up?' lvup':'')+'"><div><b class="cnt"'+(an?' data-count="'+row.pts+'">+0':'>+'+row.pts)+'</b><small>'+(row.pr?row.pr+' Rekord'+(row.pr>1?'e':''):'Training abgeschlossen')+'</small></div><div class="r"><b>Level '+x.lv+'</b><small>'+(up?'Neues Level erreicht':fmt(x.hi-x.total)+' bis Level '+(x.lv+1))+'</small></div><div class="track xpbar"><i style="width:'+(an&&!up?(s.pct0||0):x.pct)+'%"'+(an&&!up?' data-grow="'+x.pct.toFixed(1)+'"':'')+'></i></div></div>';
-    b+=hamSum(w,s.prs||[]);
+    b+=hamSum(w,s.prs||[],s.skip||0)+wsumHtml(w);
     if(s.qd&&s.qd.length)b+='<div class="card qdone">'+s.qd.map((q,i)=>'<div class="quest done pop" style="animation-delay:'+(0.6+i*0.2)+'s"><span class="qchk">✓</span><div class="grow"><small>Ziel erreicht</small><b>'+esc(q.t)+'</b></div><span class="qxp">+'+q.xp+'</span></div>').join('')+'</div>';
   }
+  if(!s.fresh&&w.ai)b+=wsumHtml(w);
   if(s.fresh){b+=(s.prs.length?'<div class="card" style="display:flex;flex-direction:column;gap:6px"><b>Neue Bestwerte</b>'+s.prs.map(p=>'<div class="pr"><span class="pill good">Rekord</span><span>'+esc(p.name)+': '+(p.bw?'+':'')+fmt(p.kg,2)+' × '+p.reps+' (≈ '+fmt(p.e,1)+' kg 1RM)</span></div>').join('')+'</div>':'')}
   b+='<section><h3>Trainierte Muskeln</h3><div class="card">'+bodyFig(figWorkout(w),'trainierte Muskeln')+muscleChips(w)+'<p class="small muted" style="margin:0">Kräftige Farbe: Hauptmuskel. Blasse Farbe: arbeitet nebenbei mit.</p></div></section>';
   const nx=nextSessionHtml(w);
@@ -1000,12 +1001,67 @@ function yearHtml(d){
     (Y.mus.length?'<div class="meal"><div class="grow"><b>Meist trainiert</b></div><div class="r"><b>'+esc(Y.mus.join(', '))+'</b></div></div>':'')+
     (R.kg0&&R.kg1&&R.kg0!==R.kg1?'<div class="meal"><div class="grow"><b>Körpergewicht</b></div><div class="r"><b>'+fmt(R.kg0,1)+' → '+fmt(R.kg1,1)+' kg</b></div></div>':'')+'</div></section>'+
     (R.prn.length?'<section><div class="label">Rekorde des Jahres</div><div class="card">'+R.prn.slice(-8).reverse().map(x=>'<div class="meal"><div class="grow small">'+esc(x)+'</div></div>').join('')+'</div></section>':'')+
-    '<button class="btn primary block" data-act="year-share">Als Bild teilen</button>';
+    '<div class="row"><button class="btn primary grow" data-act="wrap-open" data-y="'+d.y+'">▶ Als Story ansehen</button><button class="btn grow" data-act="year-share">Als Bild teilen</button></div>';
   return h;
 }
 function yearText(y){
   const Y=yearData(y),R=Y.R;
   return['Mein Trainingsjahr '+y,'Trainings: '+Y.n,'Sätze: '+fmt(R.sets),'Volumen: '+fmt(R.vol/1000,1)+' t','Trainingszeit: '+fmt(R.min/60,0)+' h','Rekorde: '+R.pr,'Punkte: '+fmt(R.pts),Y.fav?'Lieblingsübung: '+Y.fav:'',Y.bm?'Stärkster Monat: '+Y.bm:'','Längste Serie: '+Y.streak+' Wochen'].filter(Boolean).join('\n');
+}
+
+/* 2.16 Jahresrückblick als Story zum Durchtippen */
+function wrapSlides(y){
+  const Y=yearData(y),R=Y.R;if(!Y.n)return[];
+  const ws=state.workouts.filter(w=>w.day.slice(0,4)===String(y)&&dOk(w)),n=ws.length;
+  const hrs=ws.filter(w=>w.start).map(w=>new Date(w.start).getHours()),early=hrs.filter(h=>h<9).length,late=hrs.filter(h=>h>=20).length,we=ws.filter(w=>[0,6].includes(parseDay(w.day).getDay())).length;
+  const top=Y.mus[0]||'',legs=['Quadrizeps','Beinbeuger','Gesäß','Waden'].reduce((a,k)=>a+(Y.ld[k]||0),0),all=Object.values(Y.ld).reduce((a,b)=>a+b,0)||1;
+  let ty=['💪','Allrounder','Du trainierst alles, ohne Lieblinge. Sehr erwachsen.'];
+  if(n>=150)ty=['🤖','Die Maschine',n+' Trainings. Ruhetage kennst du vom Hörensagen.'];
+  else if(early>=n*0.4)ty=['🌅','Frühaufsteher','Die meisten deiner Trainings waren vor 9 Uhr fertig, während andere noch schliefen.'];
+  else if(late>=n*0.4)ty=['🌙','Nachteule','Dein Gym hat abends Licht, weil du da bist.'];
+  else if(we>=n*0.45)ty=['🏖️','Wochenend-Krieger','Samstag und Sonntag gehören dem Eisen.'];
+  else if(legs/all>=0.35)ty=['🦵','Beintag-Held','Du hast den Beintag nicht geschwänzt. Respekt.'];
+  else if(top==='Brust')ty=['🏋️','Bankdrück-Fan','Brust war dein Lieblingsmuskel. International Chest Day jeden Tag.'];
+  else if(top==='Rücken')ty=['🦍','Rücken wie ein Schrank','Du hast mehr gezogen als gedrückt. Deine Haltung dankt es dir.'];
+  const meals=state.meals.filter(m=>m.day.slice(0,4)===String(y)&&!m.demo),pd={};meals.forEach(m=>{pd[m.day]=(pd[m.day]||0)+(m.p||0)});const pdays=Object.keys(pd).length,pavg=pdays?Object.values(pd).reduce((a,b)=>a+b,0)/pdays:0;
+  const t=R.vol/1000,cars=R.vol/1500,ele=R.vol/6000;
+  const S=[];
+  S.push({c:'w0',e:'✨',k:'Dein Jahr',b:String(y),s:'Tippe rechts für weiter, links für zurück.',m:'cheer'});
+  S.push({c:'w1',e:'🏋️',k:'Du warst',b:String(n),u:n===1?'Mal trainieren':'Mal trainieren',s:'Das sind '+fmt(R.min/60,0)+' Stunden und '+fmt(R.sets)+' Sätze.',m:'happy'});
+  S.push({c:'w2',e:'🐘',k:'Insgesamt bewegt',b:fmt(t,t<100?1:0),u:'Tonnen',s:ele>=1?'So schwer wie '+fmt(ele,0)+' '+(Math.round(ele)===1?'Elefant':'Elefanten')+(cars>=2?' oder '+fmt(cars,0)+' Autos':'')+'.':'Jedes Kilo zählt.',m:'tired'});
+  if(Y.fav)S.push({c:'w3',e:'❤️',k:'Deine Lieblingsübung',b:Y.fav,small:1,s:Y.favN+' Trainings lang immer dabei.',m:'love'});
+  if(R.pr)S.push({c:'w4',e:'🏆',k:'Neue Rekorde',b:String(R.pr),s:R.prn.slice(-3).reverse().join(' · '),m:'thumb'});
+  if(Y.bm)S.push({c:'w5',e:'📅',k:'Dein stärkster Monat',b:Y.bm,small:1,s:Y.bmN+' Trainings'+(Y.bd?'. Lieblingstag: '+Y.bd+'.':'.'),m:'happy'});
+  S.push({c:'w6',e:'🔥',k:'Längste Serie',b:String(Y.streak),u:Y.streak===1?'Woche':'Wochen am Stück',s:Y.streak>=8?'Konstanz schlägt Motivation. Du hast es bewiesen.':'Nächstes Jahr knacken wir das.',m:'cheer'});
+  if(pdays>=14)S.push({c:'w7',e:'🥩',k:'Im Schnitt pro Tag',b:fmt(pavg,0),u:'g Protein',s:'An '+pdays+' Tagen eingetragen. '+(pavg>=pGoal()*0.9?'Stark.':'Da geht noch was.'),m:pavg>=pGoal()*0.9?'cheer':'happy'});
+  if(R.kg0&&R.kg1&&Math.abs(R.kg1-R.kg0)>=0.5)S.push({c:'w8',e:'⚖️',k:'Körpergewicht',b:(R.kg1>R.kg0?'+':'−')+fmt(Math.abs(R.kg1-R.kg0),1),u:'kg',s:fmt(R.kg0,1)+' → '+fmt(R.kg1,1)+' kg',m:'happy'});
+  S.push({c:'w9',e:ty[0],k:'Dein Trainingstyp',b:ty[1],small:1,s:ty[2],m:'cheer'});
+  S.push({c:'w10',e:'🎉',k:hamName()+' sagt',b:'Weiter so in '+(y+1)+'!',small:1,s:n+' Trainings · '+fmt(t,1)+' t · '+R.pr+' Rekorde',m:'cheer',end:1});
+  return S;
+}
+const WR={y:0,i:0,S:[],t:0};
+function wrapOpen(y){
+  WR.S=wrapSlides(y);if(!WR.S.length){toast('Für '+y+' gibt es keine Trainings');return}
+  WR.y=y;WR.i=0;state.settings.wrapSeen=y;save();
+  let o=document.getElementById('wrap');if(!o){o=document.createElement('div');o.id='wrap';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o)}
+  wrapPaint();
+}
+function wrapPaint(){
+  const o=document.getElementById('wrap');if(!o)return;const S=WR.S[WR.i],st=hamStage(xpInfo().lv);
+  o.className='wr-'+S.c;
+  o.innerHTML='<div class="wr-bars">'+WR.S.map((x,i)=>'<i class="'+(i<WR.i?'done':i===WR.i?'cur':'')+'"></i>').join('')+'</div><button class="wr-x" data-act="wrap-close" aria-label="Schließen">×</button>'+
+    '<div class="wr-s"><div class="wr-e">'+S.e+'</div><div class="wr-k">'+esc(S.k)+'</div><div class="wr-b'+(S.small?' sm':'')+'" data-notr>'+esc(S.b)+'</div>'+(S.u?'<div class="wr-u">'+esc(S.u)+'</div>':'')+(S.s?'<p class="wr-t">'+esc(S.s)+'</p>':'')+
+    '<div class="wr-h">'+hamSvg(st,S.m,'big')+'</div>'+(S.end?'<div class="wr-btns"><button class="btn primary" data-act="year-share" data-y="'+WR.y+'">Als Bild teilen</button><button class="btn" data-act="wrap-close">Fertig</button></div>':'')+'</div>'+
+    '<button class="wr-prev" data-act="wrap-prev" aria-label="Zurück"></button><button class="wr-next" data-act="wrap-next" aria-label="Weiter"></button>';
+  clearTimeout(WR.t);if(!S.end&&!RM())WR.t=setTimeout(()=>wrapGo(1),6500);
+  if(S.m==='cheer'&&WR.i>0&&!RM()&&typeof fxRain==='function')fxRain(18,'');
+}
+function wrapGo(d){const n=WR.i+d;if(n<0)return;if(n>=WR.S.length){wrapClose();return}WR.i=n;buzz(6);wrapPaint()}
+function wrapClose(){clearTimeout(WR.t);const o=document.getElementById('wrap');if(o)o.remove();render()}
+function wrapCard(){
+  const n=new Date(),m=n.getMonth(),d=n.getDate(),y=m===11&&d>=15?n.getFullYear():m===0&&d<=15?n.getFullYear()-1:0;
+  if(!y||+SET().wrapSeen===y||!state.workouts.some(w=>w.day.slice(0,4)===String(y)&&dOk(w)))return'';
+  return'<button class="card wrapc" data-act="wrap-open" data-y="'+y+'"><span>✨</span><div class="grow"><b>Dein Jahr '+y+' ist da</b><small>Dein Rückblick als Story, mit Trainingstyp</small></div><span class="chev">›</span></button>';
 }
 
 function tplSum(t){const n=Math.max(1,Math.round(num(t.portions))||1),s=t.items.reduce((a,m)=>({kcal:a.kcal+m.kcal,p:a.p+m.p,c:a.c+m.c,f:a.f+m.f}),{kcal:0,p:0,c:0,f:0});return{kcal:s.kcal/n,p:s.p/n,c:s.c/n,f:s.f/n}}
@@ -1125,7 +1181,7 @@ function planFromShort(c){
 /* QR einlesen: Android-Scanner, sonst Kamera im Browser */
 let qrStream=null,qrTimer=null;
 function qrStop(){clearInterval(qrTimer);qrTimer=null;if(qrStream){qrStream.getTracks().forEach(t=>t.stop());qrStream=null}const v=$('#qrvid');if(v)v.hidden=true}
-function qrGot(txt){qrStop();const o=planFromShort(txt)||tplFromCode(txt);if(!o){toast('Das ist kein Upcurve-Plan');return}ui.sheet={type:'tplimp',draft:{code:'',prev:o}};renderSheets()}
+function qrGot(txt){qrStop();const fc=frFromQr(txt);if(fc){ui.sheet={type:'friends',draft:{code:fc}};renderSheets();if(syncOn())frAct('fr-add',null);return}const o=planFromShort(txt)||tplFromCode(txt);if(!o){toast('Das ist kein Upcurve-Plan');return}ui.sheet={type:'tplimp',draft:{code:'',prev:o}};renderSheets()}
 async function qrScan(){
   const C=CAP(),BS=C&&C.BarcodeScanner;
   if(BS){try{const r=await BS.scan();const c=r&&r.barcodes&&r.barcodes[0]&&r.barcodes[0].rawValue;if(c)qrGot(c);else toast('Kein Code erkannt')}catch(e){if(!/cancel/i.test(String(e&&e.message||e))){try{await BS.installGoogleBarcodeScannerModule()}catch(_){}toast('Der Scanner wird eingerichtet. Versuche es gleich noch einmal.')}}return}

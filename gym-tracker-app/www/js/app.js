@@ -138,15 +138,15 @@ function finishWorkout(){
   const a=state.active;
   const done=a.exercises.map(e=>{const uni=!!exById(e.exId).uni;const o={exId:e.exId,sets:e.sets.filter(s=>s.done&&num(s.reps)>0).map(s=>{const l=Math.round(num(s.reps));if(uni){const r=Math.round(num(s.repsR))||l;return Object.assign({kg:num(s.kg),reps:Math.min(l,r),l:l,r:r},s.t?{t:s.t}:{})}return Object.assign({kg:num(s.kg),reps:l},s.t?{t:s.t}:{})})};if(e.ss)o.ss=e.ss;if(e.note&&e.note.trim())o.note=e.note.trim();return o}).filter(e=>e.sets.length);
   if(!done.length){state.active=null;save();wake(false);hideRest();render();toast('Keine Sätze abgehakt, nichts gespeichert');return}
-  const prs=prsFor(done,state.workouts);
+  const prs=prsFor(done,state.workouts),skip=a.exercises.reduce((n,e)=>n+e.sets.filter(s=>!s.done&&s.t!=='w').length,0);
   const w={id:uid(),day:ymd(a.start),start:a.start,end:Date.now(),name:(a.name||'Training').trim()||'Training',templateId:a.templateId,exercises:done};
   if(a.note&&a.note.trim())w.note=a.note.trim();
   const x0=xpInfo(),lv0=x0.lv,q0=dayQuests(today()).filter(q=>q.done).map(q=>q.id);
   state.workouts.push(w);state.workouts.sort((x,y)=>x.start-y.start);
   state.active=null;save();wake(false);hideRest();
   XPC=null;DXC=null;const qd=dayQuests(today()).filter(q=>q.done&&!q0.includes(q.id));
-  ui.sheet={type:'summary',w:w,prs:prs,fresh:true,lv0:lv0,pct0:x0.pct,qd:qd};render();animSummary();sfx('done');if(prs.length)setTimeout(()=>fxRain(50,cosEq('fxpr')),300);
-  hcSync({force:true});
+  ui.sheet={type:'summary',w:w,prs:prs,skip:skip,fresh:true,lv0:lv0,pct0:x0.pct,qd:qd};render();animSummary();sfx('done');if(prs.length)setTimeout(()=>fxRain(50,cosEq('fxpr')),300);
+  hcSync({force:true});wsumStart(w);
   celebrateSoon(1500);if(typeof partnerFinish==='function')partnerFinish(w);
 }
 /* Pausen-Timer */
@@ -429,6 +429,7 @@ document.addEventListener('click',function(ev){
   if(act.startsWith('coach-')&&coachAct(act,el))return;
   if(act.startsWith('ah-')&&ahAct(act,el))return;
   if((act==='ai-chat'||act.startsWith('aic-'))&&chatAct(act,el))return;
+  if(aiXAct(act,el))return;
   if(act.startsWith('imp-')&&impAct(act,el))return;
   if((act.startsWith('caff-')&&caffAct(act,el))||(act.startsWith('xt-')&&xtAct(act,el)))return;
   if((act.startsWith('fd-')&&fdAct(act,el))||(act.startsWith('ai-')&&aiAct(act,el)))return;
@@ -454,7 +455,7 @@ document.addEventListener('click',function(ev){
     case'rm-ex':A.exercises.splice(i,1);save();render();break;
     case'add-ex':openPicker('active');break;
     case'finish':finishWorkout();break;
-    case'cancel-workout':state.active=null;if(PT.code)ptStop();save();wake(false);hideRest();render();break;
+    case'cancel-workout':{const had=state.active&&state.active.exercises.some(e=>e.sets.some(s=>s.done));state.active=null;if(PT.code)ptStop();save();wake(false);hideRest();render();if(had&&hamOn())setTimeout(()=>{hamPeekPaint();hamFeel('facepalm',3800,'Abgebrochen? 🤦 Morgen ziehen wir’s durch.')},350);break}
     case'rest-add':if(ui.rest&&!ui.rest.done){const n=+el.dataset.n,R=ui.rest;R.end+=n*1000;R.total=Math.max(15,R.total+n);R.cancelled=false;if(R.exId){if(A)A.exercises.forEach(x=>{if(x.exId===R.exId)x.rest=R.total});if(SET().remember!==false)state.exRest[R.exId]=R.total}save();restNotify(R.end);tick()}break;
     case'rest-skip':hideRest();break;
     case'pick-ex':addExercise(el.dataset.id);render();break;
@@ -525,7 +526,10 @@ document.addEventListener('click',function(ev){
       save();backList();render();toast('Übung gespeichert');break}
     case'ex-del':{const id=ui.sheet.draft.id;if(id&&!exUsed(id)){state.exercises=state.exercises.filter(x=>x.id!==id);save()}backList();render();break}
     case'fav':{const e=state.exercises.find(x=>x.id===el.dataset.id);if(e){if(e.fav)delete e.fav;else e.fav=true;save();renderSheets()}break}
-    case'goal-open':{const t=el.dataset.id&&state.targets.find(x=>x.id===el.dataset.id);if(t){ui.sheet={type:'goal',draft:{id:t.id,exId:t.exId,kg:String(t.kg),by:t.by||''}};renderSheets();break}const c=exCounts(),top=Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||state.exercises[0].id;ui.sheet={type:'goal',draft:{exId:top,kg:'',by:''}};renderSheets();break}
+    case'bg-open':delete AIX.body;ui.sheet={type:'bodygoal',draft:{kg:state.settings.bwGoal||'',bf:state.settings.bfGoal||''}};renderSheets();break;
+    case'bg-save':{const d=ui.sheet.draft,k=num(d.kg),b=num(d.bf);if(!(k>30&&k<300)){toast('Trag ein Wunschgewicht ein');return}if(d.bf&&!(b>=3&&b<=50)){toast('Körperfett zwischen 3 und 50 %');return}state.settings.bwGoal=k;if(b)state.settings.bfGoal=b;else delete state.settings.bfGoal;ui.sheet=null;save();render();toast('Zielkörper gespeichert');break}
+    case'bg-del':delete state.settings.bwGoal;delete state.settings.bfGoal;ui.sheet=null;save();render();break;
+    case'goal-open':{delete AIX.goal;const t=el.dataset.id&&state.targets.find(x=>x.id===el.dataset.id);if(t){ui.sheet={type:'goal',draft:{id:t.id,exId:t.exId,kg:String(t.kg),by:t.by||''}};renderSheets();break}const c=exCounts(),top=Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||state.exercises[0].id;ui.sheet={type:'goal',draft:{exId:top,kg:'',by:''}};renderSheets();break}
     case'goal-save':{const d=ui.sheet.draft,kg=num(d.kg);if(!(kg>0)){toast('Trag ein Zielgewicht ein');return}if(d.by&&d.by<=today()){toast('Das Datum muss in der Zukunft liegen');return}
       const ses=sessionsFor(d.exId),cur=ses.length?Math.max(...ses.map(x=>x.e1)):0;
       if(d.id){const t=state.targets.find(x=>x.id===d.id);if(t){t.kg=kg;if(d.by)t.by=d.by;else delete t.by;if(t.s0==null){t.s0=Math.round(Math.min(cur,kg*0.999)*10)/10;t.created=today()}}}
@@ -646,7 +650,11 @@ document.addEventListener('click',function(ev){
     case'rec-sort':ui.sheet.draft.sort=el.dataset.v;renderSheets();break;
     case'year-open':{const ys=state.workouts.map(w=>+w.day.slice(0,4));ui.sheet={type:'year',draft:{y:ys.includes(new Date().getFullYear())?new Date().getFullYear():(Math.max(...ys,new Date().getFullYear()))}};renderSheets();break}
     case'year-nav':ui.sheet.draft.y+=(+el.dataset.n);renderSheets();break;
-    case'year-share':openShareImg('year',ui.sheet.draft.y);break;
+    case'year-share':{const y=el.dataset.y?+el.dataset.y:ui.sheet.draft.y;if(document.getElementById('wrap'))wrapClose();openShareImg('year',y);break}
+    case'wrap-open':ui.sheet=null;renderSheets();wrapOpen(+el.dataset.y||new Date().getFullYear());break;
+    case'wrap-next':wrapGo(1);break;
+    case'wrap-prev':wrapGo(-1);break;
+    case'wrap-close':wrapClose();break;
     case'week-share':openShareImg('week');break;
     case'lib-open':ui.sheet={type:'lib',draft:{q:''}};renderSheets();break;
     case'ex-info':ui.sheet={type:'exinfo',draft:{id:el.dataset.id}};renderSheets();break;
@@ -804,7 +812,8 @@ document.addEventListener('input',function(ev){
       }
       if(ui.sheet.type==='goals'){const g=$('#goalcal');if(g)g.textContent='Die Makros ergeben '+fmt(4*num(d.p)+4*num(d.c)+9*num(d.f))+' kcal.'}
       if(ui.sheet.type==='calc'){const o=$('#calcout');if(o)o.innerHTML=calcOut(d)}
-      if(ui.sheet.type==='goal'){const g=$('#gcoach');if(g)g.innerHTML=goalCoachPreview(d)}
+      if(ui.sheet.type==='goal'){const g=$('#gcoach');if(g)g.innerHTML=goalCoachPreview(d);if(AIX.goal&&AIX.goal.text){delete AIX.goal}}
+      if(ui.sheet.type==='bodygoal'){const g=$('#bgprev'),k=num(d.kg);if(AIX.body&&AIX.body.text)delete AIX.body;if(g)g.innerHTML=k>30&&bodyGoalPlan(k,num(d.bf))?bodyGoalHtml(bodyGoalPlan(k,num(d.bf)),k,num(d.bf)):'<p class="small muted" style="margin:0">Trag ein Wunschgewicht ein.</p>'}
       if(ui.sheet.type==='records'&&t.dataset.d==='q'){const l=$('#recl');if(l)l.innerHTML=recordsHtml(d.q,d.sort)}
       if(ui.sheet.type==='lib'&&t.dataset.d==='q'){const l=$('#liblist');if(l)l.innerHTML=libListHtml(d.q)}
       if(ui.sheet.type==='exlist'&&t.dataset.d==='q'){const l=$('#exlist');if(l)l.innerHTML=exListHtml(d.q)}
@@ -858,6 +867,7 @@ document.addEventListener('change',function(ev){
   else if(k==='ci-kg'){recSet('kg',num(t.value)||'')}
 });
 function route(){
+  if((location.hash||'').indexOf('#friend=')===0){const fc=frFromQr(location.hash);history.replaceState(null,'','#home');ui.tab='home';render();ui.sheet={type:'friends',draft:{code:fc}};renderSheets();return}
   if((location.hash||'').indexOf('#plan=')===0){const o=planFromShort(location.hash);history.replaceState(null,'','#train');if(o){ui.tab='train';render();ui.sheet={type:'tplimp',draft:{code:'',prev:o}};renderSheets();return}}
   const h=(location.hash||'').replace('#','');
   const al=TAB_ALIAS[h];if(al){if(al[1])ui.trainTab=al[1];history.replaceState(null,'','#'+al[0]);}

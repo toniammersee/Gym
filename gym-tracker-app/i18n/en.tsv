@@ -3149,3 +3149,140 @@ Ich schaue nach einem Update …	Checking for an update …
 Max	Max
 Satztyp ändern, aktuell Arbeitssatz	Change set type, currently working set
 Hamster-Sprechblasen repariert: Sie bleiben normal groß, verdecken keine Knöpfe mehr und verschwinden beim Scrollen. Und es ist immer nur ein Hamster zu sehen	Hamster speech bubbles fixed: they stay normal size, no longer cover buttons and disappear when you scroll. And there’s only ever one hamster on screen
+# 2.16 Hamster, Zielkörper, Story, KI
+Dein Jahresrückblick als Story zum Durchtippen, mit deinem Trainingstyp	Your year in review as a story you tap through, with your training type
+Dein Hamster wird satt und rund, wenn du dein Proteinziel schaffst, und schaut abends in ein leeres Schälchen, wenn noch viel fehlt	Your hamster gets full and round when you hit your protein goal, and stares into an empty bowl in the evening when a lot is missing
+Sein Laufrad dreht sich so schnell, wie du heute Schritte machst	His wheel spins as fast as your steps today
+Im Training hebt er seine Mini-Hantel so oft, wie du Wiederholungen machst. Bei Rekorden gibt’s Daumen hoch, beim Schwänzen einen Facepalm	During workouts he lifts his mini dumbbell once per rep. Records get a thumbs up, skipping gets a facepalm
+Nachts schläft er mit Mütze und Decke, und ab Level # und # bekommt er zwei neue Stufen	At night he sleeps with a cap and blanket, and from level # and # he gets two new stages
+Projektion: Wohin dein Gewicht beim aktuellen Tempo geht, mit ehrlicher Einschätzung	Projection: where your weight is heading at the current pace, with an honest take
+Zielkörper: Wunschgewicht und Körperfett ergeben einen Plan mit Aufbau- und Diätphasen	Goal physique: target weight and body fat give you a plan with bulk and cut phases
+KI-Fazit nach jedem Training, KI-Check für Ziele und ehrlicher Vergleich mit dir vor ein paar Monaten	AI verdict after every workout, AI check for goals and an honest comparison with you a few months ago
+Gemeinsames Training zeigt die Sätze deines Partners live und ein Duell um das Volumen	Training together shows your partner’s sets live and a volume duel
+Freunde per QR-Code im Gym hinzufügen	Add friends at the gym with a QR code
+Zzz … 😴	Zzz … 😴
+Psst … er schläft. Und du solltest das auch. 🌙	Psst … he’s asleep. And you should be too. 🌙
+Schlaf ist der beste Muskelaufbau. Gute Nacht! 💤	Sleep is the best muscle builder. Good night! 💤
+Hm? … *gähn* … Es ist spät. Ab ins Bett! 😴	Hm? … *yawn* … It’s late. Off to bed! 😴
+Pappsatt! 🥜 Proteinziel geschafft, ich bin kugelrund.	Stuffed! 🥜 Protein goal done, I’m round as a ball.
+Mein Schälchen ist leer … 🥣 Noch # g Protein heute.	My bowl is empty … 🥣 # g protein left today.
+NEUER REKORD! 👍 Ich wusste es!	NEW RECORD! 👍 I knew it!
+Abgebrochen? 🤦 Morgen ziehen wir’s durch.	Cancelled? 🤦 Tomorrow we finish it.
+# Sätze ausgelassen? 🤦 Nächstes Mal ziehen wir alle durch.	# sets skipped? 🤦 Next time we do them all.
+Projektion aus den letzten # Wochen	Projection from the last # weeks
+kg pro Woche	kg per week
+kg in # Wochen	kg in # weeks
+kg im {}	kg in {}
+Dein Gewicht steht. Für Muskelaufbau fehlen Kalorien: etwa # bis # kcal mehr am Tag.	Your weight is flat. To build muscle you need more calories: about # to # kcal more per day.
+Dein Gewicht steht. Zum Abnehmen fehlt ein Defizit: etwa # bis # kcal weniger am Tag.	Your weight is flat. To lose fat you need a deficit: about # to # kcal less per day.
+Stabil. Passt zum Ziel „Fit bleiben“.	Stable. Fits your “stay fit” goal.
+Du nimmst ab, obwohl du aufbauen willst. Iss mehr.	You’re losing weight even though you want to build. Eat more.
+Das ist schneller als nötig, ein Teil wird Fett. Ideal sind # bis # % pro Woche.	That’s faster than needed, part of it will be fat. Ideal is # to # % per week.
+Gutes Aufbautempo.	Good bulking pace.
+Etwas langsam. # bis # kcal mehr am Tag würden helfen.	A bit slow. # to # kcal more per day would help.
+Du nimmst zu, obwohl du abnehmen willst. Zeit für ein kleines Defizit.	You’re gaining even though you want to lose. Time for a small deficit.
+Sehr schnell. Achte auf genug Protein, sonst geht Muskel mit.	Very fast. Get enough protein or you’ll lose muscle too.
+Gutes Diättempo.	Good cutting pace.
+Etwas langsam. Ein paar Schritte oder # kcal weniger am Tag helfen.	A bit slow. Some more steps or # kcal less per day will help.
+Für „Fit bleiben“ bewegt sich dein Gewicht recht deutlich.	For “stay fit” your weight is moving quite a lot.
+Fast stabil, passt.	Nearly stable, fine.
+Zielkörper	Goal physique
+Festlegen	Set
+Leg Wunschgewicht und Körperfett fest. Ich rechne dir aus, welche Phasen (Aufbau, Diät) du brauchst und wie lange das ehrlich dauert.	Set a target weight and body fat. I’ll work out which phases (bulk, cut) you need and how long it honestly takes.
+Trag zuerst dein aktuelles Gewicht ein.	Log your current weight first.
+Wunschgewicht (kg)	Target weight (kg)
+Körperfett (%)	Body fat (%)
+Trag ein Wunschgewicht ein.	Enter a target weight.
+🤖 KI-Check: Ist das realistisch?	🤖 AI check: is this realistic?
+Aufbau	Bulk
+Diät	Cut
+Halten	Maintain
+Du bist schon da. Halten und stärker werden.	You’re already there. Maintain and get stronger.
+etwa # Wochen	about # weeks
+etwa # Wochen, +# kg	about # weeks, +# kg
+etwa # Wochen, −# kg	about # weeks, −# kg
+Realistisch erreichbar etwa	Realistically reachable around
+(# Monate).	(# months).
+(# Wochen).	(# weeks).
+Für einen Plan mit Körperfett schätze zuerst deinen Körperfettanteil (unten).	For a plan with body fat, estimate your body fat first (below).
+So wenig Körperfett ist kaum dauerhaft zu halten. Realistischer sind # bis # %.	That little body fat is hard to keep long-term. # to # % is more realistic.
+Grobe Rechnung: Muskelaufbau etwa # kg im Monat, Diät etwa # % des Gewichts pro Woche.	Rough math: muscle gain about # kg per month, cutting about # % of body weight per week.
+Zielkörper gespeichert	Goal physique saved
+Körperfett zwischen # und # %	Body fat between # and # %
+Trag ein Wunschgewicht ein	Enter a target weight
+🤖 Ehrliche Einschätzung von {}	🤖 Honest take from {}
+🤖 KI-Fazit	🤖 AI verdict
+KI-Fazit nach dem Training	AI verdict after workouts
+Ein ehrlicher Satz zu jedem Training. Braucht ein Konto und zählt als eine KI-Anfrage.	One honest sentence about each workout. Needs an account and counts as one AI request.
+Im Gym einfach scannen lassen	Just let them scan it at the gym
+📷 Code scannen	📷 Scan code
+Du # t	You # t
+{} # t	{} # t
+Dein Jahr # ist da	Your year # is here
+Dein Rückblick als Story, mit Trainingstyp	Your review as a story, with your training type
+▶ Als Story ansehen	▶ Watch as story
+Dein Jahr	Your year
+Tippe rechts für weiter, links für zurück.	Tap right to continue, left to go back.
+Du warst	You worked out
+Mal trainieren	times
+Das sind # Stunden und # Sätze.	That’s # hours and # sets.
+Insgesamt bewegt	Total moved
+So schwer wie # Elefanten oder # Autos.	As heavy as # elephants or # cars.
+So schwer wie # Elefanten.	As heavy as # elephants.
+So schwer wie # Elefant.	As heavy as # elephant.
+So schwer wie # Elefant oder # Autos.	As heavy as # elephant or # cars.
+Jedes Kilo zählt.	Every kilo counts.
+Deine Lieblingsübung	Your favorite exercise
+# Trainings lang immer dabei.	Part of # workouts.
+Neue Rekorde	New records
+Dein stärkster Monat	Your strongest month
+# Trainings. Lieblingstag: {}.	# workouts. Favorite day: {}.
+Wochen am Stück	weeks in a row
+Konstanz schlägt Motivation. Du hast es bewiesen.	Consistency beats motivation. You proved it.
+Nächstes Jahr knacken wir das.	Next year we’ll beat that.
+Im Schnitt pro Tag	On average per day
+An # Tagen eingetragen. Stark.	Logged on # days. Strong.
+An # Tagen eingetragen. Da geht noch was.	Logged on # days. There’s room for more.
+Dein Trainingstyp	Your training type
+Allrounder	All-rounder
+Du trainierst alles, ohne Lieblinge. Sehr erwachsen.	You train everything, no favorites. Very grown-up.
+Die Maschine	The Machine
+# Trainings. Ruhetage kennst du vom Hörensagen.	# workouts. You only know rest days from hearsay.
+Frühaufsteher	Early bird
+Die meisten deiner Trainings waren vor # Uhr fertig, während andere noch schliefen.	Most of your workouts were done before # am, while others were still asleep.
+Nachteule	Night owl
+Dein Gym hat abends Licht, weil du da bist.	Your gym keeps the lights on at night because you’re there.
+Wochenend-Krieger	Weekend warrior
+Samstag und Sonntag gehören dem Eisen.	Saturday and Sunday belong to the iron.
+Beintag-Held	Leg day hero
+Du hast den Beintag nicht geschwänzt. Respekt.	You didn’t skip leg day. Respect.
+Bankdrück-Fan	Bench press fan
+Brust war dein Lieblingsmuskel. International Chest Day jeden Tag.	Chest was your favorite muscle. International Chest Day every day.
+Rücken wie ein Schrank	Back like a wardrobe
+Du hast mehr gezogen als gedrückt. Deine Haltung dankt es dir.	You pulled more than you pushed. Your posture thanks you.
+{} sagt	{} says
+Weiter so in #!	Keep it up in #!
+# t	# t
+Für # gibt es keine Trainings	No workouts in #
+👥 Trainingspartner	👥 Training partner
+🔥 Anfeuern	🔥 Cheer
+# Autos	# cars
+Highlights	Highlights
+Burpees	Burpees
+Superman	Superman
+System	System
+Bronze = Anfänger	Bronze = beginner
+Silber = Geübt	Silver = novice
+Gold = Fortgeschritten	Gold = intermediate
+Platin = Stark	Platinum = strong
+Diamant = Elite	Diamond = elite
+Verlauf #RM # bis # kg	History #RM # to # kg
+Geschätztes #RM, letzte # Trainings: # → # kg	Estimated #RM, last # workouts: # → # kg
+Dein Hamster meldet sich jetzt von selbst: Trainingstag, was abends noch fehlt, Streak in Gefahr und ein Mini-Training nach einer Pause	Your hamster now speaks up on his own: training days, what’s still missing in the evening, streak in danger and a mini workout after a break
+Im Training sagt er vor jedem Satz, was letztes Mal ging und ab wie vielen Wiederholungen es ein Rekord ist	During workouts he tells you before each set what you did last time and how many reps make a record
+Ehrliches Urteil nach dem Training, Wochenbesprechung am Sonntag und Hinweis, wenn eine Übung feststeckt	Honest verdict after the workout, weekly review on Sunday and a heads-up when an exercise is stuck
+Ohne Training verstaubt sein Zimmer, und er erinnert dich, was du vor einem Jahr geschafft hast	Without training his room gets dusty, and he reminds you what you did a year ago
+Ziel-Coach: setz dir ein Ziel wie # kg Bankdrücken. Dein Hamster sagt ehrlich, ob das Datum passt, und gibt dir für jedes Training eine Vorgabe	Goal coach: set a goal like # kg bench press. Your hamster tells you honestly if the date works and gives you a target for every workout
+Dezente Sounds beim Abhaken, bei Rekorden und am Trainingsende. Einstellbar unter App: Leise, Normal oder Aus	Subtle sounds when checking off sets, on records and at the end of a workout. Set it under App: quiet, normal or off
+Import aus Strong, Hevy und Liftoff (CSV oder Text), mit Umrechnung von Pfund in kg	Import from Strong, Hevy and Liftoff (CSV or text), converting pounds to kg
+Volumen # % unter dem letzten „{}“. Bei Müdigkeit ist das okay. Sonst peile nächstes Mal wieder die alten Sätze an.	Volume # % below the last “{}”. Fine if you’re tired. Otherwise aim for the old sets next time.

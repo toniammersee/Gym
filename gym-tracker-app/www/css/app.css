@@ -1448,3 +1448,72 @@ body.exsort #hamtr,body.exsort .rest{display:none}
 #hampeek.big .hpb{bottom:104px}
 #hampeek .hpb{pointer-events:none;max-width:min(230px,calc(100vw - 40px))}
 @media (prefers-reduced-motion:reduce){.hamin.big .ham,#hampeek.big .ham{animation:none}}
+/* 2.16 Hamster: Laufrad, Hantel im Takt */
+.hamc-h{position:relative}
+.hamc-h .ham{position:relative;z-index:1}
+.hwheel{position:absolute;left:-10px;bottom:2px;width:50px;height:50px;color:var(--muted);opacity:.75;z-index:0}
+.hwheel.done{color:var(--accent);opacity:1}
+.hwheel svg{width:100%;height:100%;animation:spin var(--sp,4s) linear infinite}
+.hwh-t{opacity:.8}
+#hamtr .hamtr-h{position:relative}
+#hamtr .hrep{position:absolute;left:50%;top:-4px;width:26px;margin-left:-13px;opacity:0;pointer-events:none}
+@keyframes hrepUp{0%{opacity:1;transform:translateY(10px)}50%{opacity:1;transform:translateY(-6px)}100%{opacity:1;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){.hwheel svg{animation:none}}
+/* 2.16 Live-Sätze, Freundes-QR, KI-Boxen, Zielkörper */
+.pt-sets{list-style:none;margin:4px 0;padding:0;display:flex;flex-direction:column;gap:2px;font-size:13px}
+.pt-sets li{color:var(--muted)}
+.pt-sets li:first-child{color:var(--fg);font-weight:600}
+.pt-sets li.new{animation:ptNew 1.2s ease-out}
+@keyframes ptNew{0%{background:color-mix(in srgb,var(--accent) 35%,transparent);transform:translateX(-4px)}100%{background:transparent;transform:none}}
+.pt-duel{margin-top:8px}
+.pt-db{height:8px;border-radius:5px;background:color-mix(in srgb,#ff9a3c 70%,var(--surface));overflow:hidden}
+.pt-db i{display:block;height:100%;background:var(--accent);transition:width .6s}
+.pt-dl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:3px;gap:8px}
+.frqr{margin-bottom:8px}
+.frqr .qr{width:170px;height:170px}
+.aibox{margin:0}
+.aibtn{margin:0}
+.aisum{display:flex;flex-direction:column;gap:4px}
+.aisum small{color:var(--muted);font-weight:600}
+.aisum p{margin:0;line-height:1.4}
+.bwproj .stats{margin:6px 0}
+.bgr{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.bgr small{display:block;color:var(--muted)}
+.bgr span{color:var(--muted);font-size:20px}
+.bgp{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--fg) 5%,transparent)}
+.bgp>span{font-size:22px}
+.bgp small{display:block;color:var(--muted)}
+/* 2.16 Jahresrückblick als Story */
+#wrap{position:fixed;inset:0;z-index:90;color:#fff;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(160deg,#3b1d8f,#11092e);transition:background .5s}
+#wrap.wr-w1{background:linear-gradient(160deg,#ff5d73,#5b1240)}
+#wrap.wr-w2{background:linear-gradient(160deg,#1fa37a,#062b24)}
+#wrap.wr-w3{background:linear-gradient(160deg,#ff7aa8,#4b0f3a)}
+#wrap.wr-w4{background:linear-gradient(160deg,#f5b72b,#5a3500)}
+#wrap.wr-w5{background:linear-gradient(160deg,#3f8cff,#0b1d4a)}
+#wrap.wr-w6{background:linear-gradient(160deg,#ff8a3c,#4a1600)}
+#wrap.wr-w7{background:linear-gradient(160deg,#c0392b,#2a0606)}
+#wrap.wr-w8{background:linear-gradient(160deg,#16a3b8,#03252c)}
+#wrap.wr-w9{background:linear-gradient(160deg,#b57bff,#24104a)}
+#wrap.wr-w10{background:linear-gradient(160deg,#ffcf4d,#7a2f00)}
+.wr-bars{display:flex;gap:4px;padding:calc(env(safe-area-inset-top) + 10px) 12px 0}
+.wr-bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden;position:relative}
+.wr-bars i.done{background:#fff}
+.wr-bars i.cur::after{content:"";position:absolute;inset:0;background:#fff;transform-origin:left;animation:wrBar 6.5s linear forwards}
+@keyframes wrBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.wr-x{position:absolute;top:calc(env(safe-area-inset-top) + 18px);right:10px;z-index:3;background:none;border:0;color:#fff;font-size:30px;width:44px;height:44px}
+.wr-s{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:6px;animation:wrIn .55s cubic-bezier(.2,1.2,.4,1)}
+@keyframes wrIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+.wr-e{font-size:46px}
+.wr-k{font-size:16px;opacity:.85;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.wr-b{font-family:"Barlow Condensed",system-ui,sans-serif;font-weight:800;font-size:96px;line-height:1;letter-spacing:-.01em}
+.wr-b.sm{font-size:48px;line-height:1.05}
+.wr-u{font-size:20px;font-weight:700;opacity:.9}
+.wr-t{max-width:320px;margin:8px 0 0;font-size:16px;line-height:1.4;opacity:.9}
+.wr-h .ham{width:130px;height:130px;margin-top:10px}
+.wr-btns{position:relative;z-index:3;display:flex;gap:10px;margin-top:12px}
+.wr-prev,.wr-next{position:absolute;top:60px;bottom:0;background:none;border:0;z-index:2}
+.wr-prev{left:0;width:30%}.wr-next{right:0;width:70%}
+#wrap.wr-w10 .wr-next{bottom:140px}
+.wrapc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:#fff;border:0;background:linear-gradient(120deg,#7b3fe4,#ff5d73)}
+.wrapc>span:first-child{font-size:26px}.wrapc small{display:block;opacity:.85}.wrapc .chev{font-size:22px}
+@media (prefers-reduced-motion:reduce){.wr-s{animation:none}.wr-bars i.cur::after{animation:none;transform:scaleX(1)}}
