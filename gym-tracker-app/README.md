@@ -2,6 +2,8 @@
 
 Gym-App fürs Handy (früher „Gym Tracker“): Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Verlauf und Trainingsvergleich, Fortschritt, Körpermaße, Erholung und Schlaf, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Tages-Streak, Level mit Prestige, Quests, Abzeichen, Fortschrittsfotos und Farbwahl.
 
+Neu in 2.15.1: Hamster-Sprechblasen bleiben normal groß und lassen Klicks durch, verschwinden beim Scrollen, großer Auftritt höchstens alle 3 Minuten; nie zwei Hamster gleichzeitig.
+
 Neu in 2.15.0: **Rang-Karten, schnelle KI, Updates ohne APK**
 - Rang-Aufstieg in einer Übung wird nach dem Training als Karte aufgedeckt; im Profil von Freunden werden die Ränge pro Übung verglichen.
 - KI deutlich schneller: schnelles Gemini-Modell mit Ersatzmodellen und Zeitlimit (gemessen 1–3 s statt 20–90 s).

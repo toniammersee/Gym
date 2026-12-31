@@ -369,7 +369,7 @@ function rankReveal(ups,done){
       '</div></button>'+
       '<button class="btn primary rk-next" data-act="rk-next" hidden>'+(i<ups.length-1?'Nächste Karte':'Weiter')+'</button></div>';
     o._t=setTimeout(()=>rankFlip(),RM()?50:1400)};
-  o._show=show;o._next=()=>{clearTimeout(o._t);i++;if(i<ups.length)show();else{o.remove();if(done)setTimeout(done,250)}};
+  o._show=show;o._next=()=>{clearTimeout(o._t);i++;if(i<ups.length)show();else{o.remove();hamPeekPaint();if(done)setTimeout(done,250)}};
   show();
 }
 function rankFlip(){const o=document.getElementById('rkup');if(!o||o.classList.contains('open'))return;clearTimeout(o._t);
@@ -841,7 +841,7 @@ function motAct(act,el){
     case'cos-title':{const t=titleList().find(x=>x[0]===el.dataset.v);if(!t||!t[2])return true;state.settings.cos=Object.assign({},COSV(),{title:el.dataset.v});save();render();return true}
     case'rk-flip':{rankFlip();return true}
     case'rk-next':{const o=document.getElementById('rkup');if(o&&o._next)o._next();return true}
-    case'lvup-close':{const o=document.getElementById('lvup');if(o)o.remove();return true}
+    case'lvup-close':{const o=document.getElementById('lvup');if(o)o.remove();hamPeekPaint();return true}
     case'lvup-locker':{const o=document.getElementById('lvup');if(o)o.remove();const had=!!ui.sheet;ui.sheet=null;renderSheets();if(location.hash!=='#profile')location.hash='#profile';setTimeout(()=>spindOpen(),had?150:0);return true}
     case'goal-by':ui.sheet.draft.by=el.dataset.v;renderSheets();return true;
     case'shareimg-go':{const d=ui.sheet&&ui.sheet.draft;if(d&&d.url)shareImage(d.url,d.name).then(r=>{if(r==='saved')toast('Bild gespeichert');else if(r==='fail')toast('Teilen nicht möglich')});return true}
