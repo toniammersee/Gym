@@ -380,7 +380,9 @@ let hamT=0,hamScrollT=0;
 function hamKey(st,mood){const o=hamOpts();return st+'|'+mood+'|'+o.fur+'|'+o.out+'|'+o.glow+'|'+o.chub}
 function hamPeekPaint(){
   let el=document.getElementById('hampeek');
-  const show=state&&hamOn()&&ui.tab!=='home'&&!ui.sheet&&!ui.picker&&!document.body.classList.contains('has-dock');
+  /* nie zwei Hamster gleichzeitig: steht schon einer auf der Seite (Essen, Erholung, Training), bleibt der kleine am Rand weg */
+  const tr=document.getElementById('hamtr'),other=document.querySelector('#main svg.ham')||(tr&&!tr.hidden&&tr.offsetParent);
+  const show=state&&hamOn()&&ui.tab!=='home'&&!ui.sheet&&!ui.picker&&!document.body.classList.contains('has-dock')&&!other&&!document.getElementById('rkup')&&!document.getElementById('lvup');
   if(!show){if(el)el.hidden=true;return}
   if(!el){el=document.createElement('button');el.id='hampeek';el.dataset.act='ham-peek';el.dataset.ham='1';document.body.appendChild(el)}
   const st=hamStage(xpInfo().lv),mood=hamMood(),k=hamKey(st,mood);
@@ -388,15 +390,15 @@ function hamPeekPaint(){
   const nv=document.querySelector('nav');if(nv)el.style.bottom=Math.max(0,nv.offsetHeight-30)+'px';
   el.setAttribute('aria-label',LANG==='en'?hamName()+' says something':hamName()+' sagt etwas');el.hidden=false;
   /* ab und zu springt er beim Tab-Wechsel groß raus und sagt etwas */
-  if(el.dataset.tab!==ui.tab){el.dataset.tab=ui.tab;if(Math.random()<.28&&!RM()){clearTimeout(hamBigT);hamBigT=setTimeout(()=>{if(el.hidden)return;el.classList.add('big');hamPeekSay();setTimeout(()=>el.classList.remove('big'),4200)},700)}}
+  if(el.dataset.tab!==ui.tab){el.dataset.tab=ui.tab;if(Math.random()<.2&&!RM()&&Date.now()-hamBigAt>180000){hamBigAt=Date.now();clearTimeout(hamBigT);hamBigT=setTimeout(()=>{if(el.hidden)return;el.classList.add('big');hamPeekSay();setTimeout(()=>el.classList.remove('big'),4200)},700)}}
 }
-let hamBigT=0;
+let hamBigT=0,hamBigAt=0;
 function hamPeekSay(txt){
   const el=document.getElementById('hampeek');if(!el||el.hidden)return;const L=hamLines();ui.hamI=(ui.hamI||0)+1;
-  el.querySelector('.hpb').textContent=txt||L[ui.hamI%L.length];el.classList.add('out');buzz(10);
-  clearTimeout(hamT);hamT=setTimeout(()=>el.classList.remove('out'),4200);
+  const t=txt||L[ui.hamI%L.length];el.querySelector('.hpb').textContent=t;el.classList.add('out');buzz(10);
+  clearTimeout(hamT);hamT=setTimeout(()=>el.classList.remove('out','big'),clamp(2500+String(t).length*45,3000,6500));
 }
-window.addEventListener('scroll',()=>{const el=document.getElementById('hampeek');if(!el||el.hidden)return;el.classList.add('hide');el.classList.remove('out');clearTimeout(hamScrollT);hamScrollT=setTimeout(()=>el.classList.remove('hide'),900)},{passive:true});
+window.addEventListener('scroll',()=>{const el=document.getElementById('hampeek');if(!el||el.hidden)return;el.classList.add('hide');el.classList.remove('out','big');clearTimeout(hamScrollT);hamScrollT=setTimeout(()=>el.classList.remove('hide'),900)},{passive:true});
 /* Laune kurz überschreiben (sauer, verliebt, jubelt) und alle sichtbaren Hamster neu zeichnen */
 function hamFeel(m,ms,line){
   ui.hamMood={m:m,until:Date.now()+ms};
@@ -646,8 +648,9 @@ async function imgDecode(file){
   const url=URL.createObjectURL(file);
   try{return await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=url})}finally{setTimeout(()=>URL.revokeObjectURL(url),5000)}
 }
-const APP_VER='2.15.0';
-const NEWS=[['2.15.0',[['🃏','Steigst du in einer Übung im Rang auf, deckst du nach dem Training eine Rang-Karte auf'],['👥','Im Profil von Freunden siehst du jetzt eure Ränge pro Übung im Vergleich'],
+const APP_VER='2.15.1';
+const NEWS=[['2.15.1',[['🐹','Hamster-Sprechblasen repariert: Sie bleiben normal groß, verdecken keine Knöpfe mehr und verschwinden beim Scrollen. Und es ist immer nur ein Hamster zu sehen']]],
+  ['2.15.0',[['🃏','Steigst du in einer Übung im Rang auf, deckst du nach dem Training eine Rang-Karte auf'],['👥','Im Profil von Freunden siehst du jetzt eure Ränge pro Übung im Vergleich'],
   ['⚡','Die KI antwortet jetzt meist in 1 bis 3 Sekunden statt nach einer Ewigkeit'],['⬇️','Updates kommen in der Android-App jetzt auch ohne neue APK'],['✋','Übungen verschieben erst nach kurzem Gedrückthalten, kein versehentliches Ziehen mehr'],
   ['🎨','Über 30 neue Spind-Teile: Rahmen, Banner, Namensfarben, Auren, Effekte, Hamster-Outfits und 3 neue Sets'],['🐹','Dein Hamster taucht öfter auf, beim Essen, in der Erholung und manchmal ganz groß'],['🎯','Auf Heute stehen die Tagesziele jetzt ganz oben']]],
   ['2.14.0',[['✍️','Sätze schneller eintragen: Die Vorschläge stehen grau im Feld. Einfach drüber tippen oder mit ✓ übernehmen, nichts mehr löschen'],['⏎','OK auf der Tastatur springt von kg zu Wdh und hakt den Satz ab'],['⠿','Übungen im Training verschieben: am ⠿ gedrückt halten und ziehen'],['⋯','Das Übungsmenü ist neu: letztes Mal und Bestwert, schnelle Aktionen, Schalter für Einseitig und Zeitübung'],['🤸','58 neue Übungen, auch Calisthenics. Die Suche findet Deutsch und Englisch, egal welche Sprache eingestellt ist'],['🍔','Fast 100 neue Lebensmittel mit viel Fast Food. Findet die Suche nichts, schätzt die KI die Nährwerte'],['🥇','Ränge pro Übung von Bronze bis Diamant mit realistischen Grenzen, direkt im Übungsmenü und unter Fortschritt'],['🎖️','Level-Ränge und Titel passen jetzt zusammen. Im Profil siehst du die ganze Leiter'],['🧥','Spind übersichtlicher: Bereiche auf einen Blick, deine Teile zuerst, dann was als Nächstes kommt']]],
