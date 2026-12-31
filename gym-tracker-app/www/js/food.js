@@ -489,7 +489,102 @@ const FDB_RAW=`🍌|Banane|obst|89|1.1|23|0.3|120|1 Stück||Banana
 🥛|High-Protein-Joghurt|sport|65|10|4|0.3|200|1 Becher|protein joghurt|High-protein yogurt
 🥛|Protein-Milchdrink|sport|60|8|5|0.5|500|1 Flasche|ehrmann drink,milbona|Protein milk drink
 🍫|Protein-Cookie|sport|420|25|45|16|75|1 Stück||Protein cookie
-🧊|Beef Jerky|sport|280|45|10|5|25|1 Packung|trockenfleisch|Beef jerky`;
+🧊|Beef Jerky|sport|280|45|10|5|25|1 Packung|trockenfleisch|Beef jerky
+🍔|Cheeseburger|gericht|263|13|26|12|120|1 Stück|cheeseburger mcdonalds|Cheeseburger
+🍔|Hamburger (Fast Food)|gericht|250|12|30|9|105|1 Stück|hamburger mcdonalds|Hamburger (fast food)
+🍔|Hamburger Royal TS|gericht|240|13|17|13|240|1 Stück|royal ts mcdonalds quarter pounder|Quarter Pounder with cheese
+🍔|Double Cheeseburger|gericht|270|16|19|14|165|1 Stück|doppelter cheeseburger|Double cheeseburger
+🍔|McChicken|gericht|240|10|25|11|170|1 Stück|mcchicken mcdonalds chickenburger|McChicken
+🍔|Whopper|gericht|230|10|18|13|270|1 Stück|burger king whopper|Whopper
+🍔|Chickenburger|gericht|245|12|24|11|180|1 Stück|chicken burger hähnchenburger|Chicken burger
+🍔|Veggie-Burger|gericht|220|9|26|9|200|1 Stück|vegan burger|Veggie burger
+🍔|Smashburger|gericht|280|15|17|17|250|1 Stück|smash burger|Smash burger
+🍟|Pommes (Fast Food, mittel)|gericht|320|3.4|41|15|115|1 mittlere Portion|mcdonalds pommes fries|Fries (fast food, medium)
+🍟|Süßkartoffelpommes|beilage|220|2|30|10|150|1 Portion|sweet potato fries|Sweet potato fries
+🍗|Chicken Wings|gericht|290|20|8|20|200|1 Portion|wings hähnchenflügel kfc|Chicken wings
+🍗|Hot Wings|gericht|280|21|9|18|160|6 Stück|kfc hot wings|Hot wings
+🍗|Crispy Chicken Strips|gericht|270|17|17|15|150|1 Portion|tenders strips kfc|Chicken tenders
+🍗|Brathähnchen halbes|gericht|200|24|0|11|450|1 halbes|grillhähnchen hendl|Half roast chicken
+🌯|Wrap mit Hähnchen|gericht|210|12|21|8|250|1 Stück|chicken wrap|Chicken wrap
+🌮|Tacos|gericht|220|10|20|11|170|2 Stück|taco|Tacos
+🌮|Nachos mit Käse|gericht|340|8|36|19|150|1 Portion|nachos|Nachos with cheese
+🥙|Döner Box|gericht|230|12|22|11|450|1 Box|dönerbox pommes döner|Doner box
+🥙|Lahmacun|gericht|200|9|28|6|230|1 Stück|türkische pizza|Lahmacun
+🥙|Falafel-Dürüm|gericht|220|7|29|9|400|1 Stück|falafel wrap|Falafel wrap
+🧆|Falafel|gericht|330|13|32|18|100|5 Stück|falafel|Falafel
+🥙|Gyros-Teller|gericht|190|11|14|10|500|1 Teller|gyros pommes|Gyros plate
+🍕|Pizza Tonno|gericht|240|12|28|9|350|1 Pizza|thunfisch pizza|Tuna pizza
+🍕|Pizza Hawaii|gericht|230|10|30|8|350|1 Pizza|hawaii|Pizza Hawaii
+🍕|Pizza Funghi|gericht|230|10|29|8|350|1 Pizza|pilz pizza|Mushroom pizza
+🍕|Pizza Diavolo|gericht|270|11|28|13|350|1 Pizza|scharfe salami|Pizza diavola
+🍕|Pizzastück|gericht|265|11|30|11|150|1 Stück|pizza slice|Pizza slice
+🍕|Flammkuchen|gericht|260|8|27|13|300|1 Stück|flammkuchen|Tarte flambée
+🥟|Gyoza|gericht|200|8|24|8|150|6 Stück|dumplings teigtaschen|Gyoza
+🍣|Sushi Maki|gericht|150|5|28|1.5|180|6 Stück|sushi maki|Sushi maki
+🍣|Sushi Nigiri|gericht|160|8|26|2|160|4 Stück|nigiri|Sushi nigiri
+🍣|Inside-Out-Rolle|gericht|180|6|26|6|200|8 Stück|california roll|Inside-out roll
+🍜|Pad Thai|gericht|170|7|23|6|400|1 Portion|pad thai|Pad Thai
+🍜|Gebratene Nudeln mit Hähnchen|gericht|160|8|21|5|400|1 Portion|asia nudeln bami goreng|Fried noodles with chicken
+🍚|Gebratener Reis mit Ei|gericht|170|5|26|5|350|1 Portion|nasi goreng fried rice|Egg fried rice
+🍛|Butter Chicken mit Reis|gericht|150|8|16|6|450|1 Portion|butter chicken curry|Butter chicken with rice
+🍛|Chicken Curry mit Reis|gericht|140|8|17|4|450|1 Portion|curry hähnchen|Chicken curry with rice
+🍝|Nudeln mit Tomatensoße|gericht|130|4|24|2|400|1 Teller|pasta tomate|Pasta with tomato sauce
+🥩|Currywurst|gericht|240|10|10|18|180|1 Portion|curry wurst|Currywurst
+🌭|Hot Dog|gericht|250|9|24|13|150|1 Stück|hotdog|Hot dog
+🥖|Leberkässemmel|gericht|270|11|26|14|180|1 Stück|leberkäse semmel fleischkäse|Leberkäse roll
+🥪|Belegtes Brötchen Käse|gericht|250|11|30|9|120|1 Stück|käsebrötchen|Cheese roll
+🥪|Belegtes Brötchen Salami|gericht|280|11|29|13|120|1 Stück|salamibrötchen|Salami roll
+🥪|Sub Sandwich Hähnchen|gericht|190|12|25|4|230|1 Stück (15 cm)|subway sandwich|Chicken sub (6 inch)
+🥪|Toast Hawaii|gericht|220|12|20|10|150|1 Stück|toast|Toast Hawaii
+🥪|Club Sandwich|gericht|240|12|22|11|250|1 Stück|clubsandwich|Club sandwich
+🥨|Brezel mit Butter|brot|330|8|52|10|110|1 Stück|butterbreze laugenbrezel|Pretzel with butter
+🥐|Schokocroissant|brot|420|7|45|23|75|1 Stück|pain au chocolat|Chocolate croissant
+🥯|Bagel|brot|250|10|49|1.5|90|1 Stück|bagel|Bagel
+🍞|Toastbrot|brot|260|8|48|3.5|25|1 Scheibe|toast weißbrot|White toast
+🫓|Tortilla Wrap|brot|300|8|50|7|60|1 Stück|wrap fladen|Tortilla wrap
+🥞|Pancakes|brot|230|6|30|9|150|3 Stück|pfannkuchen|Pancakes
+🧇|Waffel|suess|330|6|40|16|70|1 Stück|waffeln|Waffle
+🥤|Proteinshake mit Milch|sport|75|9|6|1.6|330|1 Shake|shake whey milch|Protein shake with milk
+🍦|Protein-Eis|sport|90|8|11|2|250|1 Becher|protein ice cream|Protein ice cream
+🥛|Proteinjoghurt|sport|60|10|4|0.2|200|1 Becher|high protein joghurt|Protein yogurt
+🍫|Schokoriegel (Snickers)|suess|490|8.5|59|24|50|1 Riegel|snickers|Snickers bar
+🍫|Mars|suess|450|4|70|17|51|1 Riegel|mars riegel|Mars bar
+🍫|Twix|suess|495|4.5|65|24|50|1 Packung|twix|Twix
+🍫|KitKat|suess|520|6|60|27|42|1 Riegel|kitkat|KitKat
+🍫|Kinder Bueno|suess|570|9|50|37|43|1 Packung|bueno|Kinder Bueno
+🍫|Milchschokolade|suess|540|7|56|31|25|1 Reihe|schokolade|Milk chocolate
+🍫|Zartbitterschokolade 70 %|suess|580|8|33|43|25|1 Reihe|dunkle schokolade|Dark chocolate 70%
+🍪|Cookie|suess|490|5|63|24|60|1 Stück|cookie|Cookie
+🧁|Muffin|suess|400|5|50|20|100|1 Stück|muffin|Muffin
+🍰|Apfelkuchen|suess|240|3|33|11|120|1 Stück|apfelstrudel|Apple pie
+🍰|Schokokuchen|suess|400|5|50|20|100|1 Stück|brownie|Chocolate cake
+🍨|Speiseeis|suess|210|3.5|25|11|100|2 Kugeln|eis eiscreme|Ice cream
+🍦|Softeis|suess|160|4|24|5|150|1 Waffel|mcflurry eis|Soft serve
+🍿|Popcorn süß|suess|480|5|75|18|50|1 kleine Tüte|popcorn|Sweet popcorn
+🍿|Popcorn gesalzen|suess|420|9|55|20|30|1 Schale|popcorn salz|Salted popcorn
+🥔|Kartoffelchips|suess|540|6|50|34|30|1 Handvoll|chips crisps|Potato chips
+🥜|Erdnüsse gesalzen|nuss|610|25|13|50|30|1 Handvoll|erdnüsse geröstet|Salted peanuts
+🥜|Studentenfutter|nuss|470|13|38|30|30|1 Handvoll|trail mix|Trail mix
+🥤|Fanta|getr|38|0|9.3|0|330|1 Dose|limo orangenlimonade|Fanta
+🥤|Eistee|getr|28|0|6.8|0|500|1 Flasche|ice tea|Iced tea
+☕|Frappuccino|getr|90|1.5|15|3|350|1 Becher|starbucks frappe|Frappuccino
+🥗|Bowl mit Hähnchen|gericht|140|10|15|4.5|450|1 Bowl|poke bowl buddha bowl|Chicken bowl
+🥗|Poke Bowl Lachs|gericht|150|8|18|5|450|1 Bowl|poke lachs|Salmon poke bowl
+🥗|Griechischer Salat|gericht|110|4|5|8|300|1 Schüssel|feta salat|Greek salad
+🍲|Gulaschsuppe|gericht|80|6|6|4|400|1 Teller|gulasch|Goulash soup
+🍲|Linsensuppe|gericht|80|5|11|1.5|400|1 Teller|linseneintopf|Lentil soup
+🍲|Kartoffelsuppe|gericht|70|2|9|3|400|1 Teller|kartoffel suppe|Potato soup
+🥓|Putenaufschnitt|fleisch|105|20|1|2|30|2 Scheiben|putenbrust aufschnitt|Turkey slices
+🐟|Backfisch|fisch|220|13|15|12|200|1 Stück|fish and chips|Battered fish
+🥛|Griechischer Joghurt 10 %|milch|125|4|4|10|150|1 Portion|greek yogurt|Greek yogurt 10%
+🥛|Hafermilch|getr|45|1|6.5|1.5|250|1 Glas|haferdrink oat milk|Oat milk
+🥛|Sojamilch|getr|40|3.3|2.5|1.8|250|1 Glas|sojadrink|Soy milk
+🥔|Kroketten|beilage|200|3|25|10|120|6 Stück|kroketten|Croquettes
+🌽|Mais|gemuese|86|3.3|19|1.4|140|1 kleine Dose|maiskolben|Sweetcorn
+🥑|Guacamole|fett|160|2|8|14|50|1 Portion|guacamole|Guacamole
+🥫|Grillsoße|fett|150|1|35|0.5|20|1 EL|bbq sauce|BBQ sauce
+🥫|Knoblauchsoße|fett|400|1.5|6|41|30|1 Portion|döner soße|Garlic sauce
+🍇|Trauben|obst|69|0.7|18|0.2|150|1 Schale|weintrauben|Grapes`;
 /* ---------- 2.7 Essen hinzufügen ---------- */
 const FCAT=[['obst','🍎','Obst'],['gemuese','🥦','Gemüse'],['fleisch','🥩','Fleisch & Wurst'],['fisch','🐟','Fisch'],['milch','🥛','Milch & Joghurt'],['kaese','🧀','Käse & Eier'],['brot','🍞','Brot & Frühstück'],['beilage','🍚','Reis, Nudeln, Kartoffeln'],['huelse','🫘','Hülsenfrüchte & Tofu'],['nuss','🥜','Nüsse & Samen'],['fett','🧈','Öle & Aufstriche'],['suess','🍫','Süßes & Snacks'],['getr','🥤','Getränke'],['gericht','🍕','Gerichte & Fast Food'],['sport','💪','Protein & Sport']];
 const fnorm=s=>String(s||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
@@ -558,6 +653,12 @@ function fdList(d){
       else if(O.q===d.q&&O.loading)h+='<p class="small muted">Suche online …</p>';
       else if(O.q===d.q&&O.msg)h+='<p class="small muted">'+esc(O.msg)+'</p>';
       else h+='<button class="btn sm" data-act="fd-online">🔎 Produkte und Marken online suchen</button>';
+    }
+    if(q.length>=3){const E=d.est||{};
+      if(E.q===d.q&&E.res&&E.res.length)h+='<div class="label">🤖 KI-Schätzung</div><div class="card fdl">'+put(E.res,'o')+'</div><p class="small muted" style="margin:0">Geschätzte Werte, kurz prüfen.</p>';
+      else if(E.q===d.q&&E.loading)h+='<p class="small muted"><span class="aispin" aria-hidden="true"></span> KI schätzt die Nährwerte …</p>';
+      else if(E.q===d.q&&E.msg)h+='<p class="small muted">'+esc(E.msg)+'</p>';
+      else h+='<button class="btn sm" data-act="fd-est">🤖 „'+esc(d.q.trim())+'“ mit KI schätzen</button>';
     }
     h+='<button class="btn sm ghost" data-act="fd-own">✏️ „'+esc(d.q.trim())+'“ selbst eintragen</button>';
     return h;
@@ -634,6 +735,15 @@ async function fdOnline(d){
   }catch(e){O.msg='Keine Verbindung. Online-Suche geht nur mit Internet.'}
   O.loading=false;if(ui.sheet&&ui.sheet.draft===d)fdListPaint();
 }
+async function fdEst(d){
+  if(aiNeedLogin())return;const q=d.q,E=d.est={q:q,loading:true,res:[]};fdListPaint();
+  try{const o=await aiCall('estimate',{q:q.trim()});
+    (o.items||[]).forEach(x=>{const kc=Math.round(+x.kcal100||0);if(!(kc>0)||!x.name)return;const pg=+x.portionG>0&&+x.portionG<3000?Math.round(+x.portionG):100;
+      E.res.push({ico:'🤖',name:String(x.name).slice(0,60),kcal:kc,p:r1(+x.protein100||0),c:r1(+x.carbs100||0),f:r1(+x.fat100||0),pg:pg,pl:pg===100&&!x.portion?'100 g':String(x.portion||'1 Portion').slice(0,30),src:'KI-Schätzung',save:true})});
+    if(!E.res.length)E.msg='Dazu konnte die KI nichts schätzen. Trag es selbst ein.';
+  }catch(e){E.msg=aiErrTxt(e)}
+  E.loading=false;if(ui.sheet&&ui.sheet.draft===d)fdListPaint();
+}
 function fdListPaint(){const d=ui.sheet&&ui.sheet.type==='meal'&&ui.sheet.draft,l=$('#fdlist');if(d&&l)l.innerHTML=fdList(d)}
 function fdLivePaint(){const d=ui.sheet&&ui.sheet.type==='meal'&&ui.sheet.draft,l=$('#fdlive');if(d&&l)l.innerHTML=fdLive(d);
   const h=$('#fdhint');if(d&&h){const calc=Math.round(4*num(d.p)+4*num(d.c)+9*num(d.f));h.textContent=calc>0&&!num(d.kcal)?'Kalorien leer lassen = '+fmt(calc)+' kcal aus den Makros':'';const k=$('#fd_kcal');if(k)k.placeholder=calc>0?String(calc):(d.mode==='100'?'z. B. 120':'z. B. 450')}
@@ -657,6 +767,7 @@ function fdAct(act,el){
     case'fd-por':if(d){d.g=el.dataset.g;const i=$('#fdg');if(i)i.value=d.g;fdLivePaint()}return true;
     case'fd-gstep':if(d){d.g=String(Math.max(0,Math.round(num(d.g)+ +el.dataset.v)));const i=$('#fdg');if(i)i.value=d.g;fdLivePaint()}return true;
     case'fd-online':if(d)fdOnline(d);return true;
+    case'fd-est':if(d)fdEst(d);return true;
     case'fd-ai':if(d)aiStart();return true;
     case'fd-label':if(d)aiLabelStart();return true;
   }

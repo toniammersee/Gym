@@ -2944,3 +2944,128 @@ Frag deinen Hamster: Er kennt deine Trainings, dein Essen und deinen Schlaf der 
 Nährwerttabelle abfotografieren: Beim Selbst-Eintragen werden die Werte je 100 g automatisch übernommen	Snap the nutrition label: when entering food yourself, the values per 100 g are filled in automatically
 Die Foto-Erkennung von Mahlzeiten funktioniert wieder	Meal photo recognition works again
 Die KI läuft über einen eigenen, abgesicherten Server: nur mit Anmeldung, 40 Anfragen pro Tag	The AI runs on its own secured server: sign-in required, 40 requests per day
+# 2.14 Satz-Eingabe und Übungsmenü
+Letztes Mal:	Last time:
+Noch kein früheres Training mit dieser Übung	No earlier workout with this exercise yet
+Bestwert: ca.	Best: approx.
+Superset	Superset
+# von # abgehakt	# of # done
+Satz entfernen	Remove set
+Satz hinzufügen	Add set
+Reihenfolge	Order
+Übung # von #	Exercise # of #
+Eine Wdh-Zahl pro Seite, z. B. Kurzhantel-Rudern	One rep count per side, e.g. dumbbell rows
+Sekunden statt Wiederholungen, mit Stoppuhr	Seconds instead of reps, with stopwatch
+⚙️ Maschine	⚙️ Machine
+Aufwärmen, zählt nicht	Warm-up, doesn’t count
+Sätze schneller eintragen: Die Vorschläge stehen grau im Feld. Einfach drüber tippen oder mit ✓ übernehmen, nichts mehr löschen	Log sets faster: suggestions show in grey. Just type over them or accept with ✓, no more deleting
+OK auf der Tastatur springt von kg zu Wdh und hakt den Satz ab	OK on the keyboard jumps from kg to reps and checks off the set
+Das Übungsmenü ist neu: letztes Mal und Bestwert, schnelle Aktionen, Sätze und Reihenfolge, Schalter für Einseitig und Zeitübung	New exercise menu: last time and best, quick actions, sets and order, switches for one-sided and timed
+# 2.14 Neue Übungen
+Negative Klimmzüge	Negative pull-ups
+Australian Pull-ups	Australian pull-ups
+Ringrudern	Ring rows
+Front Lever halten	Front lever hold
+Back Lever halten	Back lever hold
+Dead Hang	Dead hang
+Diamant-Liegestütze	Diamond push-ups
+Archer-Liegestütze	Archer push-ups
+Pike-Liegestütze	Pike push-ups
+Handstand-Liegestütze	Handstand push-ups
+Handstand halten	Handstand hold
+Planche halten	Planche hold
+Einarmige Liegestütze	One-arm push-ups
+Ringdips	Ring dips
+Liegestütze erhöht	Incline push-ups
+Pistol Squats	Pistol squats
+Sissy Squats	Sissy squats
+Sprungkniebeugen	Jump squats
+Kniebeugen ohne Gewicht	Air squats
+Wandsitzen	Wall sit
+L-Sit	L-sit
+Hollow Body Hold	Hollow body hold
+Dragon Flag	Dragon flag
+Toes to Bar	Toes to bar
+Mountain Climbers	Mountain climbers
+Einbeinige Glute Bridge	Single-leg glute bridge
+Wadenheben einbeinig	Single-leg calf raises
+Pendlay-Rudern	Pendlay row
+Brustgestütztes Rudern	Chest-supported row
+Kreuzheben Trap-Bar	Trap bar deadlift
+Überzüge Kabel stehend	Straight-arm pulldown
+Meadows-Rudern	Meadows row
+Fliegende Kabel Schrägbank	Incline cable fly
+Schrägbankdrücken Maschine	Incline chest press machine
+Landmine Press	Landmine press
+Reverse Flys Kurzhantel	Reverse dumbbell fly
+Schulterdrücken Maschine	Shoulder press machine
+Bayesian Curls	Bayesian curls
+Spider Curls	Spider curls
+Zottman Curls	Zottman curls
+SZ-Curls	EZ bar curls
+Bizepscurls Maschine	Bicep curl machine
+Trizepsdrücken Überkopf Kabel	Overhead cable triceps extension
+JM Press	JM press
+Dips Maschine	Assisted dip machine
+Pendelkniebeuge	Pendulum squat
+Adduktoren Maschine	Adductor machine
+Kabel-Abduktion	Cable hip abduction
+Kettlebell Swings	Kettlebell swings
+Woodchopper Kabel	Cable woodchopper
+Pallof Press	Pallof press
+Bauchmaschine	Ab crunch machine
+Klimmzüge mit Gewicht	Weighted pull-ups
+Dips mit Gewicht	Weighted dips
+Klimmzug-Maschine	Assisted pull-up machine
+# 2.14 Verschieben, Ränge, Spind, Essen
+{} verschieben: gedrückt halten und ziehen	Move {}: press and drag
+Athlet	Athlete
+Alle Ränge und Titel	All ranks and titles
+Mit 3 Trainings pro Woche: Silber nach gut einem Monat, Gold nach etwa 4 Monaten, Diamant nach rund 1,5 Jahren.	With 3 workouts a week: Silver after about a month, Gold after about 4 months, Diamond after about 1.5 years.
+Outfits für deinen Hamster	Outfits for your hamster
+Akzentfarbe der ganzen App	Accent color of the whole app
+Hintergrund deines Profilkopfs	Background of your profile header
+Rahmen um dein Level	Frame around your level
+Leuchten um dein Profilbild	Glow around your profile picture
+Farbe deines Namens	Color of your name
+Titel unter deinem Namen	Title under your name
+Effekt beim Abhaken, bei Rekorden und Level-Aufstieg	Effect when checking off, on records and level-ups
+Hintergrund der App	App background
+Passende Teile auf einmal anlegen	Equip matching items at once
+Deine Teile	Your items
+Als Nächstes	Up next
+am nächsten dran	closest to unlocking
+Weitere # gesperrte Teile	# more locked items
+# noch gesperrt	# still locked
+Nach Level	By level
+Nach Rang	By rank
+Gesperrte Teile antippen zeigt eine Vorschau. Saison-Teile gibt es nur in ihrem Monat.	Tap locked items for a preview. Seasonal items are only available in their month.
+🤖 KI-Schätzung	🤖 AI estimate
+Geschätzte Werte, kurz prüfen.	Estimated values, check them briefly.
+KI schätzt die Nährwerte …	AI is estimating the nutrition …
+Dazu konnte die KI nichts schätzen. Trag es selbst ein.	The AI couldn’t estimate this. Enter it yourself.
+🤖 „{}“ mit KI schätzen	🤖 Estimate “{}” with AI
+Übungen im Training verschieben: am ⠿ gedrückt halten und ziehen	Move exercises during a workout: press and drag the ⠿
+Das Übungsmenü ist neu: letztes Mal und Bestwert, schnelle Aktionen, Schalter für Einseitig und Zeitübung	New exercise menu: last time and best, quick actions, switches for one-sided and timed
+58 neue Übungen, auch Calisthenics. Die Suche findet Deutsch und Englisch, egal welche Sprache eingestellt ist	58 new exercises, including calisthenics. Search finds German and English names, whatever language is set
+Fast 100 neue Lebensmittel mit viel Fast Food. Findet die Suche nichts, schätzt die KI die Nährwerte	Almost 100 new foods with lots of fast food. If search finds nothing, the AI estimates the nutrition
+Ränge und Titel passen jetzt zusammen. Im Profil siehst du die ganze Leiter	Ranks and titles now match. Your profile shows the whole ladder
+Spind übersichtlicher: Bereiche auf einen Blick, deine Teile zuerst, dann was als Nächstes kommt	Clearer locker: all sections at a glance, your items first, then what’s next
+
+# 2.14 Ränge pro Übung
+Zeitübung	Timed exercise
+Übersetzung # · Schritt # kg	Ratio # · step # kg
+Übersetzung #:# · Schritt # kg	Ratio #:# · step # kg
+Nächster Rang {} ab Level #	Next rank {} at level #
+Veteran	Veteran
+Elite	Elite
+Satznummer antippen ändert den Satztyp. Graue Zahlen sind Vorschläge: drüber tippen oder mit ✓ übernehmen. Zum Verschieben am ⠿ ziehen.	Tap the set number to change the set type. Grey numbers are suggestions: type over them or accept with ✓. Drag the ⠿ to move.
+Ränge pro Übung	Ranks per exercise
+Geübt	Practiced
+noch # kg 1RM bis {}	# kg 1RM to {}
+höchster Rang	highest rank
+# × Körpergewicht	# × body weight
+{} = {}	{} = {}
+Sobald du Bankdrücken, Kniebeugen, Kreuzheben, Schulterdrücken, Rudern, Klimmzüge, Dips, Hip Thrust, Curls oder Beinpresse trainiert hast, siehst du hier deinen Rang.	Once you’ve trained bench press, squats, deadlifts, overhead press, rows, pull-ups, dips, hip thrusts, curls or leg press, your rank shows here.
+Ränge pro Übung von Bronze bis Diamant mit realistischen Grenzen, direkt im Übungsmenü und unter Fortschritt	Ranks per exercise from Bronze to Diamond with realistic thresholds, right in the exercise menu and under Progress
+Level-Ränge und Titel passen jetzt zusammen. Im Profil siehst du die ganze Leiter	Level ranks and titles now match. Your profile shows the whole ladder

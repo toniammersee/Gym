@@ -79,6 +79,13 @@ const TASKS = {
     prompt: b => langLine(b.lang) + 'Auf dem Foto ist eine Verpackung oder Nährwerttabelle. Lies die Werte je 100 g (bzw. 100 ml) ab: kcal, Eiweiß, Kohlenhydrate, Fett. Steht nur kJ da, rechne in kcal um (geteilt durch 4,184). Gib den Produktnamen kurz an, falls lesbar, und die Portionsgröße in Gramm, falls angegeben (sonst 0). Ist keine Nährwerttabelle lesbar, setze ok auf false.',
     schema: { type: 'object', properties: { ok: { type: 'boolean' }, name: { type: 'string' }, kcal100: num, protein100: num, carbs100: num, fat100: num, portionG: num }, required: ['ok', 'name', 'kcal100', 'protein100', 'carbs100', 'fat100', 'portionG'] },
   },
+  estimate: {
+    text: true,
+    prompt: b => langLine(b.lang) + 'Schätze die Nährwerte für dieses Essen oder Getränk: „' + b.q + '“. Das kann ein Gericht, ein Fast-Food-Produkt (z. B. von McDonald’s, Burger King, KFC, Subway), ein Markenprodukt oder ein Lebensmittel sein. ' +
+      'Gib 1 bis 3 passende Varianten zurück (die wahrscheinlichste zuerst), jeweils mit kurzem Namen, Werten je 100 g (kcal, Eiweiß, Kohlenhydrate, Fett), einer typischen Portion in Gramm und deren Bezeichnung (z. B. „1 Stück“, „1 Portion“, „1 Becher“). ' +
+      'Nutze bekannte offizielle Angaben, wenn du sie kennst, sonst realistische Durchschnittswerte. Ist es kein Essen oder Getränk, gib eine leere Liste zurück.',
+    schema: { type: 'object', properties: { items: { type: 'array', items: { type: 'object', properties: { name: { type: 'string' }, kcal100: num, protein100: num, carbs100: num, fat100: num, portionG: num, portion: { type: 'string' } }, required: ['name', 'kcal100', 'protein100', 'carbs100', 'fat100', 'portionG', 'portion'] } } }, required: ['items'] },
+  },
   chat: {
     system: b => langLine(b.lang) + 'Du bist ' + String(b.ham || 'Hamsti').slice(0, 20) + ', der Trainings-Hamster in der Fitness-App Upcurve, und ein ehrlicher, direkter Coach für Krafttraining, Ernährung und Erholung. ' +
       'Antworte kurz und praktisch (meist 2 bis 6 Sätze oder eine kurze Liste), mit konkreten Zahlen aus den Daten, wenn sie passen. Sei ehrlich, auch wenn etwas nicht gut läuft, aber freundlich. ' +
@@ -103,6 +110,14 @@ async function runTask(b, env) {
     if (typeof b.img !== 'string' || !b.img || b.img.length > MAX_IMG || !/^[A-Za-z0-9+/=]+$/.test(b.img)) return { bad: 'img' };
     const text = await gemini(env, { contents: [{ role: 'user', parts: [{ inlineData: { mimeType: 'image/jpeg', data: b.img } }, { text: T.prompt(b) }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: T.schema } });
     return { data: JSON.parse(text) };
+  }
+  if (T.text) {
+    const q = String(b.q || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 120);
+    if (q.length < 2) return { bad: 'q' };
+    const text = await gemini(env, { contents: [{ role: 'user', parts: [{ text: T.prompt(Object.assign({}, b, { q })) }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: T.schema } });
+    const d = JSON.parse(text);
+    d.items = (Array.isArray(d.items) ? d.items : []).slice(0, 3);
+    return { data: d };
   }
   const msgs = (Array.isArray(b.messages) ? b.messages : []).slice(-12).filter(m => m && (m.r === 'u' || m.r === 'a') && typeof m.t === 'string' && m.t.trim());
   if (!msgs.length || msgs[msgs.length - 1].r !== 'u') return { bad: 'messages' };

@@ -3,9 +3,12 @@
 'use strict';
 /* ---------- Motivation: Ränge, Quests, Spind, Effekte ---------- */
 const RANKS=[['Bronze','#C9824A'],['Silber','#AEB8C6'],['Gold','#E8B931'],['Platin','#3FD0C9'],['Diamant','#7DB7FF'],['Meister','#B57BFF'],['Legende','#FF5D73']];
+/* Ränge passen zu den Titeln: Bronze 1–4, Silber 5–9, Gold 10–14, Platin 15–19, Diamant 20–29, Meister 30–39, Legende ab 40. Stufen I–III innerhalb eines Rangs */
+const RANK_LV=[1,5,10,15,20,30,40];
 function rankOf(lv){
-  const i=Math.min(RANKS.length-1,Math.floor(lv/10)),sub=i<RANKS.length-1?Math.min(3,1+Math.floor((lv%10)/3.34)):0;
-  return{i:i,sub:sub,name:RANKS[i][0]+(sub?' '+['I','II','III'][sub-1]:''),base:RANKS[i][0],c:RANKS[i][1],next:i<RANKS.length-1?(i+1)*10:null};
+  let i=0;RANK_LV.forEach((v,k)=>{if(lv>=v)i=k});
+  const last=i===RANKS.length-1,st=RANK_LV[i],sp=last?1:RANK_LV[i+1]-st,sub=last?0:Math.min(3,1+Math.floor((lv-st)*3/sp));
+  return{i:i,sub:sub,name:RANKS[i][0]+(sub?' '+['I','II','III'][sub-1]:''),base:RANKS[i][0],c:RANKS[i][1],next:last?null:RANK_LV[i+1]};
 }
 function emblem(lv,sz){
   const r=rankOf(lv),P='M20 2 35 8v11c0 9-6.5 15.5-15 19C11.5 34.5 5 28 5 19V8z';
@@ -120,6 +123,8 @@ COS.aura=[['none','Ohne',{}],['glow','Schimmer',{lv:3}],['fire','Feuer',{days:21
 /* Sets: passende Teile mit einem Tipp anlegen (nur freigeschaltete) */
 const COSSETS=[['fire','Feuer','🔥',{frame:'fire',banner:'lava',name:'fire',aura:'fire',fx:'fire'}],['ice','Eis','❄️',{frame:'diamond',banner:'ocean',name:'ice',aura:'frost',fx:'stars'}],['galaxy','Galaxie','🌌',{frame:'rainbow',banner:'galaxy',name:'rainbow',aura:'galaxy',fx:'fireworks'}],
   ['gold','Gold','👑',{frame:'gold',banner:'gold',name:'gold',aura:'glow',fx:'gold'}],['storm','Gewitter','⚡',{frame:'storm',banner:'storm',name:'neon',aura:'electric',fx:'lightning'}],['winter','Winter','☃️',{frame:'frost',banner:'winter',name:'ice',aura:'frost',fx:'snow'}]];
+const COSDESC={ham:'Outfits für deinen Hamster',accent:'Akzentfarbe der ganzen App',banner:'Hintergrund deines Profilkopfs',frame:'Rahmen um dein Level',aura:'Leuchten um dein Profilbild',name:'Farbe deines Namens',title:'Titel unter deinem Namen',fx:'Effekt beim Abhaken, bei Rekorden und Level-Aufstieg',bg:'Hintergrund der App',set:'Passende Teile auf einmal anlegen'};
+const COSICO={ham:'🐹',accent:'🎨',banner:'🏳️',frame:'⭕',aura:'💫',name:'✍️',title:'🏷️',fx:'🎉',bg:'🖼️',set:'🧩'};
 const COSCAT=[['ham','Hamster'],['accent','Farben'],['banner','Banner'],['frame','Rahmen'],['aura','Aura'],['name','Namensfarbe'],['title','Titel'],['fx','Effekte'],['bg','Hintergrund'],['set','Sets']];
 const RAR=[['Gewöhnlich','#9aa3ad'],['Selten','#5EA8FF'],['Episch','#B07CFF'],['Legendär','#F2C94C'],['Saison','#5EE0D8']];
 function rarOf(r){const k=Object.keys(r||{})[0],v=k?r[k]:0;if(!k)return 0;
@@ -139,7 +144,7 @@ function accentReq(a){return a[3]?{lv:a[3]}:{}}
 function titleList(){
   const x=xpInfo(),out=[['','Automatisch ('+levelTitle(x.lv)+')',true]];
   LEVELS.forEach(l=>out.push(['lv:'+l[1],l[1],x.lv>=l[0],'Level '+l[0]]));
-  RANKS.forEach((r,i)=>{if(i)out.push(['rk:'+r[0],r[0]+'-Athlet',x.lv>=i*10,'Level '+i*10])});
+  RANKS.forEach((r,i)=>{if(i)out.push(['rk:'+r[0],r[0]+'-Athlet',x.lv>=RANK_LV[i],'Level '+RANK_LV[i]])});
   x.badges.forEach(b=>out.push(['bd:'+b.name,b.name,b.ok,b.desc]));
   return out;
 }
@@ -179,6 +184,7 @@ function spindPaint(){
   o.classList.remove('out');
   const b=o.querySelector('#spbody'),y=b?b.scrollTop:0;
   o.innerHTML='<div id="spind" class="spfs">'+lockerSection()+'</div>';
+  o.querySelectorAll('.coslk').forEach(d=>d.addEventListener('toggle',()=>{if(d.querySelector('.cos'))ui.cosMore=d.open}));
   const nb=o.querySelector('#spbody'),ck=(ui.cosCat||'banner')+(ui.fxSlot||'');if(nb&&!fresh&&o.dataset.ck===ck)nb.scrollTop=y;o.dataset.ck=ck;
   document.body.classList.add('spind-on');
 }
@@ -193,10 +199,14 @@ function lockerSection(){
   if(cat==='fx'){const sl=ui.fxSlot||'fx';slot='<div class="seg" role="group" aria-label="Wann">'+[['fx','Abhaken'],['fxpr','Rekord'],['fxlv','Level-Aufstieg']].map(m=>'<button data-act="fx-slot" data-v="'+m[0]+'" aria-pressed="'+(sl===m[0])+'">'+m[1]+'</button>').join('')+'</div>'}
   let h='<div class="spfs-top"><div class="spfs-bar"><button class="spfs-x" data-act="spind-close" aria-label="Zurück">‹</button><b>Spind</b><small>'+n+' von '+N+' frei</small></div>'+
     '<div class="spv">'+(cat==='ham'?'<div class="hamspv">'+hamSvg(hamStage(xpInfo().lv),'happy','big',Object.assign(hamOpts(),pv&&pv.cat==='ham'?{out:pv.id==='none'||pv.id==='goldfur'?'':pv.id,fur:pv.id==='goldfur'?'golden':(SET().hamFur||'gold')}:{}))+'</div>':headHtml(Object.assign({mini:true},ov)))+(pit&&!pit.ok?'<div class="spv-l"><span>👁 Vorschau: <b>'+esc(pit.name)+'</b></span><small>🔒 '+esc(reqTxt(pit.req))+'</small></div>':'')+
-    '<div class="chips scrollx">'+COSCAT.map(c=>'<button class="chip" data-act="cos-cat" data-v="'+c[0]+'" aria-pressed="'+(cat===c[0])+'">'+c[1]+'</button>').join('')+'</div></div>'+slot+'</div><div class="spfs-body" id="spbody">';
+    '<div class="coscats">'+COSCAT.map(c=>{const L=c[0]==='title'?titleList().slice(1):c[0]==='set'?null:all.filter(x=>x.cat===c[0]),cn=L?(c[0]==='title'?L.filter(t=>t[2]).length:L.filter(x=>x.ok).length)+'/'+L.length:'';
+      return'<button class="coscat" data-act="cos-cat" data-v="'+c[0]+'" aria-pressed="'+(cat===c[0])+'"><span aria-hidden="true">'+(COSICO[c[0]]||'✨')+'</span><b>'+c[1]+'</b>'+(cn?'<small>'+cn+'</small>':'')+'</button>'}).join('')+'</div></div>'+slot+'</div><div class="spfs-body" id="spbody"><p class="cosdesc">'+(COSDESC[cat]||'')+'</p>';
   if(cat==='title'){
     const cur=V.title;
-    return h+'<div class="card">'+titleList().map(t=>'<button class="meal tsel" data-act="cos-title" data-v="'+esc(t[0])+'"'+(t[2]?'':' disabled')+' aria-pressed="'+(cur===t[0])+'"><div class="grow"><b>'+esc(t[1])+'</b>'+(t[3]?'<small>'+esc(t[3])+'</small>':'')+'</div><span class="r">'+(cur===t[0]?'<span class="pill good">Aktiv</span>':t[2]?'':'🔒')+'</span></button>').join('')+'</div></div>';
+    const TL=titleList(),row=t=>'<button class="meal tsel" data-act="cos-title" data-v="'+esc(t[0])+'"'+(t[2]?'':' disabled')+' aria-pressed="'+(cur===t[0])+'"><div class="grow"><b>'+esc(t[1])+'</b>'+(t[3]?'<small>'+esc(t[3])+'</small>':'')+'</div><span class="r">'+(cur===t[0]?'<span class="pill good">Aktiv</span>':t[2]?'':'🔒')+'</span></button>';
+    let o='';[['','Automatisch'],['lv:','Nach Level'],['rk:','Nach Rang'],['bd:','Abzeichen']].forEach(g=>{const L=TL.filter(t=>g[0]===''?t[0]==='':t[0].startsWith(g[0]));if(!L.length)return;const ok=L.filter(t=>t[2]),lk=L.filter(t=>!t[2]);
+      o+='<div class="cos-h">'+g[1]+(g[0]?' <small>'+ok.length+'/'+L.length+'</small>':'')+'</div><div class="card">'+ok.map(row).join('')+(lk.length?'<details class="coslk"><summary>'+lk.length+' noch gesperrt</summary>'+lk.map(row).join('')+'</details>':'')+'</div>'});
+    return h+o+'</div>';
   }
   if(cat==='set'){
     return h+'<div class="cosgrid">'+COSSETS.map(st=>{const parts=Object.keys(st[3]).map(c=>all.find(x=>x.cat===c&&x.id===st[3][c])).filter(Boolean),ok=parts.filter(x=>x.ok).length,on=parts.every(x=>cosEq(x.cat)===x.id);
@@ -204,16 +214,22 @@ function lockerSection(){
       '<p class="small muted" style="margin:0">Ein Set legt alle Teile an, die du schon freigeschaltet hast.</p></div>';
   }
   const eqKey=cat==='fx'?(ui.fxSlot||'fx'):cat,eq=cosEq(eqKey);
-  const list=all.filter(x=>x.cat===cat).map(it=>Object.assign({r:it.cat==='accent'?(it.req.lv?rarOf(it.req):0):rarOf(it.req)},it)).sort((a,b)=>(b.ok-a.ok)||(a.r-b.r));
-  return h+'<div class="cosgrid">'+list.map(it=>{const R=RAR[it.r];
-    return'<button class="cos r'+it.r+(it.ok?'':' lk')+(eq===it.id?' on':'')+(pv&&pv.cat===it.cat&&pv.id===it.id?' pv':'')+'" style="--rc:'+R[1]+'" data-act="cos-set" data-c="'+it.cat+'" data-v="'+it.id+'" aria-pressed="'+(eq===it.id)+'" aria-label="'+esc(tl(it.name))+(it.ok?'':(LANG==='en'?', locked: ':', gesperrt: ')+esc(tl(reqTxt(it.req))))+'">'+
-      '<span class="rar">'+R[0]+'</span><span class="cpw">'+cosPreview(it)+(it.ok?'':LOCK)+'</span><b>'+esc(it.name)+'</b>'+
-      (it.ok?(eq===it.id?'<small class="good">Ausgerüstet</small>':'<small>Antippen</small>'):'<small>🔒 <span>'+esc(reqTxt(it.req))+'</span></small><span class="track"><i style="width:'+reqPct(it.req,S)+'%"></i></span>')+'</button>'}).join('')+'</div>'+
-    '<p class="small muted" style="margin:0">Gesperrte Teile antippen zeigt eine Vorschau. Schalte mehr frei mit Level, Streak, Trainings und Rekorden. Saison-Teile gibt es nur in ihrem Monat.</p></div>';
+  const list=all.filter(x=>x.cat===cat).map(it=>Object.assign({r:it.cat==='accent'?(it.req.lv?rarOf(it.req):0):rarOf(it.req),pc:it.ok?100:reqPct(it.req,S)},it));
+  const tile=it=>{const R=RAR[it.r],on=eq===it.id;
+    return'<button class="cos r'+it.r+(it.ok?'':' lk')+(on?' on':'')+(pv&&pv.cat===it.cat&&pv.id===it.id?' pv':'')+'" style="--rc:'+R[1]+'" data-act="cos-set" data-c="'+it.cat+'" data-v="'+it.id+'" aria-pressed="'+on+'" title="'+R[0]+'" aria-label="'+esc(tl(it.name))+', '+R[0]+(it.ok?'':(LANG==='en'?', locked: ':', gesperrt: ')+esc(tl(reqTxt(it.req))))+'">'+
+      '<span class="rdot" aria-hidden="true"></span>'+(on?'<span class="oncheck" aria-hidden="true">✓</span>':'')+'<span class="cpw">'+cosPreview(it)+(it.ok?'':LOCK)+'</span><b>'+esc(it.name)+'</b>'+
+      (it.ok?'':'<small><span>'+esc(reqTxt(it.req))+'</span></small><span class="track"><i style="width:'+it.pc+'%"></i></span>')+'</button>'};
+  const own=list.filter(x=>x.ok).sort((a,b)=>a.r-b.r),lk=list.filter(x=>!x.ok).sort((a,b)=>(b.pc-a.pc)||(a.r-b.r)),soon=lk.slice(0,3),rest=lk.slice(3);
+  return h+'<div class="cos-h">Deine Teile <small>'+own.length+'</small></div><div class="cosgrid">'+own.map(tile).join('')+'</div>'+
+    (soon.length?'<div class="cos-h">Als Nächstes <small>am nächsten dran</small></div><div class="cosgrid">'+soon.map(tile).join('')+'</div>':'')+
+    (rest.length?'<details class="coslk"'+(ui.cosMore?' open':'')+'><summary>Weitere '+rest.length+' gesperrte Teile</summary><div class="cosgrid">'+rest.map(tile).join('')+'</div></details>':'')+
+    '<div class="rarleg">'+RAR.map(r=>'<span><i style="background:'+r[1]+'"></i>'+r[0]+'</span>').join('')+'</div>'+
+    '<p class="small muted" style="margin:0">Gesperrte Teile antippen zeigt eine Vorschau. Saison-Teile gibt es nur in ihrem Monat.</p></div>';
 }
 function rankCard(){
   const x=xpInfo(),r=x.rank,nx=r.next;
-  return'<div class="card rankc">'+emblem(x.lv,54)+'<div class="grow"><small class="muted">Rang</small><b style="color:'+r.c+'">'+r.name+'</b><small>'+(nx?'Nächster Rang '+RANKS[r.i+1][0]+' ab Level '+nx:'Höchster Rang erreicht')+'</small></div></div>';
+  return'<div class="card rankc">'+emblem(x.lv,54)+'<div class="grow"><small class="muted">Rang</small><b style="color:'+r.c+'">'+r.name+'</b><small>'+(nx?'Nächster Rang '+RANKS[r.i+1][0]+' ab Level '+nx:'Höchster Rang erreicht')+'</small></div></div>'+
+    '<details class="card rladder"><summary><b>Alle Ränge und Titel</b></summary><div class="rl">'+RANKS.map((k,i)=>'<div class="rl-r'+(i===r.i?' cur':'')+(x.lv>=RANK_LV[i]?'':' lk')+'"><b style="color:'+k[1]+'">'+k[0]+'</b><small>ab Level '+RANK_LV[i]+'</small><span>'+LEVELS.filter(l=>l[0]>=RANK_LV[i]&&(i===RANKS.length-1?l[0]<=50:l[0]<RANK_LV[i+1])).map(l=>esc(tl(l[1]))).join(' · ')+'</span></div>').join('')+'</div><p class="small muted" style="margin:6px 0 0">Mit 3 Trainings pro Woche: Silber nach gut einem Monat, Gold nach etwa 4 Monaten, Diamant nach rund 1,5 Jahren.</p></details>';
 }
 function questSection(){
   const x=xpInfo(),qs=x.quests.cur,wk=weekStart(today()),left=Math.round((parseDay(addDays(wk,7))-parseDay(today()))/864e5),all=qs.every(q=>q.done);
@@ -753,7 +769,7 @@ function exAnim(e,big){
 /* Klicks */
 function motAct(act,el){
   switch(act){
-    case'cos-cat':ui.cosCat=el.dataset.v;ui.cosPrev=null;render();return true;
+    case'cos-cat':ui.cosCat=el.dataset.v;ui.cosPrev=null;ui.cosMore=false;render();return true;
     case'me-m':ui.meM=+el.dataset.v;render();return true;
     case'spind-open':spindOpen();return true;
     case'spind-close':spindClose();return true;

@@ -443,13 +443,14 @@ document.addEventListener('click',function(ev){
     case'toggle-set':{
       const row=el.closest('.setrow'),ei=+el.closest('[data-ex]').dataset.ex,si=+row.dataset.set,cur0=A.exercises[ei],s=cur0.sets[si],uni=!!exById(cur0.exId).uni;
       if(!s.done&&!(num(s.reps)>0)){toast(uni?'Trag erst die Wiederholungen für links ein':'Trag erst die Wiederholungen ein');return}
-      s.done=!s.done;save();
+      s.done=!s.done;if(s.done)s.ty={kg:1,reps:1};save();
       if(s.done&&s.t==='d'){hideRest();toast('Dropsatz: sofort weiter, ohne Pause')}else if(s.done){const cur=A.exercises[ei],nx=A.exercises[ei+1];if(cur.ss&&nx&&nx.ss===cur.ss){hideRest();toast('Weiter mit '+exById(nx.exId).name)}else startRest(cur)}else hideRest();
       render();
       if(s.done){const ck=document.querySelector('[data-ex="'+ei+'"] [data-set="'+si+'"] .chk');if(ck)ck.classList.add('pop');setDoneFx(ck);const p=livePr(ei,si);sfx(p?'pr':'set');if(p)setTimeout(()=>prBanner(p),250);setTimeout(()=>hamTrSet(ei,si,!!p),60);if(typeof partnerPush==='function')partnerPush(p)}
       break}
     case'add-set':{const e=A.exercises[i],l=e.sets[e.sets.length-1];e.sets.push({kg:l?l.kg:'',reps:l?l.reps:'',repsR:l?(l.repsR!=null?l.repsR:l.reps):'',done:false});save();render();break}
     case'rm-set':A.exercises[i].sets.pop();save();render();break;
+    case'exm-set':{const e=A.exercises[i];if(!e)break;if(+el.dataset.v>0){const l=e.sets[e.sets.length-1];e.sets.push({kg:l?l.kg:'',reps:l?l.reps:'',repsR:l?(l.repsR!=null?l.repsR:l.reps):'',done:false})}else if(e.sets.length>1&&!e.sets[e.sets.length-1].done)e.sets.pop();save();render();renderSheets();break}
     case'rm-ex':A.exercises.splice(i,1);save();render();break;
     case'add-ex':openPicker('active');break;
     case'finish':finishWorkout();break;
@@ -508,8 +509,8 @@ document.addEventListener('click',function(ev){
       else{if(ui.sw)clearTimeout(ui.sw.t);ui.sw={ei:i,si:si,start:Date.now()};render();swTick()}break}
     case'timed-toggle':{const x=state.exercises.find(z=>z.id===el.dataset.id);if(x){x.timed=!isTimed(x.id);save();renderSheets();render()}break}
     case'exm-open':ui.sheet={type:'exmenu',draft:{i:i}};renderSheets();break;
-    case'ex-mstep':{const x=state.exercises.find(z=>z.id===el.dataset.id);if(x){x.mstep=+el.dataset.v;save();renderSheets();render()}break}
-    case'ex-ratio':{const x=state.exercises.find(z=>z.id===el.dataset.id);if(x){const v=+el.dataset.v;if(v===1)delete x.ratio;else x.ratio=v;save();renderSheets();render()}break}
+    case'ex-mstep':{const x=state.exercises.find(z=>z.id===el.dataset.id);if(x){x.mstep=+el.dataset.v;if(ui.sheet&&ui.sheet.draft)ui.sheet.draft.mach=1;save();renderSheets();render()}break}
+    case'ex-ratio':{const x=state.exercises.find(z=>z.id===el.dataset.id);if(x){const v=+el.dataset.v;if(v===1)delete x.ratio;else x.ratio=v;if(ui.sheet&&ui.sheet.draft)ui.sheet.draft.mach=1;save();renderSheets();render()}break}
     case'sug-apply':{const e=A.exercises[i],sg=suggest(e,A);if(sg){e.sets.forEach(x=>{if(!x.done)x.kg=sg.kg});save();render()}break}
     case'exlist-open':ui.sheet={type:'exlist',draft:{q:''}};renderSheets();break;
     case'ex-new':{backUp();ui.sheet={type:'exedit',draft:{id:null,name:'',muscle:'Brust',eq:'Langhantel',sec:guessSec('','Brust'),uni:false}};renderSheets();break}
@@ -546,7 +547,7 @@ document.addEventListener('click',function(ev){
       const e=A.exercises[i],n=A.exercises[i+1];if(!n)break;
       if(e.ss&&n.ss===e.ss){delete n.ss;if(A.exercises.filter(x=>x.ss===e.ss).length<2)delete e.ss}
       else{const g=e.ss||n.ss||uid();e.ss=g;n.ss=g}
-      save();render();break}
+      save();render();if(ui.sheet&&ui.sheet.type==='exmenu')renderSheets();break}
     case'calc-open':ui.sheet={type:'calc',draft:{tab:'plates',target:'100',bar:'20',kg:'100',reps:'5'}};renderSheets();break;
     case'calc-tab':ui.sheet.draft.tab=el.dataset.v;renderSheets();break;
     case'plan-open':{const r=state.remind;ui.sheet={type:'plan',draft:{plan:Object.assign({},state.plan),on:!!r.on,time:pad(r.hour)+':'+pad(r.minute),extra:JSON.parse(JSON.stringify(r.extra||{}))}};renderSheets();break}
@@ -623,7 +624,7 @@ document.addEventListener('click',function(ev){
     case'flag':{const k=el.dataset.k;state.settings[k]=!(SET()[k]!==false);save();renderSheets();render();if(k==='weekRecap'||k==='hamNotify')scheduleLife(true);if(k==='widget'&&SET().widget===false){const G=GN();if(G&&G.widgetUpdate)G.widgetUpdate({title:'UPCURVE',big:'Upcurve',line1:'',line2:''}).catch(()=>{})}break}
     case'uni-toggle':{
       const ex=state.exercises.find(x=>x.id===el.dataset.id);
-      if(ex){ex.uni=!ex.uni;if(ex.uni&&A)A.exercises.forEach(x=>{if(x.exId===ex.id)x.sets.forEach(st=>{if(st.repsR===''||st.repsR==null)st.repsR=st.reps})});save();render()}break}
+      if(ex){ex.uni=!ex.uni;if(ex.uni&&A)A.exercises.forEach(x=>{if(x.exId===ex.id)x.sets.forEach(st=>{if(st.repsR===''||st.repsR==null)st.repsR=st.reps})});save();render();if(ui.sheet&&ui.sheet.type==='exmenu')renderSheets()}break}
     case'sec-toggle':{const d=ui.sheet.draft,m=el.dataset.m,k=d.sec.indexOf(m);if(k>=0)d.sec.splice(k,1);else d.sec.push(m);d.secTouched=true;renderSheets();break}
     case'wk-info':{const w=state.workouts.find(x=>x.id===el.dataset.id);if(w){ui.sheet={type:'summary',w:w,prs:[],fresh:false};renderSheets();ptCmpRefresh(w)}break}
     case'prog-tab':ui.progTab=el.dataset.v;render();break;
@@ -727,6 +728,39 @@ document.addEventListener('click',function(ev){
   }
   if(undoSnap&&JSON.stringify(state)!==undoSnap)offerUndo(UNDO_ACTS[act],undoSnap);
 });
+/* Übungen im Training per Ziehen am ⠿ verschieben: Karten klappen zusammen, die gezogene Karte springt an die neue Stelle */
+let EXD=null;
+document.addEventListener('pointerdown',function(ev){
+  const h=ev.target.closest&&ev.target.closest('.exdrag');if(!h||!state.active||EXD)return;
+  ev.preventDefault();const card=h.closest('.card.ex');if(!card)return;
+  document.body.classList.add('exsort');card.classList.add('drag');
+  const r=card.getBoundingClientRect();window.scrollBy(0,r.top+r.height/2-ev.clientY);
+  try{h.setPointerCapture(ev.pointerId)}catch(e){}
+  EXD={card:card,h:h,id:ev.pointerId,y:ev.clientY};buzz(10);exdScroll();
+});
+function exdMove(y){
+  const c=EXD.card,p=c.parentNode;let moved=true;
+  while(moved){moved=false;const pr=c.previousElementSibling,nx=c.nextElementSibling;
+    if(pr&&pr.matches('.card.ex')){const b=pr.getBoundingClientRect();if(y<b.top+b.height/2){p.insertBefore(c,pr);moved=true;buzz(5);continue}}
+    if(nx&&nx.matches('.card.ex')){const b=nx.getBoundingClientRect();if(y>b.top+b.height/2){p.insertBefore(c,nx.nextSibling);moved=true;buzz(5)}}}
+}
+function exdScroll(){if(!EXD)return;const y=EXD.y,H=window.innerHeight;const v=y<90?-(90-y)/6:y>H-170?(y-(H-170))/6:0;if(v){window.scrollBy(0,v);exdMove(y)}requestAnimationFrame(exdScroll)}
+document.addEventListener('pointermove',function(ev){if(!EXD||ev.pointerId!==EXD.id)return;ev.preventDefault();EXD.y=ev.clientY;exdMove(ev.clientY)},{passive:false});
+function exdEnd(ev){
+  if(!EXD||ev.pointerId!==EXD.id)return;const c=EXD.card,A=state.active;EXD=null;
+  document.body.classList.remove('exsort');c.classList.remove('drag');
+  const order=[...c.parentNode.querySelectorAll('.card.ex[data-ex]')].map(x=>+x.dataset.ex);
+  if(A&&order.length===A.exercises.length&&order.some((v,k)=>v!==k)){const old=A.exercises;A.exercises=order.map(k=>old[k]);
+    if(ui.sw)ui.sw.ei=order.indexOf(ui.sw.ei);save()}
+  render();const nc=document.querySelector('.card.ex[data-ex="'+order.indexOf(+c.dataset.ex)+'"]');if(nc&&nc.scrollIntoView)nc.scrollIntoView({block:'center'});
+}
+document.addEventListener('pointerup',exdEnd);document.addEventListener('pointercancel',exdEnd);
+/* Satz-Eingabe: Enter/OK auf der Tastatur springt von kg zu Wdh, bei Wdh wird der Satz abgehakt (graue Vorschläge werden übernommen) */
+document.addEventListener('keydown',function(ev){
+  if(ev.key!=='Enter')return;const t=ev.target;if(!t||!t.dataset||!t.dataset.f)return;const row=t.closest('.setrow');if(!row)return;
+  ev.preventDefault();if(t.dataset.f==='kg'){const r=row.querySelector('[data-f="reps"]');if(r){r.focus();return}}
+  t.blur();const c=row.querySelector('.chk');if(c&&c.getAttribute('aria-pressed')!=='true')c.click();
+});
 document.addEventListener('input',function(ev){
   const t=ev.target;
   if(t.dataset.rps){applyRest(t.dataset.rps,RSTEPS[+t.value],false);return}
@@ -738,8 +772,13 @@ document.addEventListener('input',function(ev){
     const row=t.closest('.setrow');if(!row)return;
     const e=state.active.exercises[+t.closest('[data-ex]').dataset.ex],s=e.sets[+row.dataset.set];
     const ex=exById(e.exId),R=exRatio(ex);
-    s[t.dataset.f]=t.dataset.f==='kg'&&R!==1&&t.value!==''?String(r2(num(t.value)*R)):t.value;
-    if(t.dataset.f==='reps'&&ex.uni)s.repsR=t.value;
+    const f=t.dataset.f;s.ty=s.ty||{};
+    if(t.value===''&&t.dataset.au!=null){s[f]=t.dataset.au;delete s.ty[f];t.classList.add('au')}
+    else{s[f]=f==='kg'&&R!==1&&t.value!==''?String(r2(num(t.value)*R)):t.value;s.ty[f]=1;t.classList.remove('au')}
+    if(f==='reps'&&ex.uni)s.repsR=s.reps;
+    if(f==='kg'&&s.kg!==''){const si=+row.dataset.set,sec=t.closest('[data-ex]');
+      e.sets.forEach((x,k)=>{if(k<=si||x.done||(x.ty&&x.ty.kg)||(x.t==='w')!==(s.t==='w'))return;x.kg=s.kg;
+        const inp=sec.querySelector('.setrow[data-set="'+k+'"] [data-f="kg"]');if(inp&&inp.dataset.au!=null){inp.dataset.au=s.kg;inp.placeholder=String(R===1?s.kg:r2(num(s.kg)/R))}})}
     save();
     const st=activeStats();$('#lsets').textContent=st.sets;$('#lvol').textContent=fmt(st.vol)+' kg';return}
   if(tplInput(t))return;
@@ -1015,7 +1054,14 @@ function backupNudge(){
 /* ---------- Sprache ---------- */
 const I18N={dict:null,vals:null,re:null,cache:new Map(),obs:null};
 const NUMRE=/\d+(?:[.,:]\d+)*/g,TR_ATTRS=['placeholder','aria-label','title'];
-function nmHit(n,q){n=String(n||'');return n.toLowerCase().includes(q)||(LANG==='en'&&String(tl(n)).toLowerCase().includes(q))}
+const fbase=s=>fnorm(String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,''));
+const NMC=new Map();
+function nmHay(n){let h=NMC.get(n);if(!h){const en=(window.GT_EN||{})[n]||'',al=EX_ALIAS[n]||'',t=[n,en,al].map(x=>fnorm(x)+' | '+fbase(x)).join(' | ');h=[t,t.replace(/ /g,'')];if(NMC.size>3000)NMC.clear();NMC.set(n,h)}return h}
+function nmHit(n,q){n=String(n||'');const Q=fnorm(q);if(!Q)return true;
+  const H=nmHay(n),hay=H[0],hayC=H[1];
+  return Q.split(' ').every(w=>hay.includes(w)||hayC.includes(w))||hayC.includes(Q.replace(/ /g,''))}
+/* Zusätzliche Suchwörter (Gym-Slang, englische Varianten) für Übungen */
+const EX_ALIAS={'Bankdrücken':'bench press flat bench','Kniebeugen':'squat back squat','Kreuzheben':'deadlift','Klimmzüge':'pull ups pullups','Klimmzüge Untergriff':'chin ups chinups','Liegestütze':'push ups pushups','Latziehen':'lat pulldown','Schulterdrücken':'ohp overhead press','Military Press':'ohp overhead press','Rumänisches Kreuzheben':'rdl romanian deadlift','Hip Thrust':'glute','Beinpresse':'leg press','Seitheben':'lateral raises side raises','Hammercurls':'hammer curls','Trizepsdrücken Kabel':'pushdown','Trizepsdrücken Seil':'rope pushdown','Hackenschmidt':'hack squat','Wadenheben stehend':'calf raises','Hängendes Beinheben':'hanging leg raises','Plank':'unterarmstütz','Shrugs':'schulterheben','Dips':'barren','Face Pulls':'facepull','Butterfly Maschine':'pec deck','Reverse Butterfly':'rear delt reverse pec deck','Muscle-ups':'muscleup','Australian Pull-ups':'rudern körpergewicht inverted rows','Pistol Squats':'einbeinige kniebeuge','Handstand-Liegestütze':'hspu','L-Sit':'l sit','Dead Hang':'hängen','Wandsitzen':'wall sit','Burpees':'burpee','Pendelkniebeuge':'pendulum','Kettlebell Swings':'kb swing'};
 function tl(s){
   if(LANG!=='en'||s==null||!I18N.dict)return s;
   return trText(String(s));
