@@ -584,29 +584,43 @@ function exSpark(exId,before){
 function swTick(){
   const w=ui.sw;if(!w||!state.active)return;const v=Math.round((Date.now()-w.start)/1000);
   const sec=document.querySelector('[data-ex="'+w.ei+'"] .setrow[data-set="'+w.si+'"] [data-f="reps"]');if(sec)sec.value=v;
-  const e=state.active.exercises[w.ei];if(e&&e.sets[w.si])e.sets[w.si].reps=String(v);
+  const e=state.active.exercises[w.ei];if(e&&e.sets[w.si]){const z=e.sets[w.si];z.reps=String(v);z.ty=Object.assign(z.ty||{},{reps:1});if(sec){sec.classList.remove('au');delete sec.dataset.au}}
   w.t=setTimeout(swTick,500);
 }
 const r2=v=>Math.round(v*100)/100;
 const ratioTxt=R=>R===0.5?'2:1':R===2?'1:2':R===1/3?'3:1':R===0.25?'4:1':'× '+fmt(R,2);
 function exMenuSheet(d){
   const A=state.active,e=A&&A.exercises[d.i];if(!e)return hdr('Übung');
-  const ex=exById(e.exId),i=d.i,n=A.exercises.length,R=exRatio(ex),uni=!!ex.uni,ss=e.ss&&A.exercises[i+1]&&A.exercises[i+1].ss===e.ss;
+  const ex=exById(e.exId),i=d.i,n=A.exercises.length,R=exRatio(ex),uni=!!ex.uni,TM=isTimed(e.exId),BW=isBW(e.exId),ss=e.ss&&A.exercises[i+1]&&A.exercises[i+1].ss===e.ss,anyDone=e.sets.some(x=>x.done);
   const steps=[1,1.25,2.5,5,7,10],ratios=[[1,'1:1','Gewicht wie angezeigt'],[0.5,'2:1','Kabel halbiert (Rolle)'],[0.25,'4:1','Doppelte Rolle'],[2,'1:2','Hebel verdoppelt']];
+  const prev=lastSets(e.exId,A.start);let best=0;
+  if(!TM)state.workouts.forEach(w=>w.exercises.forEach(x=>{if(x.exId===e.exId)work(x.sets).forEach(z=>{best=Math.max(best,e1(num(z.kg),num(z.reps)))})}));
+  const last=prev&&prev.length?(TM?prev.map(z=>z.reps+' s').join(' · '):prev.map(z=>fmt(R===1?z.kg:z.kg/R,2)+'×'+(z.l!=null?z.l:z.reps)).join(' · ')):'';
+  const sw=(act,id,on,l,sub)=>'<div class="swrow"><div><b>'+l+'</b><small class="muted" style="display:block">'+sub+'</small></div><button class="switch" role="switch" data-act="'+act+'" data-id="'+esc(id)+'" aria-checked="'+on+'" aria-label="'+l+'"></button></div>';
+  const tile=(ic,l,act,x,dis)=>'<button class="exm-t" data-act="'+act+'"'+x+(dis?' disabled':'')+'><span aria-hidden="true">'+ic+'</span>'+l+'</button>';
   return hdr(esc(ex.name))+
-    '<div class="exm-grid"><button class="btn" data-act="ex-up" data-i="'+i+'" data-close="1"'+(i?'':' disabled')+'>↑ Nach oben</button><button class="btn" data-act="ex-down" data-i="'+i+'" data-close="1"'+(i<n-1?'':' disabled')+'>↓ Nach unten</button>'+
-    '<button class="btn" data-act="rm-set" data-i="'+i+'"'+(e.sets.length>1?'':' disabled')+'>− Satz</button><button class="btn" data-act="swap-open" data-i="'+i+'">Austauschen</button>'+
-    (i<n-1?'<button class="btn" data-act="ss-toggle" data-i="'+i+'">'+(ss?'Superset lösen':'Superset mit nächster')+'</button>':'')+
-    '<button class="btn" data-act="uni-toggle" data-id="'+esc(e.exId)+'" aria-pressed="'+uni+'">'+(uni?'✓ ':'')+'Einseitig</button>'+
-    '<button class="btn" data-act="timed-toggle" data-id="'+esc(e.exId)+'" aria-pressed="'+isTimed(e.exId)+'">'+(isTimed(e.exId)?'✓ ':'')+'⏱ Zeitübung</button></div>'+
-    (uni?'<p class="small muted" style="margin:0">Einseitig: Du trägst die Wiederholungen pro Seite ein, beide Seiten gleich viele.</p>':'')+
+    '<p class="exm-sub">'+esc(ex.muscle)+(last?'<br>Letztes Mal: <b data-notr>'+esc(last)+'</b>':'<br>Noch kein früheres Training mit dieser Übung')+(best>0&&!BW?'<br>Bestwert: ca. <b>'+fmt(best,1)+' kg</b> 1RM':'')+'</p>'+(()=>{const sr=stdOf(e.exId);return sr?stdLine(sr):''})()+
+    '<div class="exm-q">'+
+      tile('📈','Verlauf','ex-info',' data-id="'+esc(ex.id)+'"')+
+      tile('🔄','Austauschen','swap-open',' data-i="'+i+'"',anyDone)+
+      tile('🔗',ss?'Superset lösen':'Superset','ss-toggle',' data-i="'+i+'"',i>=n-1&&!ss)+
+      tile('🗑️','Entfernen','rm-ex',' data-i="'+i+'" data-close="1" data-confirm="1"')+
+    '</div>'+
+    '<div class="card stack exm-c">'+
+      '<div class="swrow"><div><b>Sätze</b><small class="muted" style="display:block">'+e.sets.filter(x=>x.done).length+' von '+e.sets.length+' abgehakt</small></div><div class="stepper"><button class="btn sm" data-act="exm-set" data-v="-1" data-i="'+i+'" aria-label="Satz entfernen"'+(e.sets.length>1&&!e.sets[e.sets.length-1].done?'':' disabled')+'>−</button><b>'+e.sets.length+'</b><button class="btn sm" data-act="exm-set" data-v="1" data-i="'+i+'" aria-label="Satz hinzufügen">+</button></div></div>'+
+      
+    '</div>'+
+    '<div class="card stack exm-c">'+
+      sw('uni-toggle',e.exId,uni,'Einseitig','Eine Wdh-Zahl pro Seite, z. B. Kurzhantel-Rudern')+
+      sw('timed-toggle',e.exId,TM,'Zeitübung','Sekunden statt Wiederholungen, mit Stoppuhr')+
+    '</div>'+
     '<label class="field"><span>Notiz zur Übung</span><input class="in l" data-a="exnote" data-ei="'+i+'" value="'+esc(e.note||'')+'" placeholder="z. B. Sitz auf Stufe 4"></label>'+
-    (isBW(e.exId)?'':'<div class="field"><span>Gewicht an der Maschine</span><div class="card stack">'+
-      '<div><b>Plattengröße</b><small class="muted" style="display:block">Schritt für den Steigerungs-Vorschlag.</small></div><div class="chips wrap">'+steps.map(v=>'<button class="chip" data-act="ex-mstep" data-id="'+esc(ex.id)+'" data-v="'+v+'" aria-pressed="'+(+ex.mstep===v)+'">'+fmt(v,2)+' kg</button>').join('')+'</div>'+
+    (BW||TM?'':'<details class="card exm-mach"'+(R!==1||d.mach?' open':'')+'><summary><b>⚙️ Maschine</b><small class="muted">Übersetzung '+(R===1?'1:1':ratioTxt(R))+' · Schritt '+fmt(+ex.mstep||2.5,2)+' kg</small></summary>'+
+      '<div class="stack"><div><b>Plattengröße</b><small class="muted" style="display:block">Schritt für den Steigerungs-Vorschlag.</small></div><div class="chips wrap">'+steps.map(v=>'<button class="chip" data-act="ex-mstep" data-id="'+esc(ex.id)+'" data-v="'+v+'" aria-pressed="'+(+ex.mstep===v)+'">'+fmt(v,2)+' kg</button>').join('')+'</div>'+
       '<div><b>Übersetzung</b><small class="muted" style="display:block">Du trägst ein, was am Stapel steht. Die App rechnet das echte Gewicht für Volumen und Rekorde.</small></div><div class="chips wrap">'+ratios.map(r=>'<button class="chip" data-act="ex-ratio" data-id="'+esc(ex.id)+'" data-v="'+r[0]+'" aria-pressed="'+(R===r[0])+'" title="'+r[2]+'">'+r[1]+'</button>').join('')+'</div>'+
-      (R!==1?'<small class="muted">40 am Stapel = '+fmt(40*R,2)+' kg echtes Gewicht.</small>':'')+'</div></div>')+
-    '<p class="small muted" style="margin:0">Tipp: Tippe auf die Satznummer für W (Aufwärmen, zählt nicht), D (Dropsatz) oder F (Fehlversuch).</p>'+
-    '<button class="btn danger block" data-act="rm-ex" data-i="'+i+'" data-close="1" data-confirm="1">Übung entfernen</button>';
+      (R!==1?'<small class="muted">40 am Stapel = '+fmt(40*R,2)+' kg echtes Gewicht.</small>':'')+'</div></details>')+
+    '<div class="exm-legend"><span><i class="sn w">W</i> Aufwärmen, zählt nicht</span><span><i class="sn d">D</i> Dropsatz</span><span><i class="sn f">F</i> Fehlversuch</span></div>'+
+    '<p class="small muted" style="margin:0">Satznummer antippen ändert den Satztyp. Graue Zahlen sind Vorschläge: drüber tippen oder mit ✓ übernehmen. Zum Verschieben am ⠿ ziehen.</p>';
 }
 function sugHtml(a,e,i){
   if(e.sets.some(x=>x.done))return'';
@@ -920,7 +934,7 @@ function infoSheet(d){
     '<section><div class="label">So geht’s</div><div class="card"><p style="margin:0;font-size:14px">'+esc(I.how)+'</p></div></section>'+
     '<section><div class="label">Tipps</div><div class="card">'+I.tips.map(t=>'<div class="meal"><div class="grow small">• '+esc(t)+'</div></div>').join('')+'</div></section>'+
     '<section><div class="label">Typische Fehler</div><div class="card">'+I.err.map(t=>'<div class="meal"><div class="grow small">• '+esc(t)+'</div></div>').join('')+'</div></section>';
-  if(ss.length){const b=ss.reduce((m,x)=>x.e1>m.e1?x:m,ss[0]);h+='<section><div class="label">Dein Stand</div><div class="card"><div class="meal"><div class="grow"><b>Bestleistung</b><small>'+dayLabel(b.w.day)+' · '+ss.length+' Trainings</small></div><div class="r"><b>'+(isBW(e.id)?'+':'')+fmt(b.best.kg,2)+' × '+repTxt(b.best)+'</b><small>≈ '+fmt(b.e1,1)+' kg 1RM</small></div></div></div></section>'}
+  if(ss.length){const b=ss.reduce((m,x)=>x.e1>m.e1?x:m,ss[0]);const sr=stdOf(e.id);h+='<section><div class="label">Dein Stand</div>'+(sr?'<div class="card">'+stdLine(sr)+'</div>':'')+'<div class="card"><div class="meal"><div class="grow"><b>Bestleistung</b><small>'+dayLabel(b.w.day)+' · '+ss.length+' Trainings</small></div><div class="r"><b>'+(isBW(e.id)?'+':'')+fmt(b.best.kg,2)+' × '+repTxt(b.best)+'</b><small>≈ '+fmt(b.e1,1)+' kg 1RM</small></div></div></div></section>'}
   return h+'<p class="small muted" style="margin:0">Allgemeine Hinweise, keine Trainerberatung. Bei Schmerzen abbrechen und Gewicht senken.</p>';
 }
 function libListHtml(q){
@@ -929,24 +943,30 @@ function libListHtml(q){
   return l.length?l.map(e=>'<button class="meal" style="width:100%;text-align:left;background:none;border:0;color:inherit" data-act="ex-info" data-id="'+esc(e.id)+'"><div class="grow"><b>'+esc(e.name)+'</b><small>'+esc(e.muscle||'Sonstige')+' · '+esc(e.eq||'')+'</small></div><span aria-hidden="true">›</span></button>').join(''):'<p class="empty">Keine Treffer.</p>';
 }
 
-const STD=[['Bankdrücken',[.6,1,1.4,1.8]],['Kniebeugen',[.9,1.4,1.9,2.4]],['Kreuzheben',[1.1,1.6,2.2,2.8]],['Schulterdrücken',[.4,.65,.9,1.15]],['Langhantelrudern',[.5,.8,1.1,1.4]],['Klimmzüge',[1,1.3,1.6,2]],['Dips',[1.1,1.5,1.9,2.4]],['Hip Thrust',[.8,1.3,1.9,2.5]]];
-const STDL=['Einsteiger','Anfänger','Fortgeschritten','Stark','Elite'];
-function stdRows(){
-  const f=state.settings.sex==='w'?.65:1,bw=bwKg(today()),out=[];
-  STD.forEach(x=>{
-    const ex=state.exercises.find(e=>e.name===x[0]);if(!ex)return;const ss=sessionsFor(ex.id);if(!ss.length)return;
-    const e=Math.max(...ss.map(a=>a.e1)),th=x[1].map(v=>v*f),ratio=e/bw;let lv=0;th.forEach(v=>{if(ratio>=v)lv++});
-    const lo=lv?th[lv-1]:0,hi=lv<4?th[lv]:null;
-    out.push({id:ex.id,name:x[0],e:e,ratio:ratio,lv:lv,pct:hi?clamp((ratio-lo)/(hi-lo)*100,0,100):100,need:hi?hi*bw-e:0,next:hi?STDL[lv+1]:null});
-  });
-  return out;
+/* Ränge pro Übung: 1RM geteilt durch Körpergewicht (bei Körpergewichtsübungen inkl. Körpergewicht).
+   Grenzen für Silber/Gold/Platin/Diamant, angelehnt an gängige Kraftstandards; [Männer, Frauen] */
+const STD=[['Bankdrücken',[.75,1,1.5,2],[.5,.7,1,1.3]],['Kniebeugen',[1,1.5,2,2.5],[.8,1.2,1.6,2]],['Kreuzheben',[1.25,1.75,2.5,3],[1,1.4,2,2.5]],['Schulterdrücken',[.55,.75,1,1.25],[.35,.5,.7,.9]],
+  ['Langhantelrudern',[.65,.9,1.15,1.5],[.45,.65,.85,1.1]],['Klimmzüge',[1.05,1.25,1.5,1.85],[1,1.1,1.3,1.6]],['Dips',[1.1,1.4,1.75,2.1],[1,1.2,1.5,1.8]],['Hip Thrust',[1,1.5,2.25,3],[1,1.5,2.25,3]],
+  ['Frontkniebeugen',[.8,1.2,1.6,2],[.65,1,1.3,1.6]],['Rumänisches Kreuzheben',[1,1.5,2,2.5],[.8,1.2,1.6,2]],['Langhantelcurls',[.4,.55,.75,.95],[.25,.35,.5,.65]],['Beinpresse',[1.5,2.5,3.5,4.5],[1.2,2,3,4]]];
+const STDR=[['Bronze','Anfänger','#C9824A'],['Silber','Geübt','#AEB8C6'],['Gold','Fortgeschritten','#E8B931'],['Platin','Stark','#3FD0C9'],['Diamant','Elite','#7DB7FF']];
+const STDL=STDR.map(r=>r[0]);
+function stdRow(x){
+  const ex=state.exercises.find(e=>e.name===x[0]);if(!ex)return null;const ss=sessionsFor(ex.id);if(!ss.length)return null;
+  const bw=bwKg(today()),e=Math.max(...ss.map(a=>a.e1)),th=state.settings.sex==='w'?x[2]:x[1],ratio=e/bw;let lv=0;th.forEach(v=>{if(ratio>=v)lv++});
+  const lo=lv?th[lv-1]:th[0]*.6,hi=lv<4?th[lv]:null;
+  return{id:ex.id,name:x[0],e:e,ratio:ratio,lv:lv,pct:hi?clamp((ratio-lo)/(hi-lo)*100,0,100):100,need:hi?hi*bw-e:0,next:hi?STDL[lv+1]:null,th:th};
 }
+function stdRows(){return STD.map(stdRow).filter(Boolean)}
+function stdOf(exId){const ex=exById(exId),x=ex&&STD.find(s=>s[0]===ex.name);return x?stdRow(x):null}
+function stdBadge(r){const R=STDR[r.lv];return'<span class="stdb" style="--sc:'+R[2]+'">'+R[0]+'</span>'}
+function stdLine(r){const R=STDR[r.lv];return'<div class="stdl">'+stdBadge(r)+'<div class="grow"><b>'+R[1]+'</b><small>'+(r.next?'noch '+fmt(Math.max(0,r.need),1)+' kg 1RM bis '+r.next:'höchster Rang')+' · '+fmt(r.ratio,2)+' × Körpergewicht</small><div class="track"><i style="width:'+r.pct+'%;background:'+R[2]+'"></i></div></div></div>'}
 function standardsSection(){
   const rows=stdRows(),sx=state.settings.sex==='w';
-  let h='<section><div class="sec-h"><h3>Kraft-Standards</h3><small>1RM zu Körpergewicht</small></div><div class="seg" role="group" aria-label="Maßstab"><button data-act="std-sex" data-v="m" aria-pressed="'+!sx+'">Männer</button><button data-act="std-sex" data-v="w" aria-pressed="'+sx+'">Frauen</button></div>';
-  if(!rows.length)return h+'<p class="empty">Sobald du Bankdrücken, Kniebeugen, Kreuzheben, Schulterdrücken, Rudern, Klimmzüge, Dips oder Hip Thrust trainiert hast, siehst du hier deine Einstufung.</p></section>';
+  let h='<section><div class="sec-h"><h3>Ränge pro Übung</h3><small>1RM zu Körpergewicht</small></div><div class="seg" role="group" aria-label="Maßstab"><button data-act="std-sex" data-v="m" aria-pressed="'+!sx+'">Männer</button><button data-act="std-sex" data-v="w" aria-pressed="'+sx+'">Frauen</button></div>';
+  if(!rows.length)return h+'<p class="empty">Sobald du Bankdrücken, Kniebeugen, Kreuzheben, Schulterdrücken, Rudern, Klimmzüge, Dips, Hip Thrust, Curls oder Beinpresse trainiert hast, siehst du hier deinen Rang.</p></section>';
   h+=scoreCard(rows);
-  h+='<div class="card">'+rows.map(r=>'<div class="meal" style="flex-wrap:wrap"><div class="grow"><b>'+esc(r.name)+'</b><small>≈ '+fmt(r.e,1)+' kg 1RM · '+fmt(r.ratio,2)+' × Körpergewicht</small></div><div class="r"><b>'+STDL[r.lv]+'</b><small>'+(r.next?'noch '+fmt(Math.max(0,r.need),1)+' kg bis '+r.next:'höchste Stufe')+'</small></div><div class="track" style="width:100%;flex-basis:100%"><i style="width:'+r.pct+'%"></i></div></div>').join('')+'</div>'+
+  h+='<div class="card">'+rows.map(r=>'<div class="meal" style="flex-wrap:wrap"><div class="grow"><b>'+esc(r.name)+'</b><small>≈ '+fmt(r.e,1)+' kg 1RM · '+fmt(r.ratio,2)+' × Körpergewicht</small></div><div class="r">'+stdBadge(r)+'<small>'+(r.next?'noch '+fmt(Math.max(0,r.need),1)+' kg bis '+r.next:'höchster Rang')+'</small></div><div class="track" style="width:100%;flex-basis:100%"><i style="width:'+r.pct+'%;background:'+STDR[r.lv][2]+'"></i></div></div>').join('')+'</div>'+
+    '<div class="rarleg">'+STDR.map(R=>'<span><i style="background:'+R[2]+'"></i>'+R[0]+' = '+R[1]+'</span>').join('')+'</div>'+
     '<p class="small muted" style="margin:0">Grobe Richtwerte aus bekannten Kraftstandards, gerechnet mit '+fmt(bwKg(today()),1)+' kg Körpergewicht'+(allKg().length?'':' (noch keins eingetragen)')+'. Sie sind eine Orientierung, kein Urteil.</p></section>';
   return h;
 }

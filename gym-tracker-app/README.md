@@ -2,6 +2,18 @@
 
 Gym-App fürs Handy (früher „Gym Tracker“): Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Verlauf und Trainingsvergleich, Fortschritt, Körpermaße, Erholung und Schlaf, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Tages-Streak, Level mit Prestige, Quests, Abzeichen, Fortschrittsfotos und Farbwahl.
 
+Neu in 2.14.0: **Schneller eintragen**
+
+- Im Satz stehen die Vorschläge (letztes Mal bzw. vorheriger Satz) grau im Feld. Drüber tippen ersetzt sie, ✓ übernimmt sie. Ein neues Gewicht im ersten Satz wandert als Vorschlag in die folgenden Sätze. Feld leeren holt den Vorschlag zurück.
+- OK/Enter auf der Tastatur: von kg zu Wdh, dann Satz abhaken.
+- Übungen im Training per Ziehen am ⠿ verschieben (Karten klappen dabei zusammen).
+- Übungsmenü (⋯) neu: letztes Mal und Bestwert, Kacheln für Verlauf, Austauschen, Superset, Entfernen; Sätze mit +/−; Einseitig und Zeitübung als Schalter; Maschine aufklappbar; Legende der Satztypen.
+- 58 neue Übungen, darunter Calisthenics (Muscle-ups, L-Sit, Front Lever, Handstand, Pistol Squats …). Suche findet deutsche und englische Namen und gängige Kürzel (OHP, RDL) unabhängig von der Spracheinstellung, auch ohne Umlaute.
+- Rund 95 neue Lebensmittel, viel Fast Food (Burger, Wings, Döner Box, Sushi, Ramen …). Wird nichts gefunden: „🤖 mit KI schätzen“ (neue Worker-Aufgabe `estimate`).
+- Ränge pro Übung (früher Kraft-Standards): Bronze/Silber/Gold/Platin/Diamant = Anfänger/Geübt/Fortgeschritten/Stark/Elite, eigene Grenzen für Männer und Frauen, 12 Übungen; sichtbar im ⋯-Menü, in der Übungsinfo und unter Fortschritt.
+- Level-Ränge und Titel neu abgestimmt: Bronze ab 1, Silber ab 5, Gold ab 10, Platin ab 15, Diamant ab 20, Meister ab 30, Legende ab 40; Titel passend dazu. Leiter im Profil unter Level.
+- Spind: Bereiche als Raster ohne Seitwärts-Scrollen, mit Zähler; „Deine Teile“, „Als Nächstes“ und eingeklappt der Rest; Titel gruppiert.
+
 Neu in 2.13.0: **KI, die wirklich läuft**
 
 - **Frag deinen Hamster** („💬 Frag mich“ auf Heute): Chat mit einem ehrlichen Coach, der deine Trainings, dein Essen, Schlaf, Gewicht und Ziele der letzten 8 Wochen kennt. Mit Vorschlägen wie „Wie war meine Woche?“ oder „Warum stagniert mein Bankdrücken?“. Der Verlauf bleibt nur auf dem Gerät.

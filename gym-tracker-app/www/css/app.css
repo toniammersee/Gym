@@ -1314,3 +1314,69 @@ nav a[href="#home"]::before{content:'';position:absolute;top:-1px;left:50%;width
 .aiin textarea{flex:1;min-height:44px;max-height:140px;resize:none;font:inherit;text-align:left;padding:10px 12px}
 .aierr{color:var(--bad,#ff6b6b);margin:0}
 .hamc-ask{color:var(--accent)!important;font-weight:700}
+/* 2.14 Satz: Vorschlag grau, Tippen überschreibt, ✓ übernimmt */
+.setrow .in.au::placeholder{color:var(--fg);opacity:.38;font-weight:600}
+.setrow .in::placeholder{color:var(--muted);opacity:.7}
+.setrow .in.au:focus::placeholder{opacity:.25}
+/* 2.14 Übungsmenü */
+.exm-sub{margin:-4px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
+.exm-sub b{color:var(--fg);font-weight:600}
+.exm-q{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.exm-t{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;min-height:68px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--fg);font:inherit;font-size:12px;font-weight:600;line-height:1.2;text-align:center}
+.exm-t span{font-size:20px}
+.exm-t:disabled{opacity:.4}
+.exm-t[data-act="rm-ex"]{color:var(--bad,#ff6b6b)}
+.exm-c{gap:6px}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper .btn{min-width:44px;font-size:18px;padding:0}
+.stepper b{min-width:18px;text-align:center;font-size:16px}
+.exm-mach summary{display:flex;flex-direction:column;gap:2px;cursor:pointer;list-style:none}
+.exm-mach summary::-webkit-details-marker{display:none}
+.exm-mach[open] summary{margin-bottom:10px}
+.exm-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted)}
+.exm-legend i{font-style:normal;font-weight:700;margin-right:3px}
+/* 2.14 Übungen verschieben */
+.exdrag{touch-action:none;cursor:grab;color:var(--muted);font-size:18px;user-select:none;-webkit-user-select:none}
+body.exsort{user-select:none;-webkit-user-select:none}
+body.exsort .card.ex>:not(.ex-h){display:none}
+body.exsort .card.ex .ex-h{margin:0}
+body.exsort .card.ex .spark,body.exsort .card.ex svg{display:none}
+body.exsort #hamtr,body.exsort .rest{display:none}
+.card.ex.drag{outline:2px solid var(--accent);box-shadow:0 10px 30px rgb(0 0 0/.45);transform:scale(1.02);position:relative;z-index:5;cursor:grabbing}
+/* 2.14 Spind übersichtlicher */
+.cosdesc{margin:0 0 4px;font-size:13px;color:var(--muted)}
+.cos-h{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px;display:flex;gap:6px;align-items:baseline}
+.cos-h small{font-weight:500;letter-spacing:0;text-transform:none;opacity:.8}
+.spfs-body>.cos-h:first-of-type{margin-top:6px}
+.chipn{opacity:.6;font-weight:500;font-size:11px}
+.cos{position:relative}
+.cos .rdot{position:absolute;top:7px;left:7px;width:8px;height:8px;border-radius:50%;background:var(--rc,var(--muted))}
+.cos .oncheck{position:absolute;top:5px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#111;font-size:12px;font-weight:800;display:grid;place-items:center}
+.cos .rar{display:none}
+.coslk{margin-top:12px}
+.coslk>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);padding:8px 0;list-style:none}
+.coslk>summary::before{content:'▸ ';}
+.coslk[open]>summary::before{content:'▾ '}
+.coslk>summary::-webkit-details-marker{display:none}
+.rarleg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11.5px;color:var(--muted);margin:14px 0 6px}
+.rarleg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.rladder summary{cursor:pointer;list-style:none}.rladder summary::-webkit-details-marker{display:none}
+.rl{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.rl-r{display:grid;grid-template-columns:78px 1fr;gap:0 10px;align-items:baseline}
+.rl-r small{grid-column:1;color:var(--muted);font-size:11px}
+.rl-r span{grid-column:2;grid-row:1/3;font-size:13px}
+.rl-r.lk{opacity:.5}
+.rl-r.cur{background:var(--surface2);border-radius:8px;padding:6px;margin:-6px}
+.card.ex.drag{opacity:1;background:var(--surface2)}
+.coscats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.coscat{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--fg);font:inherit;min-width:0}
+.coscat span{font-size:17px;line-height:1.2}
+.coscat b{font-size:10.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.coscat small{font-size:9.5px;color:var(--muted)}
+.coscat[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--surface2))}
+/* 2.14 Rang pro Übung */
+.stdb{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;color:var(--sc);background:color-mix(in srgb,var(--sc) 16%,transparent);border:1px solid color-mix(in srgb,var(--sc) 45%,transparent)}
+.stdl{display:flex;gap:10px;align-items:flex-start}
+.stdl .grow{display:flex;flex-direction:column;gap:3px}
+.stdl small{color:var(--muted);font-size:12px}
+.stdl .track{margin-top:2px}

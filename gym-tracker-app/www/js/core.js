@@ -46,7 +46,8 @@ const LIB=[
 ['Wadenheben sitzend','Waden'],['Wadenpresse','Waden'],
 ['Crunches','Bauch'],['Cable Crunch','Bauch'],['Russian Twists','Bauch'],['Ab Wheel','Bauch'],['Beinheben liegend','Bauch'],['Seitlicher Unterarmstütz','Bauch'],
 ['Bankdrücken Smithmaschine','Brust'],['Schrägbankdrücken Smithmaschine','Brust'],['Kniebeugen Smithmaschine','Quadrizeps'],['Schulterdrücken Smithmaschine','Schultern'],['Rudern Smithmaschine','Rücken'],['Ausfallschritte Smithmaschine','Quadrizeps'],['Hip Thrust Smithmaschine','Gesäß'],['Wadenheben Smithmaschine','Waden'],
-['Seitheben einarmig Kabel','Schultern'],['Kabelrudern einarmig','Rücken'],['Latziehen einarmig','Rücken'],['Trizepsdrücken einarmig','Trizeps'],['Schulterdrücken Kurzhantel einarmig','Schultern'],['Einbeiniges Kreuzheben Kurzhantel','Beinbeuger'],['Beinbeuger einbeinig','Beinbeuger'],['Beinstrecker einbeinig','Quadrizeps']];
+['Seitheben einarmig Kabel','Schultern'],['Kabelrudern einarmig','Rücken'],['Latziehen einarmig','Rücken'],['Trizepsdrücken einarmig','Trizeps'],['Schulterdrücken Kurzhantel einarmig','Schultern'],['Einbeiniges Kreuzheben Kurzhantel','Beinbeuger'],['Beinbeuger einbeinig','Beinbeuger'],['Beinstrecker einbeinig','Quadrizeps'],
+['Muscle-ups','Rücken'],['Negative Klimmzüge','Rücken'],['Australian Pull-ups','Rücken'],['Ringrudern','Rücken'],['Front Lever halten','Rücken'],['Back Lever halten','Rücken'],['Dead Hang','Unterarme'],['Diamant-Liegestütze','Trizeps'],['Archer-Liegestütze','Brust'],['Pike-Liegestütze','Schultern'],['Handstand-Liegestütze','Schultern'],['Handstand halten','Schultern'],['Planche halten','Schultern'],['Einarmige Liegestütze','Brust'],['Ringdips','Brust'],['Liegestütze erhöht','Brust'],['Pistol Squats','Quadrizeps'],['Sissy Squats','Quadrizeps'],['Sprungkniebeugen','Quadrizeps'],['Kniebeugen ohne Gewicht','Quadrizeps'],['Wandsitzen','Quadrizeps'],['L-Sit','Bauch'],['Hollow Body Hold','Bauch'],['Dragon Flag','Bauch'],['Toes to Bar','Bauch'],['Mountain Climbers','Bauch'],['Burpees','Quadrizeps'],['Superman','Rücken'],['Einbeinige Glute Bridge','Gesäß'],['Wadenheben einbeinig','Waden'],['Pendlay-Rudern','Rücken'],['Brustgestütztes Rudern','Rücken'],['Kreuzheben Trap-Bar','Rücken'],['Überzüge Kabel stehend','Rücken'],['Meadows-Rudern','Rücken'],['Fliegende Kabel Schrägbank','Brust'],['Schrägbankdrücken Maschine','Brust'],['Landmine Press','Schultern'],['Reverse Flys Kurzhantel','Schultern'],['Schulterdrücken Maschine','Schultern'],['Bayesian Curls','Bizeps'],['Spider Curls','Bizeps'],['Zottman Curls','Unterarme'],['SZ-Curls','Bizeps'],['Bizepscurls Maschine','Bizeps'],['Trizepsdrücken Überkopf Kabel','Trizeps'],['JM Press','Trizeps'],['Dips Maschine','Trizeps'],['Pendelkniebeuge','Quadrizeps'],['Adduktoren Maschine','Gesäß'],['Kabel-Abduktion','Gesäß'],['Kettlebell Swings','Gesäß'],['Woodchopper Kabel','Bauch'],['Pallof Press','Bauch'],['Bauchmaschine','Bauch'],['Klimmzüge mit Gewicht','Rücken'],['Dips mit Gewicht','Brust'],['Klimmzug-Maschine','Rücken']];
 const LS='satzbuch.v1';
 const CORE_KEYS=['meta','exercises','templates','goals','active','rest','plan','water','supps','suppLog','foods','measures','exRest','remind','settings','targets','weeklyGoal','friends','mealTpls','bw','cardio','steps','fast','caff','alc','prep','sore','duels','pauses','events','tasks','screen','fl','opened','hamGold','goal'];
 const EQS=['Langhantel','Kurzhantel','Maschine','Smithmaschine','Kabel','Körpergewicht','Sonstiges'];
@@ -60,7 +61,8 @@ const restLabel=v=>v<60?v+' s':Math.floor(v/60)+':'+pad(v%60)+' min';
 const chipLabel=v=>v%60===0?(v/60)+' min':v+' s';
 const SOUNDS=[['klingel','Klingel'],['piep','Piepton'],['gong','Gong'],['aus','Aus']];
 const PUSH=['Brust','Schultern','Trizeps'],PULL=['Rücken','Bizeps'],LEGS=['Quadrizeps','Beinbeuger','Gesäß','Waden'];
-const LEVELS=[[1,'Neuling'],[3,'Einsteiger'],[5,'Regelmäßig'],[8,'Fortgeschritten'],[12,'Stark'],[16,'Veteran'],[20,'Elite'],[25,'Legende'],[30,'Titan'],[40,'Halbgott'],[50,'Unaufhaltbar'],[60,'Mythos'],[70,'Koloss'],[80,'Unsterblich'],[90,'Olympier'],[100,'Upcurve-Ikone']];
+/* Titel nach Level, grob an Trainingszeit angelehnt (3 Trainings/Woche): Lv 3 ≈ 3 Wochen, 6 ≈ 2 Monate, 10 ≈ 4 Monate, 15 ≈ 9 Monate, 20 ≈ 1,5 Jahre, 30 ≈ 3,5 Jahre */
+const LEVELS=[[1,'Neuling'],[3,'Einsteiger'],[6,'Regelmäßig'],[10,'Fortgeschritten'],[15,'Erfahren'],[20,'Veteran'],[25,'Athlet'],[30,'Elite'],[40,'Titan'],[50,'Halbgott'],[60,'Mythos'],[70,'Koloss'],[80,'Unsterblich'],[90,'Olympier'],[100,'Upcurve-Ikone']];
 const FOODS=[['Haferflocken',372,13.5,58,7],['Skyr',63,11,4,0.2],['Magerquark',67,12,4,0.3],['Hüttenkäse',98,11,3.4,4.3],['Hähnchenbrust',110,23,0,1.5],['Ei',143,12.6,0.7,9.5],['Thunfisch (Dose, im Saft)',116,26,0,1],['Lachs',208,20,0,13],['Reis, gekocht',130,2.7,28,0.3],['Nudeln, gekocht',158,5.8,31,0.9],['Kartoffeln',77,2,17,0.1],['Vollkornbrot',220,8,40,2],['Banane',89,1.1,23,0.3],['Apfel',52,0.3,14,0.2],['Brokkoli',34,2.8,7,0.4],['Mandeln',579,21,22,50],['Erdnussbutter',600,25,12,50],['Olivenöl',884,0,0,100],['Whey Protein',380,80,6,6]];
 const DEFAULT_PLAN={1:'t_push',3:'t_pull',5:'t_beine'};
 function ensureLib(s){let ch=false;LIB.forEach((x,i)=>{if(!s.exercises.some(e=>e.id==='e'+i)){s.exercises.push({id:'e'+i,name:x[0],muscle:x[1],eq:guessEq(x[0])});ch=true}});
@@ -75,16 +77,19 @@ function ensureLib(s){let ch=false;LIB.forEach((x,i)=>{if(!s.exercises.some(e=>e
   return ch}
 function guessEq(n){
   const t=n.toLowerCase(),has=a=>a.some(x=>t.includes(x));
-  if(has(['klimmzüge','dips','liegestütze','plank','hängendes','hyperextensions','nordic','glute bridge','crunches','russian','beinheben liegend','unterarmstütz','ab wheel','step-ups','bulgarian']))return'Körpergewicht';
+  if(has(['klimmzug-maschine','dips maschine']))return'Maschine';
+  if(has(['klimmzüge','dips','liegestütze','plank','muscle-up','australian','ringrudern','lever','dead hang','handstand','planche','pistol','sissy','sprungkniebeugen','ohne gewicht','wandsitzen','l-sit','hollow','dragon flag','toes to bar','mountain','burpees','superman','hängendes','hyperextensions','nordic','glute bridge','crunches','russian','beinheben liegend','unterarmstütz','ab wheel','step-ups','bulgarian']))return'Körpergewicht';
+  if(has(['landmine','trap-bar','rack pulls','sz-curls','pendlay','jm press']))return'Langhantel';
   if(has(['kabel','latziehen','face pulls','trizepsdrücken','cable','pullover']))return'Kabel';
   if(has(['smith','multipresse']))return'Smithmaschine';
-  if(has(['maschine','beinpresse','beinstrecker','beinbeuger','hackenschmidt','wadenpresse','wadenheben','butterfly']))return'Maschine';
-  if(has(['kurzhantel','hammercurls','seitheben','frontheben','shrugs','goblet','konzentrationscurls','kickbacks','arnold','handgelenkcurls','farmer','ausfallschritte','schrägbankcurls']))return'Kurzhantel';
+  if(has(['bayesian','pallof','woodchopper']))return'Kabel';
+  if(has(['maschine','pendelkniebeuge','beinpresse','beinstrecker','beinbeuger','hackenschmidt','wadenpresse','wadenheben','butterfly']))return'Maschine';
+  if(has(['kurzhantel','kettlebell','spider curls','zottman','meadows','brustgestütztes','hammercurls','seitheben','frontheben','shrugs','goblet','konzentrationscurls','kickbacks','arnold','handgelenkcurls','farmer','ausfallschritte','schrägbankcurls']))return'Kurzhantel';
   return'Langhantel';
 }
-function guessTimed(n){const t=n.toLowerCase();return['plank','unterarmstütz','dead hang','hängen','farmer','wall sit','wandsitzen','l-sit','hollow','seitstütz'].some(k=>t.includes(k))}
+function guessTimed(n){const t=n.toLowerCase();return['plank','halten','l-sit','unterarmstütz','dead hang','hängen','farmer','wall sit','wandsitzen','l-sit','hollow','seitstütz'].some(k=>t.includes(k))}
 const isTimed=id=>{const x=exById(id);return!!(x&&(x.timed!=null?x.timed:guessTimed(x.name||'')))};
-function guessUni(n){const t=n.toLowerCase();return['einarmig','einbeinig','bulgarian','ausfallschritte','step-ups','konzentrationscurls','kickbacks','seitlicher unterarmstütz'].some(x=>t.includes(x))}
+function guessUni(n){const t=n.toLowerCase();return['einarmig','einbeinig','pistol','archer','bulgarian','ausfallschritte','step-ups','konzentrationscurls','kickbacks','seitlicher unterarmstütz'].some(x=>t.includes(x))}
 function guessSec(n,m){
   const t=(n||'').toLowerCase(),has=a=>a.some(x=>t.includes(x));let r=[];
   if(m==='Brust')r=has(['fliegende','butterfly','crossover'])?['Schultern']:['Trizeps','Schultern'];
