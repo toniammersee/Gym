@@ -94,14 +94,29 @@ const TASKS = {
   },
 };
 
+/* Schnelles Modell zuerst; bei Überlast (429/503), Fehler oder Zeitüberschreitung das nächste aus MODEL_FALLBACK */
+function models(env) { return [env.MODEL, ...String(env.MODEL_FALLBACK || '').split(',')].map(m => m.trim()).filter((m, i, a) => m && a.indexOf(m) === i); }
 async function gemini(env, body) {
-  const r = await fetch(GEMINI + encodeURIComponent(env.MODEL) + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body: JSON.stringify(body) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) { const e = new Error(String(j?.error?.message || r.status).slice(0, 200)); e.status = r.status; throw e; }
-  const c = (j.candidates || [])[0];
-  const text = ((c && c.content && c.content.parts) || []).map(p => p.text || '').join('');
-  if (!text) { const e = new Error(c?.finishReason || 'leer'); e.status = 502; throw e; }
-  return text;
+  const L = models(env), t0 = Date.now();let last;
+  for (let k = 0; k < L.length; k++) {
+    const left = 45000 - (Date.now() - t0);if (left < 3000) break;
+    let r, j;
+    try {
+      r = await fetch(GEMINI + encodeURIComponent(L[k]) + ':generateContent', { method: 'POST', signal: AbortSignal.timeout(Math.min(k ? 15000 : 20000, left)), headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body: JSON.stringify(body) });
+      j = await r.json().catch(() => ({}));
+    } catch (e) { last = Object.assign(new Error('timeout ' + L[k]), { status: 504 }); continue; }
+    if (!r.ok) {
+      last = Object.assign(new Error(String(j?.error?.message || r.status).slice(0, 200)), { status: r.status });
+      if ([404, 429, 500, 502, 503, 504].includes(r.status)) continue;
+      throw last;
+    }
+    const c = (j.candidates || [])[0];
+    const text = ((c && c.content && c.content.parts) || []).map(p => p.text || '').join('');
+    if (text) return text;
+    last = Object.assign(new Error(c?.finishReason || 'leer'), { status: 502 });
+    if (c?.finishReason === 'SAFETY') throw last;
+  }
+  throw last || Object.assign(new Error('kein Modell'), { status: 503 });
 }
 
 async function runTask(b, env) {
@@ -130,7 +145,7 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
-    if (url.pathname === '/health') return json(req, { ok: true, model: env.MODEL, key: !!env.GEMINI_API_KEY });
+    if (url.pathname === '/health') return json(req, { ok: true, model: env.MODEL, models: models(env), key: !!env.GEMINI_API_KEY });
     if (url.pathname !== '/ai' || req.method !== 'POST') return json(req, { error: 'not_found' }, 404);
     const auth = req.headers.get('Authorization') || '';
     let uid = null;
@@ -148,8 +163,8 @@ export default {
       if (out.bad) return json(req, { error: 'bad_' + out.bad }, 400);
       return json(req, { ...out, left: L.left, limit: L.limit });
     } catch (e) {
-      const s = e.status === 429 ? 503 : 502;
-      return json(req, { error: e.status === 429 ? 'busy' : 'upstream', msg: String(e.message || e).slice(0, 200), left: L.left }, s);
+      const busy = [429, 503, 504].includes(e.status), s = busy ? 503 : 502;
+      return json(req, { error: busy ? 'busy' : 'upstream', msg: String(e.message || e).slice(0, 200), left: L.left }, s);
     }
   },
 };

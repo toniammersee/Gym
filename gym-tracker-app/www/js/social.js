@@ -120,9 +120,17 @@ COS.banner.push(['stars','Sternenhimmel',{lv:6}],['storm','Gewitter',{pr:20}],['
 COS.fx.push(['lightning','Blitze',{pr:15}],['bubbles','Blasen',{workouts:50}],['diamonds','Diamanten',{lv:40}],['snow','Schnee',{month:12}]);
 COS.name=[['none','Standard',{}],['gold','Gold',{lv:8}],['fire','Feuer',{days:14}],['ice','Eis',{workouts:30}],['neon','Neon',{pr:8}],['rainbow','Regenbogen',{lv:20}],['chrome','Chrom',{tons:100}],['legend','Legende',{prestige:1}],['newyear','Neujahr',{month:1}]];
 COS.aura=[['none','Ohne',{}],['glow','Schimmer',{lv:3}],['fire','Feuer',{days:21}],['frost','Frost',{workouts:50}],['electric','Strom',{pr:30}],['galaxy','Galaxie',{lv:35}],['halo','Heiligenschein',{prestige:1}],['spooky','Halloween',{month:10}]];
+/* 2.15 neue Teile */
+COS.frame.push(['rgb','RGB-Gamer',{lv:22}],['toxic','Giftgrün',{workouts:75}],['ocean','Tiefsee',{days:21}],['blood','Blutmond',{pr:40}],['cosmic','Kosmos',{lv:50}]);
+COS.banner.push(['retro','Retro',{lv:12}],['sakura','Kirschblüte',{days:21}],['matrix','Matrix',{workouts:60}],['iron','Eisenwerk',{tons:250}],['blackhole','Schwarzes Loch',{lv:50}]);
+COS.name.push(['pink','Bubblegum',{lv:12}],['sunset','Sonnenuntergang',{days:30}],['glitch','Glitch',{pr:25}],['toxic','Gift',{workouts:75}],['galaxy','Galaxie',{lv:35}]);
+COS.aura.push(['sakura','Kirschblüte',{days:21}],['toxic','Gift',{workouts:75}],['shadow','Schatten',{days:45}],['rainbow','Regenbogen',{lv:45}]);
+COS.fx.push(['pizza','Cheat Day',{lv:18}],['sakura','Blüten',{days:21}],['muscle','Muckis',{workouts:100}],['money','Geldregen',{tons:500}],['cosmic','Planeten',{lv:50}]);
+COS.bg.push(['matrix','Matrix',{workouts:60}],['sakura','Kirschblüte',{days:21}]);
 /* Sets: passende Teile mit einem Tipp anlegen (nur freigeschaltete) */
 const COSSETS=[['fire','Feuer','🔥',{frame:'fire',banner:'lava',name:'fire',aura:'fire',fx:'fire'}],['ice','Eis','❄️',{frame:'diamond',banner:'ocean',name:'ice',aura:'frost',fx:'stars'}],['galaxy','Galaxie','🌌',{frame:'rainbow',banner:'galaxy',name:'rainbow',aura:'galaxy',fx:'fireworks'}],
-  ['gold','Gold','👑',{frame:'gold',banner:'gold',name:'gold',aura:'glow',fx:'gold'}],['storm','Gewitter','⚡',{frame:'storm',banner:'storm',name:'neon',aura:'electric',fx:'lightning'}],['winter','Winter','☃️',{frame:'frost',banner:'winter',name:'ice',aura:'frost',fx:'snow'}]];
+  ['gold','Gold','👑',{frame:'gold',banner:'gold',name:'gold',aura:'glow',fx:'gold'}],['storm','Gewitter','⚡',{frame:'storm',banner:'storm',name:'neon',aura:'electric',fx:'lightning'}],['winter','Winter','☃️',{frame:'frost',banner:'winter',name:'ice',aura:'frost',fx:'snow'}],
+  ['toxic','Gift','☢️',{frame:'toxic',banner:'matrix',name:'toxic',aura:'toxic',fx:'muscle'}],['sakura','Kirschblüte','🌸',{frame:'pulse',banner:'sakura',name:'pink',aura:'sakura',fx:'sakura'}],['cosmic','Kosmos','🪐',{frame:'cosmic',banner:'blackhole',name:'galaxy',aura:'rainbow',fx:'cosmic'}]];
 const COSDESC={ham:'Outfits für deinen Hamster',accent:'Akzentfarbe der ganzen App',banner:'Hintergrund deines Profilkopfs',frame:'Rahmen um dein Level',aura:'Leuchten um dein Profilbild',name:'Farbe deines Namens',title:'Titel unter deinem Namen',fx:'Effekt beim Abhaken, bei Rekorden und Level-Aufstieg',bg:'Hintergrund der App',set:'Passende Teile auf einmal anlegen'};
 const COSICO={ham:'🐹',accent:'🎨',banner:'🏳️',frame:'⭕',aura:'💫',name:'✍️',title:'🏷️',fx:'🎉',bg:'🖼️',set:'🧩'};
 const COSCAT=[['ham','Hamster'],['accent','Farben'],['banner','Banner'],['frame','Rahmen'],['aura','Aura'],['name','Namensfarbe'],['title','Titel'],['fx','Effekte'],['bg','Hintergrund'],['set','Sets']];
@@ -138,14 +146,20 @@ function monthCnt(m,y){return state.workouts.filter(w=>!w.demo&&+w.day.slice(5,7
 function monthOk(m){const ys=new Set(state.workouts.map(w=>+w.day.slice(0,4)));return[...ys].some(y=>monthCnt(m,y)>=4)}
 function cosStat(){const x=xpInfo();return{lv:x.lv+x.prestige*PRESTIGE_LV,streak:x.best,quests:x.quests.done,pr:prCount(),workouts:state.workouts.length,days:x.dstreak.best,prestige:x.prestige,bench:((strengthMs().find(m=>m.id==='bench')||{}).best||0),tons:Math.floor(state.workouts.reduce((a,w)=>a+wkVol(w),0)/1000),plat:achInfo().plat,gold:(state.hamGold||[]).length}}
 function reqTxt(r){const k=Object.keys(r)[0];if(!k)return'';const v=r[k];if(k==='month')return'Im '+MONTHS[v-1]+' 4× trainieren';return{lv:'Level '+v,streak:v+' Wochen Serie',quests:v+' Quests',pr:v+' Rekorde',workouts:v+' Trainings',days:v+' Tage Streak',prestige:'Prestige '+v,bench:'Bankdrücken '+v+' kg',tons:v+' Tonnen gesamt',plat:'Ein Platin-Erfolg',gold:'Geheimnis: Finde den Goldhamster'}[k]}
-function reqOk(r,S){const k=Object.keys(r)[0];if(k==='month')return monthOk(r[k]);return!k||S[k]>=r[k]}
-function reqPct(r,S){const k=Object.keys(r)[0];if(k==='month'){const n=new Date();return n.getMonth()+1===r[k]?clamp(monthCnt(r[k],n.getFullYear())/4*100,0,100):0}return k?clamp(S[k]/r[k]*100,0,100):100}
+/* Konten mit allen Spind-Teilen für immer (SHA-256 der Anmelde-E-Mail, damit sie nicht im Klartext im Code steht) */
+const VIP_H=['22871e13c8cd9d8e47fd496ad93541ce6884f8b481b2032cc2c4a835a5da7b58'];let VIP=false;
+async function vipCheck(){try{const e=String((SY.auth&&SY.auth.email)||'').trim().toLowerCase();let v=false;
+  if(e&&window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(e));v=VIP_H.includes([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''))}
+  if(v!==VIP){VIP=v;render();if(v)celebrateSoon(600)}}catch(e){}}
+setTimeout(vipCheck,0);
+function reqOk(r,S){if(VIP)return true;const k=Object.keys(r)[0];if(k==='month')return monthOk(r[k]);return!k||S[k]>=r[k]}
+function reqPct(r,S){if(VIP)return 100;const k=Object.keys(r)[0];if(k==='month'){const n=new Date();return n.getMonth()+1===r[k]?clamp(monthCnt(r[k],n.getFullYear())/4*100,0,100):0}return k?clamp(S[k]/r[k]*100,0,100):100}
 function accentReq(a){return a[3]?{lv:a[3]}:{}}
 function titleList(){
   const x=xpInfo(),out=[['','Automatisch ('+levelTitle(x.lv)+')',true]];
-  LEVELS.forEach(l=>out.push(['lv:'+l[1],l[1],x.lv>=l[0],'Level '+l[0]]));
-  RANKS.forEach((r,i)=>{if(i)out.push(['rk:'+r[0],r[0]+'-Athlet',x.lv>=RANK_LV[i],'Level '+RANK_LV[i]])});
-  x.badges.forEach(b=>out.push(['bd:'+b.name,b.name,b.ok,b.desc]));
+  LEVELS.forEach(l=>out.push(['lv:'+l[1],l[1],(VIP||x.lv>=l[0]),'Level '+l[0]]));
+  RANKS.forEach((r,i)=>{if(i)out.push(['rk:'+r[0],r[0]+'-Athlet',(VIP||x.lv>=RANK_LV[i]),'Level '+RANK_LV[i]])});
+  x.badges.forEach(b=>out.push(['bd:'+b.name,b.name,VIP||b.ok,b.desc]));
   return out;
 }
 function cosAll(){
@@ -257,6 +271,7 @@ function fxPiece(kind,cols){
   else if(kind==='fire'){s.textContent='🔥';s.className='fxg'}
   else if(kind==='gold'){s.className='fxd';s.style.background=['#F2C94C','#E0B341','#FFE08A'][Math.random()*3|0]}
   else if(kind==='lightning'){s.textContent='⚡';s.className='fxg'}
+  else if(kind==='pizza'||kind==='sakura'||kind==='muscle'||kind==='money'||kind==='cosmic'){const E={pizza:['🍕','🍔','🍟'],sakura:['🌸','💮'],muscle:['💪','🏋️'],money:['💸','💰','🪙'],cosmic:['🪐','🌙','⭐','☄️']}[kind];s.textContent=E[Math.random()*E.length|0];s.className='fxg'}
   else if(kind==='snow'){s.textContent='❄';s.style.color='#dff3ff';s.className='fxg'}
   else if(kind==='diamonds'){s.textContent='◆';s.style.color=['#8FE3FF','#fff','#b9c6ff'][Math.random()*3|0];s.className='fxg';s.style.textShadow='0 0 6px #8FE3FF'}
   else if(kind==='bubbles'){s.className='fxb';s.style.borderColor=cols[Math.random()*cols.length|0]}
@@ -306,13 +321,19 @@ function prBanner(p){
 /* Level-Aufstieg, neue Abzeichen, Meilensteine und Freischaltungen */
 const SEEN_LS='gt.seen';
 function seenGet(){try{return JSON.parse(localStorage.getItem(SEEN_LS)||'null')}catch(e){return null}}
-function seenNow(){const x=xpInfo();return{pr:x.prestige,sd:STREAK_MS.filter(m=>x.dstreak.best>=m[0]).map(m=>m[0]),sm:x.sm.ids,lv:x.lv,cos:cosAll().filter(c=>c.ok).map(c=>c.cat+':'+c.id),bd:x.badges.filter(b=>b.ok).map(b=>b.name),ac:achInfo().ids,ms:x.ms.ids}}
+function seenNow(){const x=xpInfo();return{pr:x.prestige,sd:STREAK_MS.filter(m=>x.dstreak.best>=m[0]).map(m=>m[0]),sm:x.sm.ids,lv:x.lv,cos:cosAll().filter(c=>c.ok).map(c=>c.cat+':'+c.id),bd:x.badges.filter(b=>b.ok).map(b=>b.name),ac:achInfo().ids,ms:x.ms.ids,sr:srNow()}}
+/* Ränge pro Übung für den Vergleich vorher/nachher: {Übung:[Rang,1RM]} */
+function srNow(){const o={};stdRows().forEach(r=>{o[r.name]=[r.lv,r1(r.e)]});return o}
 var celT=0;
 function celebrateSoon(ms){clearTimeout(celT);celT=setTimeout(celebrate,ms==null?900:ms)}
 function celebrate(){
-  if(!state||document.getElementById('lvup'))return;
+  if(!state||document.getElementById('lvup')||document.getElementById('rkup'))return;
   const prev=seenGet(),now=seenNow();localStorage.setItem(SEEN_LS,JSON.stringify(now));
   if(!prev)return;
+  /* Rang-Aufstieg in einer Übung: erst die Karte(n) aufdecken, danach der Rest */
+  const lw=state.workouts[state.workouts.length-1];
+  if(prev.sr&&!(lw&&(lw.imp||lw.demo))){const ups=Object.keys(now.sr).filter(n=>{const a=prev.sr[n],b=now.sr[n];return b[1]>(a?a[1]:0)&&b[0]>(a?a[0]:-1)}).map(n=>({name:n,lv:now.sr[n][0],from:prev.sr[n]?prev.sr[n][0]:-1}));
+    if(ups.length){const p2=Object.assign({},prev,{sr:now.sr});localStorage.setItem(SEEN_LS,JSON.stringify(p2));rankReveal(ups,()=>{localStorage.setItem(SEEN_LS,JSON.stringify(p2));celebrate()});return}}
   if(prev.pr!==now.pr){prev.lv=now.lv}
   const ns=(now.sd||[]).filter(v=>!(prev.sd||[]).includes(v)),nsm=prev.sm?(now.sm||[]).filter(v=>!prev.sm.includes(v)):[];
   const nc=now.cos.filter(c=>!prev.cos.includes(c)),nb=now.bd.filter(b=>!prev.bd.includes(b)),nm=now.ms.filter(m=>!(prev.ms||[]).includes(m)),na=prev.ac?(now.ac||[]).filter(a=>!prev.ac.includes(a)):[],up=now.lv>prev.lv;
@@ -333,6 +354,27 @@ function celebrate(){
   setTimeout(()=>{fxFlash();fxRain(up?90:50,cosEq('fxlv'))},150);
   if(up){const el=o.querySelector('#lvuN');let k=prev.lv;const step=()=>{k++;el.textContent=k;if(k<x.lv)setTimeout(step,Math.max(60,500/(x.lv-prev.lv)))};if(RM())el.textContent=x.lv;else setTimeout(step,450)}
 }
+/* Rang-Karte: verdeckt, beim Antippen (oder nach kurzer Zeit) dreht sie sich um */
+function rankReveal(ups,done){
+  let i=0;const o=document.createElement('div');o.id='rkup';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o);
+  const show=()=>{const u=ups[i],R=STDR[u.lv],row=stdRows().find(r=>r.name===u.name),st=hamStage(xpInfo().lv);
+    o.style.setProperty('--sc',R[2]);
+    o.innerHTML='<div class="rk-wrap"><small class="rk-k">'+(ups.length>1?(i+1)+' / '+ups.length+' · ':'')+'Neuer Rang</small>'+
+      '<button class="rkc" data-act="rk-flip" aria-label="Karte aufdecken"><div class="rkc-in">'+
+        '<div class="rkc-b"><span>?</span><b>UPCURVE</b></div>'+
+        '<div class="rkc-f"><div class="rkc-sh"></div><small>'+esc(u.name)+'</small><b class="rkc-r">'+R[0]+'</b><span class="rkc-d">'+R[1]+'</span>'+
+          '<div class="rkc-h">'+hamSvg(st,'cheer','big')+'</div>'+
+          (row?'<small class="rkc-x">≈ '+fmt(row.e,1)+' kg 1RM · '+fmt(row.ratio,2)+' × Körpergewicht</small>':'')+
+          (u.from>=0?'<small class="rkc-x">vorher '+STDR[u.from][0]+'</small>':'')+'</div>'+
+      '</div></button>'+
+      '<button class="btn primary rk-next" data-act="rk-next" hidden>'+(i<ups.length-1?'Nächste Karte':'Weiter')+'</button></div>';
+    o._t=setTimeout(()=>rankFlip(),RM()?50:1400)};
+  o._show=show;o._next=()=>{clearTimeout(o._t);i++;if(i<ups.length)show();else{o.remove();if(done)setTimeout(done,250)}};
+  show();
+}
+function rankFlip(){const o=document.getElementById('rkup');if(!o||o.classList.contains('open'))return;clearTimeout(o._t);
+  o.classList.add('open');buzz([30,50,30,50,160]);setTimeout(()=>{sfx('level');fxFlash();fxRain(70,cosEq('fxlv'))},350);
+  setTimeout(()=>{const b=o.querySelector('.rk-next');if(b){b.hidden=false;b.focus()}},700)}
 /* Auswertung: Punkte hochzählen */
 function animSummary(){
   const sh=document.querySelector('#sheet .sheet');if(!sh)return;
@@ -797,6 +839,8 @@ function motAct(act,el){
       else buzz(10);
       return true}
     case'cos-title':{const t=titleList().find(x=>x[0]===el.dataset.v);if(!t||!t[2])return true;state.settings.cos=Object.assign({},COSV(),{title:el.dataset.v});save();render();return true}
+    case'rk-flip':{rankFlip();return true}
+    case'rk-next':{const o=document.getElementById('rkup');if(o&&o._next)o._next();return true}
     case'lvup-close':{const o=document.getElementById('lvup');if(o)o.remove();return true}
     case'lvup-locker':{const o=document.getElementById('lvup');if(o)o.remove();const had=!!ui.sheet;ui.sheet=null;renderSheets();if(location.hash!=='#profile')location.hash='#profile';setTimeout(()=>spindOpen(),had?150:0);return true}
     case'goal-by':ui.sheet.draft.by=el.dataset.v;renderSheets();return true;
@@ -925,7 +969,18 @@ function fF(o){const r={};Object.keys(o).forEach(k=>{const v=o[k];r[k]=typeof v=
 function myPub(){
   const x=xpInfo(),wk=weekStart(today()),ws=state.workouts.filter(w=>w.day>=wk);
   const pr=strengthMs().filter(s=>s.best>0).map(s=>s.id+':'+r1(s.best)).join(';');
-  return{n:String(SET().name||'Ohne Namen').slice(0,24),code:SY.fcode||'',lv:x.lv,xp:Math.round(x.total),ps:x.prestige|0,st:x.dstreak.cur,sb:x.dstreak.best,wk:ws.length,wv:Math.round(ws.reduce((a,w)=>a+wkVol(w),0)),wg:state.weeklyGoal||3,pr:pr.slice(0,600),ts:Date.now(),av:(()=>{const a=SET().avatar||'';return a.length<=30000?a:''})(),lh:(()=>{const hp=homePub();return((hp?hp+';':'')+liftHist()).slice(0,1500)})(),cs:(cosEq('frame')+'|'+cosEq('banner')+'|'+String(myTitle()).replace(/\|/g,' ').slice(0,40)+'|'+cosEq('name')+'|'+cosEq('aura')).slice(0,80),lt:(()=>{const w=state.workouts.filter(x=>!x.demo).slice(-1)[0];return w?(w.day+'|'+String(w.name||'Training').replace(/\|/g,' ').slice(0,40)+'|'+Math.round(wkVol(w))).slice(0,80):''})()};
+  return{n:String(SET().name||'Ohne Namen').slice(0,24),code:SY.fcode||'',lv:x.lv,xp:Math.round(x.total),ps:x.prestige|0,st:x.dstreak.cur,sb:x.dstreak.best,wk:ws.length,wv:Math.round(ws.reduce((a,w)=>a+wkVol(w),0)),wg:state.weeklyGoal||3,pr:pr.slice(0,600),ts:Date.now(),av:(()=>{const a=SET().avatar||'';return a.length<=30000?a:''})(),lh:(()=>{const hp=homePub(),rk=rankPub();return((rk?rk+';':'')+(hp?hp+';':'')+liftHist()).slice(0,1500)})(),cs:(cosEq('frame')+'|'+cosEq('banner')+'|'+String(myTitle()).replace(/\|/g,' ').slice(0,40)+'|'+cosEq('name')+'|'+cosEq('aura')).slice(0,80),lt:(()=>{const w=state.workouts.filter(x=>!x.demo).slice(-1)[0];return w?(w.day+'|'+String(w.name||'Training').replace(/\|/g,' ').slice(0,40)+'|'+Math.round(wkVol(w))).slice(0,80):''})()};
+}
+/* Ränge pro Übung für Freunde: "rk:0.2,1.3" (Index in STD . Rang), vorn in pub.lh */
+function rankPub(){const r=stdRows();return r.length?'rk:'+r.map(x=>STD.findIndex(s=>s[0]===x.name)+'.'+x.lv).join(','):''}
+function rankParse(lh){const seg=String(lh||'').split(';').find(x=>x.slice(0,3)==='rk:');const o={};if(seg)seg.slice(3).split(',').forEach(p=>{const q=p.split('.'),i=+q[0],l=+q[1];if(STD[i]&&l>=0&&l<STDR.length)o[STD[i][0]]=l});return o}
+function rankCmp(f){
+  const A=rankParse(rankPub()),B=rankParse(f.lh),L=STD.map(s=>s[0]).filter(n=>A[n]!=null||B[n]!=null);if(!L.length)return'';
+  const bd=l=>l==null?'<span class="muted small">–</span>':stdBadge({lv:l}),w=(a,b)=>a!=null&&(b==null||a>b);
+  let me=0,fr=0;L.forEach(n=>{if(w(A[n],B[n]))me++;else if(w(B[n],A[n]))fr++});
+  return'<section><div class="sec-h"><h3>Ränge pro Übung</h3><small>'+me+' : '+fr+'</small></div><div class="card tblwrap"><table class="cmp"><thead><tr><th></th><th class="n">Du</th><th class="n">'+esc(f.n)+'</th></tr></thead><tbody>'+
+    L.map(n=>'<tr><td>'+esc(n)+'</td><td class="n'+(w(A[n],B[n])?' win':'')+'">'+bd(A[n])+'</td><td class="n'+(w(B[n],A[n])?' win':'')+'">'+bd(B[n])+'</td></tr>').join('')+
+    '</tbody></table></div><p class="small muted" style="margin:0">Gewertet im Verhältnis zum Körpergewicht, darum fair auch bei unterschiedlichem Gewicht.</p></section>';
 }
 function parsePub(u,doc){const f=(doc&&doc.fields)||{};const pr={};String(fv(f,'pr')||'').split(';').forEach(x=>{const i=x.indexOf(':');if(i>0)pr[x.slice(0,i)]=+x.slice(i+1)});
   return{u:u,n:fv(f,'n')||'?',code:fv(f,'code')||'',lv:fv(f,'lv')||1,xp:fv(f,'xp')||0,ps:fv(f,'ps')||0,st:fv(f,'st')||0,sb:fv(f,'sb')||0,wk:fv(f,'wk')||0,wv:fv(f,'wv')||0,wg:fv(f,'wg')||3,pr:pr,ts:fv(f,'ts')||0,lt:fv(f,'lt')||'',av:fv(f,'av')||'',cs:fv(f,'cs')||'',lh:fv(f,'lh')||''}}
@@ -1056,6 +1111,7 @@ function friendSheet(d){
     cmpRow('Level',me.lv,f.lv)+cmpRow('Punkte',me.xp,f.xp)+cmpRow('Streak',me.st,f.st,' 🔥')+cmpRow('Längste Streak',me.sb,f.sb)+cmpRow('Trainings diese Woche',me.wk,f.wk)+cmpRow('Volumen diese Woche',me.wv/1000,f.wv/1000,' t',1)+
     STRMS.filter(m=>me.pr[m[0]]||(f.pr||{})[m[0]]).map(m=>cmpRow(m[2],me.pr[m[0]],(f.pr||{})[m[0]],m[3]==='kg'?' kg':' Wdh.',1)).join('')+
     '</tbody></table></div><p class="small muted" style="margin:0">Grün ist jeweils vorne. Bestwerte: schwerstes Gewicht bzw. meiste Wiederholungen.</p>'+
+    rankCmp(f)+
     '<button class="btn primary block" data-act="fr-train" data-u="'+esc(d.u)+'">👥 Zusammen trainieren</button>'+
     '<button class="btn danger block" data-act="fr-del" data-u="'+esc(d.u)+'" data-confirm="1">Aus Freunden entfernen</button>';
   {const FH=homeParse(f.lh);if(FH)h+='<section><div class="label">Zuhause des Hamsters</div><div class="homewrap">'+homeScene(FH,FH.cards,{n:f.n,lv:f.lv||1})+'</div></section>'}

@@ -2011,7 +2011,7 @@ offen	open
 Frühere Quests	Earlier quests
 Tages- und Wochenziele	Daily and weekly goals
 Training # + # je Satz + Volumen, Rekord #, Tagesziel # bis # (Training #, Protein #, Wasser #, Supplements #), Wochenziel #, Saisonziel-Meilenstein # (Ziel #), Abzeichen #, Wochenserie #, Streak-Tag # (Meilensteine # bis #), Kraft-Meilenstein #, Essen # am Tag, Check-in #.	Workout # + # per set + volume, record #, daily goal # to # (workout #, protein #, water #, supplements #), weekly goal #, season goal milestone # (goal #), badge #, weekly streak #, streak day # (milestones # to #), strength milestone #, food # per day, check-in #.
-Punkte gibt es fürs Erreichen: Training, Rekorde, Tagesziele, Wochenziel, Streak, Kraft-Meilensteine, Saisonziele und Abzeichen.	You earn points by achieving things: workouts, records, daily goals, weekly goal, streak, strength milestones, season goals and badges.
+Punkte gibt es fürs Erreichen: Training, Rekorde, Tagesziele, Wochenziel, Streak, Ränge, Saisonziele und Abzeichen.	You earn points by achieving things: workouts, records, daily goals, weekly goal, streak, ranks, season goals and badges.
 📤 Meine Woche teilen	📤 Share my week
 Schalte mehr frei mit Level, Streak, Trainings und Rekorden. Effekte siehst du beim Abhaken, bei Rekorden und beim Level-Aufstieg.	Unlock more with level, streak, workouts and records. You'll see effects when checking off sets, on records and on level-ups.
 Mehr zu {}	More about {}
@@ -3069,3 +3069,82 @@ höchster Rang	highest rank
 Sobald du Bankdrücken, Kniebeugen, Kreuzheben, Schulterdrücken, Rudern, Klimmzüge, Dips, Hip Thrust, Curls oder Beinpresse trainiert hast, siehst du hier deinen Rang.	Once you’ve trained bench press, squats, deadlifts, overhead press, rows, pull-ups, dips, hip thrusts, curls or leg press, your rank shows here.
 Ränge pro Übung von Bronze bis Diamant mit realistischen Grenzen, direkt im Übungsmenü und unter Fortschritt	Ranks per exercise from Bronze to Diamond with realistic thresholds, right in the exercise menu and under Progress
 Level-Ränge und Titel passen jetzt zusammen. Im Profil siehst du die ganze Leiter	Level ranks and titles now match. Your profile shows the whole ladder
+# 2.15 Rang-Karte, Spind, Hamster, Updates
+Bronze I	Bronze I
+Bronze II	Bronze II
+Bronze III	Bronze III
+Silber I	Silver I
+Silber II	Silver II
+Silber III	Silver III
+Gold I	Gold I
+Gold II	Gold II
+Gold III	Gold III
+Platin I	Platinum I
+Platin II	Platinum II
+Platin III	Platinum III
+Diamant I	Diamond I
+Diamant II	Diamond II
+Diamant III	Diamond III
+Meister I	Master I
+Meister II	Master II
+Meister III	Master III
+Legende I	Legend I
+Legende II	Legend II
+Legende III	Legend III
+Noch # g Protein und # kcal heute.	# g protein and # kcal left today.
+Wie hast du geschlafen? Trag es unten ein, dann sag ich dir, wie hart du heute ran kannst. 💤	How did you sleep? Log it below and I’ll tell you how hard you can go today. 💤
+Frühstück! Ein paar Eier oder Skyr bringen dich direkt Richtung Proteinziel. 🍳	Breakfast! A few eggs or skyr get you right on track for your protein goal. 🍳
+Noch nichts gegessen heute? Ich hab schon drei Körner intus. 🌰	Nothing eaten yet today? I’ve already had three seeds. 🌰
+Heute etwas drüber. Kein Drama, morgen einfach wieder normal. 🙂	A bit over today. No drama, just back to normal tomorrow. 🙂
+Protein und Kalorien geschafft! Perfekter Tag. 🏆	Protein and calories done! Perfect day. 🏆
+Proteinziel geschafft! 💪 Noch # kcal frei.	Protein goal reached! 💪 # kcal left.
+Noch # g Protein. Ein Shake oder Quark vor dem Schlafen reicht. 🥛	# g protein to go. A shake or quark before bed will do. 🥛
+Nur # h Schlaf … Heute lieber etwas leichter und früher ins Bett. 😴	Only # h of sleep … Go a bit lighter today and get to bed earlier. 😴
+Voll erholt! Heute sind Rekorde drin. 🔥	Fully recovered! Records are possible today. 🔥
+Dein Körper braucht Pause. Spazieren gehen zählt auch. 🚶	Your body needs a break. A walk counts too. 🚶
+Solide erholt. Normal trainieren passt.	Solidly recovered. Training as usual is fine.
+Steigst du in einer Übung im Rang auf, deckst du nach dem Training eine Rang-Karte auf	Rank up in an exercise and you flip a rank card after the workout
+Im Profil von Freunden siehst du jetzt eure Ränge pro Übung im Vergleich	Friends’ profiles now compare your ranks per exercise
+Die KI antwortet jetzt meist in # bis # Sekunden statt nach einer Ewigkeit	The AI now usually answers in # to # seconds instead of taking forever
+Updates kommen in der Android-App jetzt auch ohne neue APK	The Android app now gets updates without a new APK
+Übungen verschieben erst nach kurzem Gedrückthalten, kein versehentliches Ziehen mehr	Moving exercises now needs a short hold, no more accidental dragging
+Über # neue Spind-Teile: Rahmen, Banner, Namensfarben, Auren, Effekte, Hamster-Outfits und # neue Sets	Over # new locker items: frames, banners, name colors, auras, effects, hamster outfits and # new sets
+Dein Hamster taucht öfter auf, beim Essen, in der Erholung und manchmal ganz groß	Your hamster shows up more often, in food, in recovery and sometimes really big
+Auf Heute stehen die Tagesziele jetzt ganz oben	Daily goals are now at the very top of Today
+Eisenwerk	Ironworks
+Retro	Retro
+Matrix	Matrix
+Schwarzes Loch	Black hole
+Kirschblüte	Cherry blossom
+Blutmond	Blood moon
+Giftgrün	Toxic green
+RGB-Gamer	RGB gamer
+Kosmos	Cosmos
+Tiefsee	Deep sea
+Glitch	Glitch
+Bubblegum	Bubblegum
+Gift	Toxic
+Schatten	Shadow
+Geldregen	Money rain
+Cheat Day	Cheat day
+Muckis	Muscles
+Planeten	Planets
+Blüten	Blossoms
+Stirnband	Headband
+Gewichthebergürtel	Lifting belt
+Ninja	Ninja
+Astronautenhelm	Astronaut helmet
+Wikingerhelm	Viking helmet
+Karte aufdecken	Flip the card
+Nächste Karte	Next card
+vorher {}	before: {}
+≈ # kg 1RM · # × Körpergewicht	≈ # kg 1RM · # × body weight
+# / # · Neuer Rang	# / # · New rank
+Gewertet im Verhältnis zum Körpergewicht, darum fair auch bei unterschiedlichem Gewicht.	Rated relative to body weight, so it’s fair even if you weigh differently.
+Zum Verschieben ⠿ gedrückt halten und ziehen	To move it, press and hold ⠿, then drag
+Update #.#.# geladen. Es gilt beim nächsten Start.	Update #.#.# downloaded. It applies the next time you open the app.
+⬇️ Update #.#.# ist geladen · Jetzt neu starten	⬇️ Update #.#.# is ready · Restart now
+Nach Updates suchen	Check for updates
+Ich schaue nach einem Update …	Checking for an update …
+Max	Max
+Satztyp ändern, aktuell Arbeitssatz	Change set type, currently working set

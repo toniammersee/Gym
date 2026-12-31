@@ -143,7 +143,7 @@ function rankSection(){
     '<div class="seg" role="group" aria-label="Zeitraum"><button data-act="rank-view" data-v="total" aria-pressed="'+(ui.rankView!=='week')+'">Gesamt</button><button data-act="rank-view" data-v="week" aria-pressed="'+(ui.rankView==='week')+'">Diese Woche</button></div>'+
     '<div class="card">'+rankRows()+'</div>'+
     (n?'':'<p class="small muted" style="margin:0">Tausche mit Freunden einen Code aus, dann erscheinen sie hier. Der Vergleich läuft ohne Konto direkt zwischen euren Handys.</p>')+
-    '<p class="small muted" style="margin:0">Punkte gibt es fürs Erreichen: Training, Rekorde, Tagesziele, Wochenziel, Streak, Kraft-Meilensteine, Saisonziele und Abzeichen. Details stehen oben unter „Woher kommen meine Punkte?“.</p></section>';
+    '<p class="small muted" style="margin:0">Punkte gibt es fürs Erreichen: Training, Rekorde, Tagesziele, Wochenziel, Streak, Ränge, Saisonziele und Abzeichen. Details stehen oben unter „Woher kommen meine Punkte?“.</p></section>';
 }
 
 /* ---------- Auswertung nach dem Training ---------- */
@@ -317,6 +317,7 @@ function vRecovery(){
     '<div class="grow"><b class="rh-v" style="color:'+col+'">'+verdict[0]+'</b><p class="small muted" style="margin:4px 0 0">'+verdict[1]+'</p></div></div>'+
     (r?'<div class="rh-f"><span>😴 '+fmt(num(r.sleep),1)+' h</span><span>⚡ '+['','Leer','Müde','Okay','Gut','Voll'][r.energy||3]+'</span><span>💪 Muskeln '+mus+' %</span><span>👣 '+fmt(stepsOn(today()))+'</span></div>':'')+
     (sg&&(sc==null||sc>=50)?'<div class="rh-s"><div class="grow"><small class="muted">Heute passt</small><b>'+esc(sg.t.name)+'</b><small class="muted">'+'<span>'+sg.ms.slice(0,3).map(tl).join(', ')+'</span> · <span>'+Math.round(sg.v)+' % erholt</span></small></div><button class="btn primary sm" data-act="start-tpl" data-id="'+esc(sg.t.id)+'">Starten</button></div>':'')+'</section>';
+  h+=hamRec(r,sc);
   // Check-in
   const hd=state.hcData||{},sl=r?num(r.sleep):((hd.sleep&&hd.sleep[today()])||7.5);
   const emo=(f,list,lab)=>'<div class="ci-row"><span class="ci-l">'+lab+'</span><div class="ci-e" role="group" aria-label="'+lab+'">'+list.map((e,i)=>'<button data-act="ci-set" data-f="'+f+'" data-v="'+(i+1)+'" aria-pressed="'+(!!r&&r[f]===i+1)+'" aria-label="'+lab+' '+(i+1)+' von 5">'+e+'</button>').join('')+'</div></div>';
@@ -440,7 +441,7 @@ function vFood(){
   const mac=(k,n,v,g,col)=>'<div class="mac"><div class="h"><span>'+n+'</span><span><b>'+fmt(v)+'</b> / '+fmt(g)+' g</span></div><div class="tr"><div class="fi" data-tw="f-'+k+'" style="width:'+clamp(g?v/g*100:0,0,100)+'%;background:'+col+'"></div></div></div>';
   h+='<div class="card food-top">'+ring(T.kcal,G.kcal)+'<div class="macros">'+mac('p','Protein',T.p,G.p,'var(--accent)')+mac('c','Kohlenhydrate',T.c,G.c,'var(--good)')+mac('f','Fett',T.f,G.f,'var(--warn)')+'</div></div>';
   h+='<div class="chips ftools"><button class="chip sm" data-act="left-open">💡 Was passt noch?</button><button class="chip sm" data-act="goals-open">🎯 Ziele</button><button class="chip sm" data-act="foods-open">🥫 Lebensmittel</button></div>';
-  if(isToday)h+=fillSuggest(T,G);
+  if(isToday)h+=hamFood(T,G)+fillSuggest(T,G);
   h+=dayTypes(ms).map(tp=>mealCard(tp,ms)).join('');
   h+=waterSection(day)+suppSection(day);
   const days=[];for(let i=6;i>=0;i--){const d=addDays(today(),-i);days.push({label:WD[parseDay(d).getDay()],v:totals(dayMeals(d)).kcal,dim:i===0})}

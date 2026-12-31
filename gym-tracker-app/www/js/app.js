@@ -535,6 +535,8 @@ document.addEventListener('click',function(ev){
     case'wgoal':state.weeklyGoal=clamp((state.weeklyGoal||3)+ +el.dataset.n,1,7);save();render();renderSheets();break;
     case'step-goal':state.settings.stepGoal=clamp(stepGoal()+(+el.dataset.n)*1000,2000,30000);save();render();renderSheets();break;
     case'whatsnew':ui.sheet={type:'whatsnew'};renderSheets();break;
+    case'ota-check':if(window.otaCheck){window.otaCheck(true);toast('Ich schaue nach einem Update …')}break;
+    case'ota-reload':location.reload();break;
     case'set-mode':state.settings.mode=el.dataset.v;save();applyTheme();renderSheets();break;
     case'set-accent':{const ac=ACCENTS.find(x=>x[0]===el.dataset.v);if(ac&&(ac[3]||1)>xpInfo().lv){toast(ac[1]+' gibt es ab Level '+ac[3]);break}}state.settings.accent=el.dataset.v;save();applyTheme();renderSheets();render();break;
     case'auto-restore':restoreAuto();break;
@@ -728,16 +730,22 @@ document.addEventListener('click',function(ev){
   }
   if(undoSnap&&JSON.stringify(state)!==undoSnap)offerUndo(UNDO_ACTS[act],undoSnap);
 });
-/* Übungen im Training per Ziehen am ⠿ verschieben: Karten klappen zusammen, die gezogene Karte springt an die neue Stelle */
-let EXD=null;
+/* Übungen im Training verschieben: ⠿ kurz gedrückt halten (Schutz vor versehentlichem Antippen), dann ziehen.
+   Karten klappen zusammen, die gezogene Karte springt an die neue Stelle */
+let EXD=null,EXP=null;
 document.addEventListener('pointerdown',function(ev){
   const h=ev.target.closest&&ev.target.closest('.exdrag');if(!h||!state.active||EXD)return;
   ev.preventDefault();const card=h.closest('.card.ex');if(!card)return;
-  document.body.classList.add('exsort');card.classList.add('drag');
+  if(EXP)clearTimeout(EXP.t);h.classList.add('hold');
+  EXP={id:ev.pointerId,x:ev.clientX,y:ev.clientY,h:h,t:setTimeout(()=>{const p=EXP;EXP=null;h.classList.remove('hold');if(p&&h.isConnected)exdStart(card,h,p.id,p.y)},380)};
+});
+function exdCancelHold(tap){if(!EXP)return;clearTimeout(EXP.t);EXP.h.classList.remove('hold');EXP=null;if(tap)toast('Zum Verschieben ⠿ gedrückt halten und ziehen')}
+function exdStart(card,h,pid,y0){
+  document.body.classList.add('exsort');card.classList.add('drag');const ev={clientY:y0,pointerId:pid};
   const r=card.getBoundingClientRect();window.scrollBy(0,r.top+r.height/2-ev.clientY);
   try{h.setPointerCapture(ev.pointerId)}catch(e){}
-  EXD={card:card,h:h,id:ev.pointerId,y:ev.clientY};buzz(10);exdScroll();
-});
+  EXD={card:card,h:h,id:ev.pointerId,y:ev.clientY};buzz(15);exdScroll();
+}
 function exdMove(y){
   const c=EXD.card,p=c.parentNode;let moved=true;
   while(moved){moved=false;const pr=c.previousElementSibling,nx=c.nextElementSibling;
@@ -745,8 +753,9 @@ function exdMove(y){
     if(nx&&nx.matches('.card.ex')){const b=nx.getBoundingClientRect();if(y>b.top+b.height/2){p.insertBefore(c,nx.nextSibling);moved=true;buzz(5)}}}
 }
 function exdScroll(){if(!EXD)return;const y=EXD.y,H=window.innerHeight;const v=y<90?-(90-y)/6:y>H-170?(y-(H-170))/6:0;if(v){window.scrollBy(0,v);exdMove(y)}requestAnimationFrame(exdScroll)}
-document.addEventListener('pointermove',function(ev){if(!EXD||ev.pointerId!==EXD.id)return;ev.preventDefault();EXD.y=ev.clientY;exdMove(ev.clientY)},{passive:false});
+document.addEventListener('pointermove',function(ev){if(EXP&&ev.pointerId===EXP.id&&Math.hypot(ev.clientX-EXP.x,ev.clientY-EXP.y)>10){exdCancelHold(false);return}if(!EXD||ev.pointerId!==EXD.id)return;ev.preventDefault();EXD.y=ev.clientY;exdMove(ev.clientY)},{passive:false});
 function exdEnd(ev){
+  if(EXP&&ev.pointerId===EXP.id){exdCancelHold(ev.type==='pointerup');return}
   if(!EXD||ev.pointerId!==EXD.id)return;const c=EXD.card,A=state.active;EXD=null;
   document.body.classList.remove('exsort');c.classList.remove('drag');
   const order=[...c.parentNode.querySelectorAll('.card.ex[data-ex]')].map(x=>+x.dataset.ex);

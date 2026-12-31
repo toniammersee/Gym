@@ -7,7 +7,9 @@ workers_dev = true
 
 [vars]
 PROJECT_ID = "gymapp-55e4e"
-MODEL = "gemini-4-hydrogen"
+# Schnelle Modelle (gemessen mit .github/workflows/ai-bench.yml: 1–3 s statt 20–90 s)
+MODEL = "gemini-3.5-flash-lite"
+MODEL_FALLBACK = "gemini-3.1-flash-lite,gemini-flash-lite-latest"
 DAILY_LIMIT = "40"
 
 [[durable_objects.bindings]]

@@ -217,7 +217,8 @@ function hamOn(){return SET().ham!==false}
 /* Fellfarben: B Fell, C Bauch, D Schatten, P Pfoten */
 const HAM_FUR=[['gold','Goldbraun',['#e9a86b','#fbe6cc','#c9844a','#f3c9a0']],['grau','Grau',['#a9a4a0','#ece8e3','#7d7772','#e9c9b8']],['weiss','Weiß',['#f1ece4','#ffffff','#c9c0b4','#f6cfc4']],['schoko','Schoko',['#8a5a3c','#e7c9a8','#5e3a24','#d9a98a']],['golden','Goldglanz',['#f5c542','#fff1b8','#c9961c','#ffd98a']]];
 /* Outfits im Spind (Kategorie ham) */
-const HAM_OUT=[['none','Ohne',{}],['bow','Schleife',{workouts:5}],['cap','Cap',{lv:5}],['sun','Sonnenbrille',{days:14}],['party','Partyhut',{workouts:25}],['cape','Superhelden-Cape',{pr:20}],['crown','Krone',{lv:40}],['santa','Weihnachtsmütze',{month:12}],['witch','Hexenhut',{month:10}],['goldfur','Goldfell',{gold:1}]];
+const HAM_OUT=[['none','Ohne',{}],['bow','Schleife',{workouts:5}],['cap','Cap',{lv:5}],['sun','Sonnenbrille',{days:14}],['party','Partyhut',{workouts:25}],['cape','Superhelden-Cape',{pr:20}],['crown','Krone',{lv:40}],['santa','Weihnachtsmütze',{month:12}],['witch','Hexenhut',{month:10}],['goldfur','Goldfell',{gold:1}],
+  ['headband','Stirnband',{workouts:15}],['belt','Gewichthebergürtel',{tons:50}],['ninja','Ninja',{pr:30}],['viking','Wikingerhelm',{days:60}],['astro','Astronautenhelm',{lv:50}]];
 /* Geburtstag und Alter */
 function myAge(){const b=SET().bday;if(b&&/^\d{4}-\d\d-\d\d$/.test(b)){const n=new Date(),d=parseDay(b);let a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return a>0&&a<120?a:0}return num(SET().age)||0}
 function isBday(){const b=SET().bday;return!!b&&b.slice(5)===today().slice(5)}
@@ -287,7 +288,7 @@ function hamSvg(st,mood,cls,o){
   s+='<circle cx="35" cy="24" r="10" fill="'+B+'"/><circle cx="35" cy="24" r="5.8" fill="#f4a6a6"/><circle cx="85" cy="24" r="10" fill="'+B+'"/><circle cx="85" cy="24" r="5.8" fill="#f4a6a6"/>';
   s+='<ellipse cx="60" cy="47" rx="'+(33+chub/2)+'" ry="28" fill="'+B+'"/><ellipse cx="60" cy="57" rx="'+(23+chub/2)+'" ry="16" fill="'+C+'"/>';
   s+='<path d="M54 22 q6 -6 12 0" stroke="'+D+'" stroke-width="2" fill="none" stroke-linecap="round" opacity=".55"/>';
-  if(st>=2&&!['cap','santa','witch'].includes(o.out))s+='<path d="M28 35 q32 -12 64 0" stroke="#ef4f5f" stroke-width="6.5" fill="none" stroke-linecap="round"/><path d="M91 35 l9 -4 l-2 8 z M91 35 l8 6 l-8 1 z" fill="#ef4f5f"/><path d="M48 30.5 h24" stroke="#fff" stroke-width="1.4" opacity=".6" stroke-linecap="round"/>';
+  if(st>=2&&!['cap','santa','witch','headband','ninja','viking','astro'].includes(o.out))s+='<path d="M28 35 q32 -12 64 0" stroke="#ef4f5f" stroke-width="6.5" fill="none" stroke-linecap="round"/><path d="M91 35 l9 -4 l-2 8 z M91 35 l8 6 l-8 1 z" fill="#ef4f5f"/><path d="M48 30.5 h24" stroke="#fff" stroke-width="1.4" opacity=".6" stroke-linecap="round"/>';
   /* Gesicht */
   const eyes='<g class="heye"><circle cx="47" cy="46" r="6" fill="'+K+'"/><circle cx="73" cy="46" r="6" fill="'+K+'"/><circle cx="49.2" cy="43.6" r="2.2" fill="#fff"/><circle cx="75.2" cy="43.6" r="2.2" fill="#fff"/><circle cx="45" cy="48.5" r="1" fill="#fff"/><circle cx="71" cy="48.5" r="1" fill="#fff"/></g>';
   if(mood==='sleepy')s+='<path d="M41 47 q6 4 12 0 M67 47 q6 4 12 0" stroke="'+K+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
@@ -319,6 +320,10 @@ function hamSvg(st,mood,cls,o){
   if(o.out==='party')s+='<path d="M48 23 L60 -6 L72 23 Z" fill="#b07cff"/><path d="M52 14 l4 0 M60 5 l3 0 M63 17 l4 0" stroke="#ffe27a" stroke-width="2.6" stroke-linecap="round"/><circle cx="60" cy="-6" r="4" fill="#ffe27a"/><path d="M47 23 h26" stroke="#ff6b9a" stroke-width="3.4" stroke-linecap="round"/>';
   if(o.out==='santa')s+='<path d="M30 30 Q40 2 70 4 Q92 6 100 26 L92 26 Q84 14 72 14 Q50 14 30 30Z" fill="#d8344a"/><path d="M27 31 Q60 15 92 28" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="99" cy="28" r="5.5" fill="#fff"/>';
   if(o.out==='witch')s+='<path d="M22 30 Q60 18 98 30 Q60 36 22 30Z" fill="#2a2140"/><path d="M42 27 L58 -6 L66 -2 L78 27 Z" fill="#2a2140"/><path d="M44 24 Q60 20 77 24" stroke="#ff9a3c" stroke-width="3.2" fill="none"/>';
+  if(o.out==='headband'||o.out==='ninja'){const c=o.out==='ninja'?'#1d1d28':'#ff4d6d';s+='<path d="M27 33 Q60 20 93 33" stroke="'+c+'" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M92 33 q12 2 16 12 M92 33 q10 -4 18 2" stroke="'+c+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>'+(o.out==='ninja'?'<circle cx="60" cy="28" r="3.2" fill="#c9c9d6"/>':'<path d="M44 27 h4 M72 27 h4" stroke="#fff" stroke-width="2"/>')}
+  if(o.out==='belt')s+='<rect x="'+(60-bw+6)+'" y="83" width="'+(2*bw-12)+'" height="10" rx="3" fill="#6b3a1f"/><rect x="53" y="81" width="14" height="14" rx="2" fill="#f5c542" stroke="#9c7412" stroke-width="1.6"/><rect x="57" y="85" width="6" height="6" fill="#6b3a1f"/>';
+  if(o.out==='viking')s+='<path d="M30 30 Q30 6 60 6 Q90 6 90 30 Z" fill="#8a929c"/><path d="M30 30 h60" stroke="#5d646d" stroke-width="5"/><path d="M60 6 v24" stroke="#5d646d" stroke-width="3"/><path d="M31 24 Q16 18 14 2 Q24 12 34 14 Z M89 24 Q104 18 106 2 Q96 12 86 14 Z" fill="#f3ead8" stroke="#c9b98f" stroke-width="1.4"/>';
+  if(o.out==='astro')s+='<circle cx="60" cy="42" r="42" fill="#bfe6ff" fill-opacity=".18" stroke="#e8eef6" stroke-width="4"/><path d="M34 22 Q42 12 54 10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>';
   if(o.out==='crown')s+='<path d="M40 22 L42 4 L51 14 L60 1 L69 14 L78 4 L80 22 Z" fill="#f5c542" stroke="#c9961c" stroke-width="1.4"/><circle cx="60" cy="15" r="2.6" fill="#ef4f5f"/><circle cx="48" cy="18" r="1.8" fill="#5ea8ff"/><circle cx="72" cy="18" r="1.8" fill="#5ea8ff"/>';
   if(st>=4||o.glow||o.fur==='golden')s+='<path d="M98 30 l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2z" fill="#ffe27a" class="hsp"/>'+(o.glow||o.fur==='golden'?'<path d="M14 60 l1.5 -4 l1.5 4 l4 1.5 l-4 1.5 l-1.5 4 l-1.5 -4 l-4 -1.5z" fill="#ffe27a" class="hsp hsp2"/>':'');
   return s+'</g></svg>';
@@ -357,7 +362,7 @@ function hamCard(){
   return'<div class="hamc"><button class="hamc-h" data-act="ham-poke" data-ham="1" data-notr aria-label="'+esc(LANG==='en'?'Tap '+hamName():hamName()+' antippen')+'">'+hamSvg(st,mood,'big')+'</button><div class="hamc-b"><div class="hamb">'+esc(line)+'</div><span class="hamc-l"><button class="hamc-n" data-act="home-open"><span data-notr>'+esc(hamName())+'</span> · <span>🏠 Welt ›</span></button><button class="hamc-n hamc-ask" data-act="ai-chat">💬 Frag mich</button></span></div></div>';
 }
 function hamFurChips(cur,act){
-  const ok=(state.hamGold||[]).length>0;
+  const ok=(state.hamGold||[]).length>0||VIP;
   return'<div class="hamfur">'+HAM_FUR.filter(f=>f[0]!=='golden'||ok).map(f=>'<button class="hamfc" data-act="'+act+'" data-v="'+f[0]+'" aria-pressed="'+(cur===f[0])+'"><span style="background:'+f[2][0]+';box-shadow:inset 0 -6px 0 '+f[2][1]+'"></span><small>'+f[1]+'</small></button>').join('')+'</div>';
 }
 function hamSheet(d){
@@ -382,7 +387,10 @@ function hamPeekPaint(){
   if(el.dataset.k!==k){el.dataset.k=k;el.innerHTML=hamSvg(st,mood,'')+'<span class="hpb"></span>'}
   const nv=document.querySelector('nav');if(nv)el.style.bottom=Math.max(0,nv.offsetHeight-30)+'px';
   el.setAttribute('aria-label',LANG==='en'?hamName()+' says something':hamName()+' sagt etwas');el.hidden=false;
+  /* ab und zu springt er beim Tab-Wechsel groß raus und sagt etwas */
+  if(el.dataset.tab!==ui.tab){el.dataset.tab=ui.tab;if(Math.random()<.28&&!RM()){clearTimeout(hamBigT);hamBigT=setTimeout(()=>{if(el.hidden)return;el.classList.add('big');hamPeekSay();setTimeout(()=>el.classList.remove('big'),4200)},700)}}
 }
+let hamBigT=0;
 function hamPeekSay(txt){
   const el=document.getElementById('hampeek');if(!el||el.hidden)return;const L=hamLines();ui.hamI=(ui.hamI||0)+1;
   el.querySelector('.hpb').textContent=txt||L[ui.hamI%L.length];el.classList.add('out');buzz(10);
@@ -459,6 +467,29 @@ function hamTrSet(ei,si,pr){
   if(e&&left===1){hamTrSay('Letzter Satz! Alles raus! 🔥','lift');return}
   /* 2.12: keine allgemeinen Sprüche mehr nach jedem Satz, nur eine kleine Bewegung */
   hamTrSay(null,'lift');
+}
+/* Hamster an weiteren Stellen: kleine Zeile mit Sprechblase, bei besonderen Momenten groß */
+function hamSay(mood,line,big){
+  if(!hamOn()||!line)return'';
+  return'<div class="hamc hamin'+(big?' big':'')+'"><span class="hamc-h">'+hamSvg(hamStage(xpInfo().lv),mood,big?'big':'')+'</span><div class="hamc-b"><div class="hamb">'+esc(line)+'</div></div></div>';
+}
+function hamFood(T,G){
+  const n=dayMeals(today()).length,pl=Math.round((G.p||0)-T.p),kl=Math.round((G.kcal||0)-T.kcal),h=new Date().getHours();
+  if(!n)return h<11?hamSay('happy','Frühstück! Ein paar Eier oder Skyr bringen dich direkt Richtung Proteinziel. 🍳'):hamSay('sad','Noch nichts gegessen heute? Ich hab schon drei Körner intus. 🌰');
+  if(G.kcal&&kl<-G.kcal*.1)return hamSay('tired','Heute etwas drüber. Kein Drama, morgen einfach wieder normal. 🙂');
+  if(G.p&&pl<=0&&kl<=150)return hamSay('cheer','Protein und Kalorien geschafft! Perfekter Tag. 🏆',true);
+  if(G.p&&pl<=0)return hamSay('cheer','Proteinziel geschafft! 💪 Noch '+fmt(Math.max(0,kl))+' kcal frei.',true);
+  if(G.p&&pl>0&&h>=18)return hamSay('happy','Noch '+pl+' g Protein. Ein Shake oder Quark vor dem Schlafen reicht. 🥛');
+  if(G.p&&pl>0)return hamSay('happy','Noch '+pl+' g Protein und '+fmt(Math.max(0,kl))+' kcal heute.');
+  return'';
+}
+function hamRec(r,sc){
+  if(!r)return hamSay('sleepy','Wie hast du geschlafen? Trag es unten ein, dann sag ich dir, wie hart du heute ran kannst. 💤');
+  const sl=num(r.sleep);
+  if(sl&&sl<6)return hamSay('tired','Nur '+fmt(sl,1)+' h Schlaf … Heute lieber etwas leichter und früher ins Bett. 😴',true);
+  if(sc>=80)return hamSay('cheer','Voll erholt! Heute sind Rekorde drin. 🔥',true);
+  if(sc<50)return hamSay('tired','Dein Körper braucht Pause. Spazieren gehen zählt auch. 🚶');
+  return hamSay('happy','Solide erholt. Normal trainieren passt.');
 }
 function hamSum(w,prs){
   if(!hamOn())return'';
@@ -572,7 +603,7 @@ function homeParse(lh){const seg=String(lh||'').split(';').find(x=>x.slice(0,3)=
 function vHome(){
   const t=today(),nm=SET().name;
   return'<h2>'+(nm?(LANG==='en'?'Hi ':'Hallo ')+'<span data-notr>'+esc(nm)+'</span>':'Heute')+'</h2><p class="small muted lead">'+WDF[parseDay(t).getDay()]+', '+parseDay(t).getDate()+(LANG==='en'?' ':'. ')+MONF[parseDay(t).getMonth()]+'</p>'+
-    hamCard()+(comebackCard()||wkTalkCard()||hamNameCard()||coachCard())+invCards()+nextRow()+dqCard()+iosHint();
+    dqCard()+hamCard()+(comebackCard()||wkTalkCard()||hamNameCard()||coachCard())+invCards()+nextRow()+iosHint();
 }
 function trainSeg(){return'<div class="seg" role="group" aria-label="Bereich">'+[['start','Training'],['verlauf','Verlauf'],['fort','Fortschritt']].map(t=>'<button data-act="train-tab" data-v="'+t[0]+'" aria-pressed="'+((ui.trainTab||'start')===t[0])+'">'+t[1]+'</button>').join('')+'</div>'}
 const noH2=h=>h.replace(/^<h2>[^<]*<\/h2>/,'');
@@ -584,14 +615,6 @@ function vTrain(){
   else if(v==='fort'){if(ui.progTab==='level')ui.progTab='kraft';body=noH2(vProgress()).replace(/<button data-act="prog-tab" data-v="level"[^>]*>[^<]*<\/button>/,'')}
   else body=noH2(vTrainMain());
   return'<h2>Training</h2>'+trainSeg()+body;
-}
-function strengthSection(){
-  const L=strengthMs();if(!L.length)return'';
-  return'<section><div class="sec-h"><h3>Kraft-Meilensteine</h3><small>'+L.reduce((a,s)=>a+s.hit.length,0)+' von '+L.reduce((a,s)=>a+s.levels.length,0)+'</small></div><div class="card col">'+L.map(s=>{
-    const u=s.u==='kg'?' kg':' Wdh.',lo=s.hit.length?s.hit[s.hit.length-1]:0,pct=s.next?clamp((s.best-lo)/(s.next-lo)*100,0,100):100;
-    return'<div class="smr"><div class="smr-h"><b>'+esc(s.name)+'</b><span>'+(s.best?fmt(s.best,1)+u:'noch nichts')+'</span></div><div class="sm-steps">'+s.levels.map(v=>'<span class="'+(s.best>=v?'on':'')+'">'+v+'</span>').join('')+'</div>'+
-      (s.next?'<div class="track"><i style="width:'+pct+'%"></i></div><small class="muted">Nächster: '+s.next+u+' (+40 Punkte)</small>':'<small class="muted">Alle geschafft 🏆</small>')+'</div>';
-  }).join('')+'</div></section>';
 }
 function prestigeCard(){
   const x=xpInfo(),P=PRS();
@@ -623,8 +646,11 @@ async function imgDecode(file){
   const url=URL.createObjectURL(file);
   try{return await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=url})}finally{setTimeout(()=>URL.revokeObjectURL(url),5000)}
 }
-const APP_VER='2.14.0';
-const NEWS=[['2.14.0',[['✍️','Sätze schneller eintragen: Die Vorschläge stehen grau im Feld. Einfach drüber tippen oder mit ✓ übernehmen, nichts mehr löschen'],['⏎','OK auf der Tastatur springt von kg zu Wdh und hakt den Satz ab'],['⠿','Übungen im Training verschieben: am ⠿ gedrückt halten und ziehen'],['⋯','Das Übungsmenü ist neu: letztes Mal und Bestwert, schnelle Aktionen, Schalter für Einseitig und Zeitübung'],['🤸','58 neue Übungen, auch Calisthenics. Die Suche findet Deutsch und Englisch, egal welche Sprache eingestellt ist'],['🍔','Fast 100 neue Lebensmittel mit viel Fast Food. Findet die Suche nichts, schätzt die KI die Nährwerte'],['🥇','Ränge pro Übung von Bronze bis Diamant mit realistischen Grenzen, direkt im Übungsmenü und unter Fortschritt'],['🎖️','Level-Ränge und Titel passen jetzt zusammen. Im Profil siehst du die ganze Leiter'],['🧥','Spind übersichtlicher: Bereiche auf einen Blick, deine Teile zuerst, dann was als Nächstes kommt']]],
+const APP_VER='2.15.0';
+const NEWS=[['2.15.0',[['🃏','Steigst du in einer Übung im Rang auf, deckst du nach dem Training eine Rang-Karte auf'],['👥','Im Profil von Freunden siehst du jetzt eure Ränge pro Übung im Vergleich'],
+  ['⚡','Die KI antwortet jetzt meist in 1 bis 3 Sekunden statt nach einer Ewigkeit'],['⬇️','Updates kommen in der Android-App jetzt auch ohne neue APK'],['✋','Übungen verschieben erst nach kurzem Gedrückthalten, kein versehentliches Ziehen mehr'],
+  ['🎨','Über 30 neue Spind-Teile: Rahmen, Banner, Namensfarben, Auren, Effekte, Hamster-Outfits und 3 neue Sets'],['🐹','Dein Hamster taucht öfter auf, beim Essen, in der Erholung und manchmal ganz groß'],['🎯','Auf Heute stehen die Tagesziele jetzt ganz oben']]],
+  ['2.14.0',[['✍️','Sätze schneller eintragen: Die Vorschläge stehen grau im Feld. Einfach drüber tippen oder mit ✓ übernehmen, nichts mehr löschen'],['⏎','OK auf der Tastatur springt von kg zu Wdh und hakt den Satz ab'],['⠿','Übungen im Training verschieben: am ⠿ gedrückt halten und ziehen'],['⋯','Das Übungsmenü ist neu: letztes Mal und Bestwert, schnelle Aktionen, Schalter für Einseitig und Zeitübung'],['🤸','58 neue Übungen, auch Calisthenics. Die Suche findet Deutsch und Englisch, egal welche Sprache eingestellt ist'],['🍔','Fast 100 neue Lebensmittel mit viel Fast Food. Findet die Suche nichts, schätzt die KI die Nährwerte'],['🥇','Ränge pro Übung von Bronze bis Diamant mit realistischen Grenzen, direkt im Übungsmenü und unter Fortschritt'],['🎖️','Level-Ränge und Titel passen jetzt zusammen. Im Profil siehst du die ganze Leiter'],['🧥','Spind übersichtlicher: Bereiche auf einen Blick, deine Teile zuerst, dann was als Nächstes kommt']]],
   ['2.13.0',[['💬','Frag deinen Hamster: Er kennt deine Trainings, dein Essen und deinen Schlaf der letzten 8 Wochen und antwortet ehrlich (über „Frag mich“ auf Heute)'],['📷','Nährwerttabelle abfotografieren: Beim Selbst-Eintragen werden die Werte je 100 g automatisch übernommen'],['🍽️','Die Foto-Erkennung von Mahlzeiten funktioniert wieder'],['🔒','Die KI läuft über einen eigenen, abgesicherten Server: nur mit Anmeldung, 40 Anfragen pro Tag']]],
   ['2.12.0',[['🧹','Heute ist aufgeräumt: Hamster, eine wichtige Karte, dein nächstes Training mit Streak und alle Tagesziele in einer Karte'],['🏠','Die Hamster-Welt: Zimmer, Sammelkarten und Aussehen an einem Ort. Möbel kaufst du jetzt direkt mit Punkten, dein Level bleibt'],['✨','Punkte leuchten kurz an der Level-Leiste auf statt großer Meldungen. Im Training gibt es nur noch einen Hinweis pro Übung'],['⚡','Einrichtung in drei Schritten, seltene Einstellungen unter „Erweitert“']]],
   ['2.11.0',[['🐹','Dein Hamster meldet sich jetzt von selbst: Trainingstag, was abends noch fehlt, Streak in Gefahr und ein Mini-Training nach einer Pause'],['💬','Im Training sagt er vor jedem Satz, was letztes Mal ging und ab wie vielen Wiederholungen es ein Rekord ist'],['📋','Ehrliches Urteil nach dem Training, Wochenbesprechung am Sonntag und Hinweis, wenn eine Übung feststeckt'],['🕸️','Ohne Training verstaubt sein Zimmer, und er erinnert dich, was du vor einem Jahr geschafft hast']]],
@@ -692,7 +718,7 @@ function backupLine(){
 function vProfile(){
   const t=ui.profTab==='spind'?'over':(ui.profTab||'over');
   const tabs='<div class="seg ptabs" role="tablist">'+[['over','Übersicht'],['ach','Erfolge']].map(m=>'<button role="tab" data-act="prof-tab" data-v="'+m[0]+'" aria-pressed="'+(t===m[0])+'">'+m[1]+'</button>').join('')+'</div>';
-  const body=t==='ach'?achSection():prestigeCard()+friendsSection()+strengthSection()+goalsSection()+levelDetails();
+  const body=t==='ach'?achSection():prestigeCard()+friendsSection()+goalsSection()+levelDetails();
   return profileHead()+(syncOn()&&!sy.err?'':backupLine())+streakCard(false)+tabs+body;
 }
 function levelDetails(){

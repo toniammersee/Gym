@@ -32,19 +32,30 @@ jobs:
           set -e
           test -n "$GEMINI_API_KEY" || { echo "::error::Secret GEMINI_API_KEY fehlt"; exit 1; }
           MODEL=$(grep -E '^MODEL *=' wrangler.toml | sed -E 's/.*"(.*)".*/\1/')
-          echo "Modell aus wrangler.toml: $MODEL"
+          FB=$(grep -E '^MODEL_FALLBACK *=' wrangler.toml | sed -E 's/.*"(.*)".*/\1/' | tr ',' ' ')
+          echo "Modell aus wrangler.toml: $MODEL, Ersatz: $FB"
           code=$(curl -s -o models.json -w '%{http_code}' -H "x-goog-api-key: $GEMINI_API_KEY" 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=200')
           if [ "$code" != "200" ]; then echo "::error::Gemini-Schlüssel abgelehnt (HTTP $code)"; jq -r '.error.message // empty' models.json; exit 1; fi
           echo "Verfügbare Gemini-Modelle mit generateContent:"
           jq -r '.models[] | select(.supportedGenerationMethods | index("generateContent")) | .name' models.json | grep -i gemini || true
-          if ! jq -e --arg m "models/$MODEL" '.models[] | select(.name == $m)' models.json >/dev/null; then
-            echo "::error::Modell $MODEL ist mit diesem Schlüssel nicht verfügbar (Liste oben)"; exit 1; fi
-          code=$(curl -s -o gen.json -w '%{http_code}' -H "x-goog-api-key: $GEMINI_API_KEY" -H 'Content-Type: application/json' \
-            -d '{"contents":[{"role":"user","parts":[{"text":"Antworte nur mit OK."}]}]}' \
-            "https://generativelanguage.googleapis.com/v1beta/models/$MODEL:generateContent")
-          if [ "$code" != "200" ]; then echo "::error::Testanfrage an $MODEL fehlgeschlagen (HTTP $code)"; jq -r '.error.message // empty' gen.json; exit 1; fi
-          echo "Antwort: $(jq -r '.candidates[0].content.parts[0].text' gen.json)"
-          rm -f models.json gen.json
+          IMG='/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCABAAEADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD1miikJCqWYgADJJ7VIC0UxY5p+ctCnqQNx+np+Iz7CpBY238UQk/66kvj6ZziiwCUUpsbX+GFYz6x/IfzGKY0MsPMZMyf3DjcPoe/48+9OwDqKarB1DKcinUgCmRr59wc/chIJ92x0/DIP1I9KfS2I/0ONv8AnpmT6bjux+tCAsVl3Wu28LbYVM5B5IOF/PvRrt0YbRYVyDMSCfYdf6frXOV4uYZhOjP2VLfqzuw+HjNc0jobfxBBI+2eJoh2YHcPx4rVVgyhlIIIyCOhria3PD90SHtWyQBvX29R/L9ajAZjUqVFTq632ZWIw0Yx5oGjcL5MomH3XIVx6HoD/Ifl6UtSzxedbyRZ270K5x0yKrwyebCkmMb1DY9MiveZ54+lsT/oUS90XYfqvB/lSU2FvJnMZ+5Kcp7NjJH6Z+uaEBU8QW7SW0c69IiQw9jjn8wPzrnq7ZlDKVYAgjBB6GsW68PgtutZAoJ+4/QfQ/5+teDmOAqVKntaavfdHoYbERjHkkYdbXh63bzJbk8KBsHueCf6fnRb+Hn35uZlC+kfJP4kcVtRRJDGscahUUYAFRl+X1I1FVqq1h4jERceWISyCGF5WBKopY468VVgjMVvHG2CUQKcewp903mMLcd8NJ/u84H4kfln2pa+hZ5wU1lDqVYZFOopAItxJDxMDIvZ0XkfUD+Y/IVNFPDNnypUkx12sDioqZJDFLjzI0fHTcoOKdwLMkscK7pZFRScZY4FQNdNJxbjP/TRh8v4Dgn+Xv2pkcEMTbo4kQ4xlVAqSi4DUQIDySScsx6k+tOoopAf/9k='
+          for m in $MODEL $FB; do
+            if ! jq -e --arg m "models/$m" '.models[] | select(.name == $m)' models.json >/dev/null; then
+              echo "::error::Modell $m ist mit diesem Schlüssel nicht verfügbar (Liste oben)"; exit 1; fi
+            r=$(curl -s -m 60 -o gen.json -w '%{http_code} %{time_total}' -H "x-goog-api-key: $GEMINI_API_KEY" -H 'Content-Type: application/json' \
+              -d '{"contents":[{"role":"user","parts":[{"text":"Antworte nur mit OK."}]}]}' \
+              "https://generativelanguage.googleapis.com/v1beta/models/$m:generateContent")
+            echo "$m Text: $r s"
+            ri=$(curl -s -m 60 -o img.json -w '%{http_code} %{time_total}' -H "x-goog-api-key: $GEMINI_API_KEY" -H 'Content-Type: application/json' \
+              -d '{"contents":[{"role":"user","parts":[{"inlineData":{"mimeType":"image/jpeg","data":"'"$IMG"'"}},{"text":"Was siehst du? Ein Satz."}]}]}' \
+              "https://generativelanguage.googleapis.com/v1beta/models/$m:generateContent")
+            echo "$m Bild: $ri s, $(jq -r '.candidates[0].content.parts[0].text // .error.message // ""' img.json | head -c 100)"
+            if [ "$m" = "$MODEL" ]; then
+              [ "${r%% *}" = "200" ] || { echo "::error::Testanfrage an $MODEL fehlgeschlagen ($r)"; jq -r '.error.message // empty' gen.json; exit 1; }
+              [ "${ri%% *}" = "200" ] || { echo "::error::Bild-Testanfrage an $MODEL fehlgeschlagen ($ri)"; jq -r '.error.message // empty' img.json; exit 1; }
+            fi
+          done
+          rm -f models.json gen.json img.json
 
       - name: Worker veröffentlichen
         uses: cloudflare/wrangler-action@v3
