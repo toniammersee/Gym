@@ -341,7 +341,7 @@ function srNow(){const o={};stdRows().forEach(r=>{o[r.name]=[r.lv,r1(r.e)]});ret
 var celT=0;
 function celebrateSoon(ms){clearTimeout(celT);celT=setTimeout(celebrate,ms==null?900:ms)}
 function celebrate(){
-  if(!state||document.getElementById('lvup')||document.getElementById('rkup')||document.getElementById('wrap'))return;
+  if(!state||document.getElementById('lvup')||document.getElementById('rkup')||document.getElementById('wrap')||document.getElementById('prparty'))return;
   const prev=seenGet(),now=seenNow();localStorage.setItem(SEEN_LS,JSON.stringify(now));
   if(!prev)return;
   /* Rang-Aufstieg in einer Übung: erst die Karte(n) aufdecken, danach der Rest */
@@ -367,6 +367,18 @@ function celebrate(){
   document.body.appendChild(o);buzz(up?[60,80,60,80,200]:[40,60,100]);setTimeout(()=>sfx(up?'level':nm.length?'goal':'pr'),200);
   setTimeout(()=>{fxFlash();fxRain(up?90:50,cosEq('fxlv'))},150);
   if(up){const el=o.querySelector('#lvuN');let k=prev.lv;const step=()=>{k++;el.textContent=k;if(k<x.lv)setTimeout(step,Math.max(60,500/(x.lv-prev.lv)))};if(RM())el.textContent=x.lv;else setTimeout(step,450)}
+}
+/* 2.21 PR-Party: der Hamster feiert neue Rekorde im Vollbild */
+function prParty(prs){
+  if(!prs||!prs.length||document.getElementById('prparty'))return;
+  const o=document.createElement('div');o.id='prparty';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Neuer Rekord');
+  const top=prs.slice().sort((a,b)=>b.e-a.e);
+  o.innerHTML='<div class="prp"><div class="prp-h">'+(hamOn()?hamSvg(hamStage(xpInfo().lv),'happy','prp-ham',hamOpts()):'<span class="prp-cup">🏆</span>')+'</div>'+
+    '<small>'+(prs.length>1?prs.length+' neue Rekorde':'Neuer Rekord')+'</small><b class="prp-t">'+esc(tl(top[0].name))+'</b><span class="prp-kg">'+(top[0].bw?'+':'')+fmt(top[0].kg,2)+' kg × '+top[0].reps+'</span>'+
+    (top.length>1?'<div class="prp-l">'+top.slice(1,5).map((p,i)=>'<div style="animation-delay:'+(0.6+i*0.12)+'s">🏆 '+esc(tl(p.name))+' · '+(p.bw?'+':'')+fmt(p.kg,2)+' × '+p.reps+'</div>').join('')+'</div>':'')+
+    '<p>'+esc(hamName())+' '+['flippt komplett aus!','macht einen Rückwärtssalto!','tanzt auf der Hantelbank!','will ein Autogramm!'][Math.floor(Math.random()*4)]+'</p><button class="btn primary" data-act="prp-close">Weiter</button></div>';
+  document.body.appendChild(o);buzz([40,60,40,60,160]);sfx('pr');setTimeout(()=>{fxFlash();fxRain(70,cosEq('fxpr'))},150);
+  const b=o.querySelector('button');if(b)setTimeout(()=>b.focus(),50);
 }
 /* Rang-Karte: verdeckt, beim Antippen (oder nach kurzer Zeit) dreht sie sich um */
 function rankReveal(ups,done){
@@ -869,6 +881,7 @@ function motAct(act,el){
     case'rk-flip':{rankFlip();return true}
     case'rk-next':{const o=document.getElementById('rkup');if(o&&o._next)o._next();return true}
     case'lvup-close':{const o=document.getElementById('lvup');if(o)o.remove();hamPeekPaint();return true}
+    case'prp-close':{const o=document.getElementById('prparty');if(o)o.remove();celebrateSoon(300);return true}
     case'lvup-locker':{const o=document.getElementById('lvup');if(o)o.remove();const had=!!ui.sheet;ui.sheet=null;renderSheets();if(location.hash!=='#profile')location.hash='#profile';setTimeout(()=>spindOpen(),had?150:0);return true}
     case'goal-by':ui.sheet.draft.by=el.dataset.v;renderSheets();return true;
     case'shareimg-go':{const d=ui.sheet&&ui.sheet.draft;if(d&&d.url)shareImage(d.url,d.name).then(r=>{if(r==='saved')toast('Bild gespeichert');else if(r==='fail')toast('Teilen nicht möglich')});return true}
@@ -1000,7 +1013,7 @@ function fF(o){const r={};Object.keys(o).forEach(k=>{const v=o[k];r[k]=typeof v=
 function myPub(){
   const x=xpInfo(),wk=weekStart(today()),ws=state.workouts.filter(w=>w.day>=wk);
   const pr=strengthMs().filter(s=>s.best>0).map(s=>s.id+':'+r1(s.best)).join(';');
-  return{n:String(SET().name||'Ohne Namen').slice(0,24),code:SY.fcode||'',lv:x.lv,xp:Math.round(x.total),ps:x.prestige|0,st:x.dstreak.cur,sb:x.dstreak.best,wk:ws.length,wv:Math.round(ws.reduce((a,w)=>a+wkVol(w),0)),wg:state.weeklyGoal||3,pr:pr.slice(0,600),ts:Date.now(),av:(()=>{const a=SET().avatar||'';return a.length<=30000?a:''})(),lh:(()=>{const rk=rankPub(),vt=vitPub();return((rk?rk+';':'')+(vt?vt+';':'')+liftHist()).slice(0,1500)})(),cs:(cosEq('frame')+'|'+cosEq('banner')+'|'+String(myTitle()).replace(/\|/g,' ').slice(0,40)+'|'+cosEq('name')+'|'+cosEq('aura')).slice(0,80),lt:(()=>{const w=state.workouts.filter(x=>!x.demo).slice(-1)[0];return w?(w.day+'|'+String(w.name||'Training').replace(/\|/g,' ').slice(0,40)+'|'+Math.round(wkVol(w))).slice(0,80):''})()};
+  return{n:String(SET().name||'Ohne Namen').slice(0,24),code:SY.fcode||'',lv:x.lv,xp:Math.round(x.total),ps:x.prestige|0,st:x.dstreak.cur,sb:x.dstreak.best,wk:ws.length,wv:Math.round(ws.reduce((a,w)=>a+wkVol(w),0)),wg:state.weeklyGoal||3,pr:pr.slice(0,600),ts:Date.now(),av:(()=>{const a=SET().avatar||'';return a.length<=30000?a:''})(),lh:(()=>{const rk=rankPub(),vt=vitPub();return((rk?rk+';':'')+(vt?vt+';':'')+liftHist()).slice(0,1500)})(),cs:(cosEq('frame')+'|'+cosEq('banner')+'|'+String(myTitle()).replace(/\|/g,' ').slice(0,40)+'|'+cosEq('name')+'|'+cosEq('aura')).slice(0,80),lt:(()=>{const w=state.workouts.filter(x=>!x.demo).slice(-1)[0];return w?(w.day+'|'+String(w.name||'Training').replace(/\|/g,' ').slice(0,40)+'|'+Math.round(wkVol(w))).slice(0,80):''})(),tp:tpPub()};
 }
 /* Ränge pro Übung für Freunde: "rk:0.2,1.3" (Index in STD . Rang), vorn in pub.lh */
 function rankPub(){const r=stdRows();return r.length?'rk:'+r.map(x=>STD.findIndex(s=>s[0]===x.name)+'.'+x.lv).join(','):''}
@@ -1014,7 +1027,10 @@ function rankCmp(f){
     '</tbody></table></div><p class="small muted" style="margin:0">Gewertet im Verhältnis zum Körpergewicht, darum fair auch bei unterschiedlichem Gewicht.</p></section>';
 }
 function parsePub(u,doc){const f=(doc&&doc.fields)||{};const pr={};String(fv(f,'pr')||'').split(';').forEach(x=>{const i=x.indexOf(':');if(i>0)pr[x.slice(0,i)]=+x.slice(i+1)});
-  return{u:u,n:fv(f,'n')||'?',code:fv(f,'code')||'',lv:fv(f,'lv')||1,xp:fv(f,'xp')||0,ps:fv(f,'ps')||0,st:fv(f,'st')||0,sb:fv(f,'sb')||0,wk:fv(f,'wk')||0,wv:fv(f,'wv')||0,wg:fv(f,'wg')||3,pr:pr,ts:fv(f,'ts')||0,lt:fv(f,'lt')||'',av:fv(f,'av')||'',cs:fv(f,'cs')||'',lh:fv(f,'lh')||''}}
+  return{u:u,n:fv(f,'n')||'?',code:fv(f,'code')||'',lv:fv(f,'lv')||1,xp:fv(f,'xp')||0,ps:fv(f,'ps')||0,st:fv(f,'st')||0,sb:fv(f,'sb')||0,wk:fv(f,'wk')||0,wv:fv(f,'wv')||0,wg:fv(f,'wg')||3,pr:pr,ts:fv(f,'ts')||0,lt:fv(f,'lt')||'',av:fv(f,'av')||'',cs:fv(f,'cs')||'',lh:fv(f,'lh')||'',tp:fv(f,'tp')||''}}
+/* 2.21 Trainingspläne für Freunde: planShort je Vorlage, getrennt durch ^ (Feld tp, höchstens 1500 Zeichen) */
+function tpPub(){if(SET().tpPub===false)return'';let s='';state.templates.filter(t=>!t.demo&&t.exercises&&t.exercises.length).slice(0,8).forEach(t=>{const p=planShort(t).replace(/\^/g,' ');if(s.length+p.length+1<=1500)s+=(s?'^':'')+p});return s}
+function tpParse(s){return String(s||'').split('^').filter(Boolean).map(x=>planFromShort('plan='+x)).filter(Boolean)}
 /* eigenen Freundescode einmalig anlegen */
 async function frEnsureCode(){
   if(!syncOn())return'';if(SY.fcode)return SY.fcode;
@@ -1030,7 +1046,8 @@ async function frEnsureCode(){
 async function frPublish(force){
   if(!syncOn()||!SY.fcode)return;
   const p=myPub(),k=JSON.stringify(Object.assign({},p,{ts:0}));if(!force&&k===FR.last)return;
-  try{await fsReq('/pub/'+SY.auth.uid,{method:'PATCH',body:JSON.stringify({fields:fF(p)})});FR.last=k}catch(e){}
+  try{await fsReq('/pub/'+SY.auth.uid,{method:'PATCH',body:JSON.stringify({fields:fF(p)})});FR.last=k}
+  catch(e){/* Regeln ohne Feld tp (noch nicht eingespielt): ohne Pläne veröffentlichen */if(p.tp!=null){const q=Object.assign({},p);delete q.tp;try{await fsReq('/pub/'+SY.auth.uid,{method:'PATCH',body:JSON.stringify({fields:fF(q)})});FR.last=k}catch(e2){}}}
 }
 function frPublishSoon(){if(!syncOn()||!SY.fcode)return;clearTimeout(FR.pubT);FR.pubT=setTimeout(()=>frPublish(),8000)}
 async function frLoad(){
@@ -1134,7 +1151,8 @@ function friendsSheet(d){
     '<div class="field"><span>Dein Freundescode</span>'+(SY.fcode?'<div class="qrbox frqr">'+QR.svg(FR_URL+SY.fcode,'qr')+'<small class="muted">Im Gym einfach scannen lassen</small></div>':'')+'<div class="pt-big">'+(SY.fcode||'…')+'</div><div class="row"><button class="btn grow" data-act="fr-copy"'+(SY.fcode?'':' disabled')+'>Code kopieren</button><button class="btn grow" data-act="fr-scan">📷 Code scannen</button></div><video id="qrvid" class="qrvid" playsinline muted hidden></video></div>'+
     '<label class="field"><span>Code von einem Freund</span><div class="row" style="flex-wrap:nowrap"><input class="in l grow" data-d="code" value="'+esc(d.code||'')+'" placeholder="z. B. K7M2Q9XA" maxlength="9" autocapitalize="characters" autocomplete="off"><button class="btn primary" data-act="fr-add">Hinzufügen</button></div></label>'+
     (FR.err?'<p class="small warn" style="margin:0">'+esc(FR.err)+'</p>':'')+
-    '<p class="small muted" style="margin:0">Dein Freund sieht dich danach automatisch auch. Geteilt werden nur Name, Level, Punkte, Streak, Trainings und Volumen dieser Woche und deine Bestwerte bei den großen Übungen.</p>';
+    '<div class="swrow"><div><b>Meine Pläne zeigen</b><small class="muted" style="display:block">Freunde sehen deine Trainingsvorlagen und können sie übernehmen</small></div><button class="switch" role="switch" data-act="flag" data-k="tpPub" aria-checked="'+(SET().tpPub!==false)+'" aria-label="Meine Pläne zeigen"></button></div>'+
+    '<p class="small muted" style="margin:0">Dein Freund sieht dich danach automatisch auch. Geteilt werden nur Name, Level, Punkte, Streak, Trainings und Volumen dieser Woche, deine Bestwerte bei den großen Übungen und, wenn eingeschaltet, deine Trainingspläne.</p>';
 }
 function cmpRow(l,a,b,u,dec){const d=(+a||0)-(+b||0);return'<tr><td>'+l+'</td><td class="n'+(d>0?' win':'')+'">'+fmt(a||0,dec||0)+(u||'')+'</td><td class="n'+(d<0?' win':'')+'">'+fmt(b||0,dec||0)+(u||'')+'</td></tr>'}
 function friendSheet(d){
@@ -1145,7 +1163,7 @@ function friendSheet(d){
     cmpRow('Level',me.lv,f.lv)+cmpRow('Punkte',me.xp,f.xp)+cmpRow('Streak',me.st,f.st,' 🔥')+cmpRow('Längste Streak',me.sb,f.sb)+cmpRow('Trainings diese Woche',me.wk,f.wk)+cmpRow('Volumen diese Woche',me.wv/1000,f.wv/1000,' t',1)+
     STRMS.filter(m=>me.pr[m[0]]||(f.pr||{})[m[0]]).map(m=>cmpRow(m[2],me.pr[m[0]],(f.pr||{})[m[0]],m[3]==='kg'?' kg':' Wdh.',1)).join('')+
     '</tbody></table></div><p class="small muted" style="margin:0">Grün ist jeweils vorne. Bestwerte: schwerstes Gewicht bzw. meiste Wiederholungen.</p>'+
-    vitFriend(f.lh)+rankCmp(f)+
+    vitFriend(f.lh)+rankCmp(f)+frPlans(f,d.u)+
     '<button class="btn primary block" data-act="fr-train" data-u="'+esc(d.u)+'">👥 Zusammen trainieren</button>'+
     '<button class="btn danger block" data-act="fr-del" data-u="'+esc(d.u)+'" data-confirm="1">Aus Freunden entfernen</button>';
   {const A=parseHist(liftHist()),B=parseHist(f.lh),ids=STRMS.filter(m=>(A[m[0]]||[]).length||(B[m[0]]||[]).length);
@@ -1153,6 +1171,10 @@ function friendSheet(d){
       h+='<section><div class="label">Kopf an Kopf</div><div class="chips wrap">'+ids.map(m=>'<button class="chip sm" data-act="fr-h2h" data-v="'+m[0]+'" aria-pressed="'+(m[0]===k)+'">'+m[2]+'</button>').join('')+'</div>'+
         '<div class="card">'+h2hChart(A[k]||[],B[k]||[],f.n)+'<small class="muted">Bester Satz pro Monat ('+(M[3]==='kg'?'Gewicht in kg':'Wiederholungen')+'), letzte 12 Monate.</small></div></section>'}}
   return h;
+}
+function frPlans(f,u){
+  const L=tpParse(f.tp);if(!L.length)return'';
+  return'<section><div class="label">Pläne von '+esc(f.n)+'</div><div class="card lst">'+L.map((o,i)=>'<div class="lrow"><span class="grow"><b data-notr>'+esc(o.n)+'</b><small>'+o.e.length+' Übungen · '+esc(o.e.slice(0,3).map(r=>r[0]).join(', '))+(o.e.length>3?' …':'')+'</small></span><button class="btn sm" data-act="fr-plan" data-u="'+esc(u)+'" data-i="'+i+'">Ansehen</button></div>').join('')+'</div></section>';
 }
 function ptInvSheet(d){
   const f=FR.pub[d.u]||{n:'?'};
@@ -1168,6 +1190,7 @@ async function frAct(act,el){
     case'fr-copy':copyText(SY.fcode).then(ok=>toast(ok?'Code kopiert':'Kopieren nicht möglich'));return true;
     case'fr-add':{try{const P=await frAdd(ui.sheet.draft.code);ui.sheet.draft.code='';toast(P.n+' hinzugefügt');FR.err=''}catch(e){FR.err=String(e.message||e)}renderSheets();render();return true}
     case'fr-rk':ui.rkv=el.dataset.v;render();break;
+    case'fr-plan':{const f=FR.pub[el.dataset.u],o=f&&tpParse(f.tp)[+el.dataset.i];if(o){ui.sheet={type:'tplimp',draft:{code:'',prev:o}};renderSheets()}return true}
     case'fr-h2h':ui.h2h=el.dataset.v;renderSheets();break;
     case'fr-open':ui.sheet={type:'friend',draft:{u:el.dataset.u}};renderSheets();fsReq('/pub/'+el.dataset.u).then(d=>{if(d){FR.pub[el.dataset.u]=parsePub(el.dataset.u,d);renderSheets()}}).catch(()=>{});return true;
     case'fr-del':{state.fl=FRL().filter(f=>f.u!==el.dataset.u);save();ui.sheet=null;renderSheets();render();return true}
