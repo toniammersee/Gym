@@ -7,6 +7,7 @@ Antworte auf Deutsch: direkt, praktisch, kurz. Bei Training und Ernährung als e
 Upcurve (früher Gym Tracker): reine Gym-App fürs Handy mit Training, Essen, Schlaf/Erholung, Supplements, Tages-Streak, Quests und Level. Planer, Aufgaben, Volleyball und Fokus-Sperre wurden in 2.0.0 entfernt, ihr Code in 2.1.0 (die alten Daten bleiben gespeichert und zählen für die Punkte). Freunde und gemeinsames Training laufen über das Firebase-Konto.
 
 - Android-App mit **Capacitor 6** (App-ID `de.gymtracker.app`), dazu eine **PWA** für iPhone unter https://toniammersee.github.io/Gym/
+- Download-Seite: https://toniammersee.github.io/Gym/download/ (`www/download/index.html`, eigenständig mit eigenem CSS, holt die neueste APK über die GitHub-API `releases/latest`, Version aus `ota.json`; Hamster und QR-Code sind eingebettete SVGs)
 - Alles liegt in `gym-tracker-app/`
 
 ## Aufbau
