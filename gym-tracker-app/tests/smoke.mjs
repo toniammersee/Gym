@@ -48,6 +48,17 @@ else {
   if (!(after > before)) errs.push('Satz abhaken hat nichts geändert');
 }
 
+/* Rezept anlegen und 400 g davon eintragen */
+await step("ui.sheet=null;location.hash='#food';ui.foodTab='vorlagen';render()");
+await click('[data-act=fd-recnew]');
+await step("const d=ui.sheet.draft;d.name='Test-Chili';d.cw='3000';d.items.push(tplItem({kcal:250,p:26,c:0,f:16},'Hack',1000),tplItem({kcal:350,p:7,c:78,f:1},'Reis',500))");
+await click('[data-act=fd-tplsave]');
+await click('[data-act=mtpl-use]');
+await p.fill('[data-ug]', '400').catch(e => errs.push('Gramm-Feld fehlt'));
+await click('[data-act=fd-ulog]');
+const rm = await step("JSON.stringify(state.meals[state.meals.length-1])");
+if (!rm || !rm.includes('Test-Chili (400 g)') || !rm.includes('"kcal":567')) errs.push('Rezept falsch eingetragen: ' + rm);
+
 /* Feedback-Fenster */
 await step("ui.sheet={type:'feedback',draft:{}};renderSheets()");
 if (!(await step("!!document.querySelector('[data-act=fbk-send]')"))) errs.push('Feedback-Fenster fehlt');

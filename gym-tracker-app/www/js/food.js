@@ -677,7 +677,7 @@ function fdBrowse(d){
     '<button class="fdai"'+(d.q?' hidden':'')+' data-act="fd-desc"><span class="fdai-i" aria-hidden="true">✨</span><span class="grow"><b>Beschreib, was du gegessen hast</b><small>Tippen oder sprechen, die KI rechnet</small></span><i aria-hidden="true">›</i></button>'+
     '<div class="fdtabs"'+(d.q?' hidden':'')+'>'+T.map(t=>'<button data-act="fd-cat" data-v="'+t[0]+'" aria-pressed="'+(t[0]==='all'?inAll:c===t[0])+'">'+t[1]+'</button>').join('')+'</div>'+
     '<div id="fdlist">'+fdList(d)+'</div>'+
-    ('<div class="row fdfoot"'+(d.q?' hidden':'')+'><button class="btn sm grow" data-act="fd-own">✏️ Selbst eintragen</button><button class="btn sm grow" data-act="fd-tplpick" data-type="'+esc(d.type)+'">📋 Vorlage</button></div>');
+    ('<div class="row fdfoot"'+(d.q?' hidden':'')+'><button class="btn sm grow" data-act="fd-own">✏️ Selbst eintragen</button><button class="btn sm grow" data-act="fd-tplpick" data-type="'+esc(d.type)+'">🍲 Rezept / Vorlage</button></div>');
 }
 const DESC_EX=['2 Eier und eine Scheibe Toast','Döner mit allem','Große Portion Spaghetti Bolognese','Skyr mit Beeren und Haferflocken'];
 function fdDescSheet(d){

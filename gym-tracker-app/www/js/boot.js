@@ -5,7 +5,7 @@
    wird sie gesperrt und die eingebaute benutzt.
    ota.json (neben index.html): {v: Web-Version, min: kleinste APK-Version, die sie braucht, files: [...]} */
 (function(){
-  var BUNDLED='2.18.0';/* Version dieser Dateien (= APK-Version), bei jedem Release anheben */
+  var BUNDLED='2.19.0';/* Version dieser Dateien (= APK-Version), bei jedem Release anheben */
   var FILES=['lang-en.js','firebase-config.js','css/app.css','js/core.js','js/home.js','js/training.js','js/food.js','js/sheets.js','js/social.js','js/app.js'];
   var REMOTE='https://toniammersee.github.io/Gym/';
   var C=window.Capacitor,NATIVE=!!(C&&(C.isNativePlatform?C.isNativePlatform():C.platform&&C.platform!=='web'));
