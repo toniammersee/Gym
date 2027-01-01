@@ -4,6 +4,9 @@ Gym-App fürs Handy (früher „Gym Tracker“): Sätze loggen (mit Supersätzen
 
 **Download:** https://toniammersee.github.io/Gym/download/ (Android-APK und iPhone-Anleitung)
 
+Neu in 2.19.0: **Rezepte**
+- Essen → Rezepte: Rezept mit Portionen und optional Gewicht fertig gekocht (`t.cw`) anlegen, Portionen (auch 0,5er-Schritte) oder Gramm eintragen, auch direkt aus „Essen hinzufügen“
+
 Neu in 2.18.0: **Tempo, Sicherheit, Feedback und iPhone-Benachrichtigungen**
 - Schneller: Punkte/Streak/Erfolge werden zwischengespeichert (`memo`/`dataSig()`), Abhaken statt 200–350 ms nur noch 20–55 ms (6× gedrosselte CPU), Start ca. doppelt so schnell; Schriften liegen in der App (`www/fonts/`), Lebensmittel-Datenbank wird erst bei Bedarf aufgebaut
 - Daten zusätzlich in IndexedDB (`upcurve-data`), gespeichert wird gebündelt (`persistSoon`/`persistNow`); ist localStorage voll, läuft alles über IndexedDB weiter

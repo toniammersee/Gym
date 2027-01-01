@@ -449,7 +449,7 @@ function mcAct(act,el){
   }
   return false;
 }
-function foodSeg(){const v=ui.foodTab==='extras'?'':ui.foodTab||'essen';return'<div class="seg" role="group" aria-label="Bereich">'+[['essen','Heute'],['woche','Woche'],['vorlagen','Vorlagen']].map(t=>'<button data-act="food-tab" data-v="'+t[0]+'" aria-pressed="'+(v===t[0])+'">'+t[1]+'</button>').join('')+'</div>'}
+function foodSeg(){const v=ui.foodTab==='extras'?'':ui.foodTab||'essen';return'<div class="seg" role="group" aria-label="Bereich">'+[['essen','Heute'],['woche','Woche'],['vorlagen','Rezepte']].map(t=>'<button data-act="food-tab" data-v="'+t[0]+'" aria-pressed="'+(v===t[0])+'">'+t[1]+'</button>').join('')+'</div>'}
 const mMac=m=>'P '+fmt(m.p,1)+' · K '+fmt(m.c,1)+' · F '+fmt(m.f,1)+' g';
 function mealRow(m){
   return'<div class="meal fm" data-mid="'+esc(m.id)+'"><button class="fm-main" data-act="fd-edit" data-id="'+esc(m.id)+'">'+(m.ph&&ui.mph[m.id]?'<img class="mph" src="'+ui.mph[m.id]+'" alt="">':'')+'<span class="grow"><b>'+esc(m.name)+(m.g?' <span class="muted">'+fmt(m.g,0)+' g</span>':'')+'</b><small>'+mMac(m)+'</small></span><span class="r"><b>'+fmt(m.kcal)+'</b><small>kcal</small></span></button><button class="x" data-act="food-del" data-id="'+esc(m.id)+'" aria-label="Eintrag löschen">×</button></div>';
@@ -459,7 +459,7 @@ function mealCard(tp,ms){
   return'<section class="mcard'+(l.length?'':' empty')+(open?' open':'')+'"><div class="mc-h"><span class="mc-ic" aria-hidden="true">'+mtIco(tp)+'</span><button class="grow mc-t" data-act="mlt-tog" data-v="'+esc(tp)+'"'+(l.length?'':' disabled')+'><b>'+esc(tp)+'</b><small>'+(l.length?l.length+' '+(l.length===1?'Eintrag':'Einträge')+' · '+fmt(s.p,0)+(mtGoal(tp)?' / '+mtGoal(tp):'')+' g P':mtGoal(tp)?'Noch leer · Ziel '+mtGoal(tp)+' g Protein':'Noch leer')+'</small></button>'+
     (l.length?'<span class="mc-k"><b>'+fmt(s.kcal)+'</b><small>kcal</small></span>':'')+'<button class="mc-add" data-act="fd-add" data-type="'+tp+'" aria-label="Zu '+tp+' hinzufügen">+</button></div>'+
     (open?'<div class="mc-l">'+l.map(mealRow).join('')+'</div>':'')+
-    (open||!l.length?'<div class="mc-f">'+(y.length&&!l.length?'<button class="chip sm" data-act="mly-day" data-type="'+tp+'">↺ Wie gestern</button>':'')+(state.mealTpls.length?'<button class="chip sm" data-act="fd-tplpick" data-type="'+tp+'">📋 Vorlage</button>':'')+(l.length?'<button class="chip sm" data-act="fd-tplfrom" data-type="'+tp+'">⭐ Als Vorlage</button>':'')+'</div>':'')+'</section>';
+    (open||!l.length?'<div class="mc-f">'+(y.length&&!l.length?'<button class="chip sm" data-act="mly-day" data-type="'+tp+'">↺ Wie gestern</button>':'')+(state.mealTpls.length?'<button class="chip sm" data-act="fd-tplpick" data-type="'+tp+'">🍲 Rezept / Vorlage</button>':'')+(l.length?'<button class="chip sm" data-act="fd-tplfrom" data-type="'+tp+'">⭐ Als Vorlage</button>':'')+'</div>':'')+'</section>';
 }
 function vFood(){
   if(ui.foodTab==='extras')return foodExtras();
@@ -506,17 +506,22 @@ function foodWeek(){
   if(top.length)h+='<section><div class="sec-h"><h3>Am häufigsten</h3></div><div class="card lst">'+top.map(([n,c])=>'<div class="lrow"><b class="grow">'+esc(n)+'</b><small>'+c.n+'× · Ø '+fmt(c.kcal/c.n)+' kcal · '+fmt(c.p/c.n,0)+' g P</small></div>').join('')+'</div></section>';
   return h;
 }
+/* 2.19 Rezepte = Vorlagen mit mehr als 1 Portion (t.portions), optional mit Gewicht fertig gekocht (t.cw, g) */
+const tplPor=t=>Math.max(1,Math.round(num(t&&t.portions))||1);
+const isRecipe=t=>tplPor(t)>1;
 function tplCard(t){
-  const s=tplSum(t),names=t.items.map(x=>x.name).slice(0,3).join(', ')+(t.items.length>3?' …':'');
-  return'<div class="card tplc"><button class="tplc-main" data-act="fd-tpledit" data-id="'+esc(t.id)+'"><span class="grow"><b>'+esc(t.name)+'</b><small>'+esc(names)+'</small><small>P '+fmt(s.p,0)+' · K '+fmt(s.c,0)+' · F '+fmt(s.f,0)+' g</small></span><span class="r"><b>'+fmt(s.kcal)+'</b><small>kcal</small></span></button>'+
-    '<div class="row"><button class="btn sm primary grow" data-act="mtpl-use" data-id="'+esc(t.id)+'">Eintragen</button><button class="btn sm" data-act="fd-tpledit" data-id="'+esc(t.id)+'">Bearbeiten</button></div></div>';
+  const s=tplSum(t),por=tplPor(t),names=t.items.map(x=>x.name).slice(0,3).join(', ')+(t.items.length>3?' …':'');
+  return'<div class="card tplc"><button class="tplc-main" data-act="fd-tpledit" data-id="'+esc(t.id)+'"><span class="grow"><b>'+esc(t.name)+'</b>'+(por>1?'<small>🍲 '+por+' Portionen'+(t.cw>0?' · je ca. '+fmt(t.cw/por)+' g':'')+'</small>':'')+'<small>'+esc(names)+'</small><small>P '+fmt(s.p,0)+' · K '+fmt(s.c,0)+' · F '+fmt(s.f,0)+' g'+(por>1?' pro Portion':'')+'</small></span><span class="r"><b>'+fmt(s.kcal)+'</b><small>'+(por>1?'kcal/Portion':'kcal')+'</small></span></button>'+
+    '<div class="row"><button class="btn sm primary grow" data-act="mtpl-use" data-id="'+esc(t.id)+'">'+(por>1?'Portion eintragen':'Eintragen')+'</button><button class="btn sm" data-act="fd-tpledit" data-id="'+esc(t.id)+'">Bearbeiten</button></div></div>';
 }
 function foodTpls(){
-  let h='<h2>Essen</h2>'+foodSeg()+'<button class="btn primary wide" data-act="fd-tplnew">+ Neue Vorlage</button>';
-  if(!state.mealTpls.length)return h+'<div class="card empty-c"><b>Noch keine Vorlagen</b><p class="small muted" style="margin:4px 0 0">Leg Gerichte an, die du oft isst, z. B. dein Standard-Frühstück. Danach trägst du sie mit einem Tipp in die passende Mahlzeit ein.</p></div>';
+  let h='<h2>Essen</h2>'+foodSeg()+'<div class="row"><button class="btn primary grow" data-act="fd-recnew">🍲 Neues Rezept</button><button class="btn grow" data-act="fd-tplnew">📋 Neue Vorlage</button></div>';
+  if(!state.mealTpls.length)return h+'<div class="card empty-c"><b>Noch keine Rezepte</b><p class="small muted" style="margin:4px 0 0">Rezept: Zutaten für den ganzen Topf eintragen, Portionen festlegen, fertig. Danach trägst du einfach 1 oder 1,5 Portionen ein, oder wiegst deinen Teller ab.</p><p class="small muted" style="margin:6px 0 0">Vorlage: Gerichte, die du oft isst, z. B. dein Standard-Frühstück, mit einem Tipp eintragen.</p></div>';
+  const rec=state.mealTpls.filter(isRecipe);
+  if(rec.length)h+='<section><div class="sec-h"><h3>🍲 Rezepte</h3><small>'+rec.length+'</small></div><div class="stack">'+rec.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(tplCard).join('')+'</div></section>';
   mealTypes().concat(['']).forEach(tp=>{
-    const l=state.mealTpls.filter(t=>(t.type||'')===tp);if(!l.length)return;
-    h+='<section><div class="sec-h"><h3>'+(tp?mtIco(tp)+' '+tp:'Für jede Mahlzeit')+'</h3><small>'+l.length+'</small></div><div class="stack">'+l.map(tplCard).join('')+'</div></section>';
+    const l=state.mealTpls.filter(t=>!isRecipe(t)&&(t.type||'')===tp);if(!l.length)return;
+    h+='<section><div class="sec-h"><h3>'+(tp?mtIco(tp)+' Vorlagen '+tp:'Vorlagen für jede Mahlzeit')+'</h3><small>'+l.length+'</small></div><div class="stack">'+l.map(tplCard).join('')+'</div></section>';
   });
   return h;
 }
@@ -531,35 +536,41 @@ function tplScale(it){
 }
 function baseOf(m){if(!(m.g>0))return null;const k=100/m.g;return Object.assign({kcal:Math.round(m.kcal*k),p:r1(m.p*k),c:r1(m.c*k),f:r1(m.f*k)},mscale(m,k))}
 function itemFromMeal(m){const b=baseOf(m);return b?tplItem(b,m.name,m.g):Object.assign({name:m.name,kcal:m.kcal,p:m.p,c:m.c,f:m.f},micro(m))}
+function tplSumTxt(d){if(!d.items.length)return'';const n=clamp(Math.round(num(d.portions))||1,1,40);return tplSumHtml(d)+(n>1?' pro Portion · '+fmt(tplSum(d).kcal*n)+' kcal gesamt':'')}
 function tplSumHtml(d){const s=tplSum(d);return'<b>'+fmt(s.kcal)+' kcal</b> · P '+fmt(s.p,0)+' · K '+fmt(s.c,0)+' · F '+fmt(s.f,0)+' g'}
 function tplEditHtml(d){
   const day=ui.foodDay,ms=dayMeals(day),types=mealTypes().filter(t=>ms.some(m=>m.type===t));
-  let h=hdr(d.id?'Vorlage bearbeiten':'Neue Vorlage')+
-    '<label class="field"><span>Name</span><input class="in l" data-d="name" value="'+esc(d.name)+'" placeholder="z. B. Haferflocken-Frühstück"></label>'+
+  const rec=d.rec||num(d.portions)>1,por=clamp(Math.round(num(d.portions))||1,1,40);
+  let h=hdr(rec?(d.id?'Rezept bearbeiten':'Neues Rezept'):(d.id?'Vorlage bearbeiten':'Neue Vorlage'))+
+    '<label class="field"><span>Name</span><input class="in l" data-d="name" value="'+esc(d.name)+'" placeholder="'+(rec?'z. B. Chili con Carne':'z. B. Haferflocken-Frühstück')+'"></label>'+
     '<div class="label">Gehört zu</div><div class="chips wrap">'+mealTypes().map(tp=>'<button class="chip" data-act="fd-ttype" data-v="'+tp+'" aria-pressed="'+(d.type===tp)+'">'+mtIco(tp)+' '+tp+'</button>').join('')+'<button class="chip" data-act="fd-ttype" data-v="" aria-pressed="'+(!d.type)+'">Jede Mahlzeit</button></div>'+
-    '<div class="row" style="align-items:flex-end"><label class="field grow"><span>Portionen (Rezept)</span><input class="in l" data-d="portions" inputmode="numeric" value="'+esc(d.portions||'1')+'" placeholder="1"></label><small class="muted grow" style="padding-bottom:10px">Bei mehr als 1 trägst du später eine Portion ein, nicht den ganzen Topf.</small></div>'+
-    '<div class="sec-h"><div class="label">Zutaten</div><small id="tplsum">'+(d.items.length?tplSumHtml(d)+(num(d.portions)>1?' pro Portion':''):'')+'</small></div>';
+    '<div class="card recp"><div class="swrow"><div><b>Portionen</b><small class="muted" style="display:block">'+(por>1?'Zutaten für den ganzen Topf, eingetragen wird pro Portion':'1 = normale Vorlage, ab 2 ist es ein Rezept')+'</small></div>'+
+      '<div class="stepper"><button class="btn sm" data-act="fd-tpor" data-v="-1" aria-label="Weniger Portionen">−</button><b id="tpor">'+por+'</b><button class="btn sm" data-act="fd-tpor" data-v="1" aria-label="Mehr Portionen">+</button></div></div>'+
+      (por>1?'<label class="field"><span>Gewicht fertig gekocht in g (optional)</span><input class="in l" inputmode="decimal" data-d="cw" value="'+esc(d.cw||'')+'" placeholder="z. B. 1800"></label><small class="muted">Dann kannst du später deinen Teller abwiegen statt Portionen zu schätzen.</small>':'')+'</div>'+
+    '<div class="sec-h"><div class="label">Zutaten</div><small id="tplsum">'+tplSumTxt(d)+'</small></div>';
   h+=d.items.length?'<div class="card tpli">'+d.items.map((it,i)=>'<div class="meal"><div class="grow"><b>'+esc(it.name)+'</b><small id="ti'+i+'">'+fmt(it.kcal)+' kcal · '+mMac(it)+'</small></div>'+(it.base?'<label class="gin"><input class="in" inputmode="decimal" data-ti="'+i+'" value="'+esc(it.g)+'" aria-label="Menge in Gramm"><span>g</span></label>':'')+'<button class="x" data-act="fd-titem-del" data-i="'+i+'" aria-label="Zutat entfernen">×</button></div>').join('')+'</div>':'<p class="small muted" style="margin:0">Noch keine Zutaten. Füg sie unten hinzu.</p>';
   h+='<div class="g3 addz"><button class="btn sm" data-act="pick-food-open">Datenbank</button><button class="btn sm" data-act="scan-open">Barcode</button><button class="btn sm" data-act="online-open">Online</button></div>';
   if(d.man)h+='<div class="card col manz"><label class="field"><span>Zutat</span><input class="in l" data-d="mn" value="'+esc(d.mn||'')+'" placeholder="z. B. Banane"></label><div class="g4"><label class="field"><span>kcal</span><input class="in l" inputmode="decimal" data-d="mk" value="'+esc(d.mk||'')+'"></label><label class="field"><span>Protein</span><input class="in l" inputmode="decimal" data-d="mp" value="'+esc(d.mp||'')+'"></label><label class="field"><span>Kohlenh.</span><input class="in l" inputmode="decimal" data-d="mc" value="'+esc(d.mc||'')+'"></label><label class="field"><span>Fett</span><input class="in l" inputmode="decimal" data-d="mf" value="'+esc(d.mf||'')+'"></label></div><button class="btn sm primary" data-act="fd-tman-add">Zutat hinzufügen</button></div>';
   else h+='<button class="btn sm ghost" data-act="fd-tman">+ Zutat von Hand eingeben</button>';
   if(types.length)h+='<div class="label">Aus dem Tagebuch übernehmen ('+(day===today()?'heute':dayLabel(day))+')</div><div class="chips wrap">'+types.map(tp=>'<button class="chip" data-act="fd-timport" data-v="'+tp+'">+ '+mtIco(tp)+' '+tp+' ('+ms.filter(m=>m.type===tp).length+')</button>').join('')+'</div>';
-  h+='<div class="row"><button class="btn primary grow" data-act="fd-tplsave">Vorlage speichern</button>'+(d.id?'<button class="btn danger" data-act="fd-tpldel" data-confirm="1">Löschen</button>':'')+'</div>';
+  h+='<div class="row"><button class="btn primary grow" data-act="fd-tplsave">'+(rec?'Rezept speichern':'Vorlage speichern')+'</button>'+(d.id?'<button class="btn danger" data-act="fd-tpldel" data-confirm="1">Löschen</button>':'')+'</div>';
   return h;
 }
 const PORTIONS=[0.5,1,1.5,2,3];
 function tplUseHtml(d){
   const t=state.mealTpls.find(x=>x.id===d.id);if(!t)return hdr('Vorlage')+'<p class="empty">Die Vorlage gibt es nicht mehr.</p>';
-  const n=d.n,s=tplSum(t);
-  return hdr(esc(t.name))+'<p class="small muted" style="margin:0">'+esc(t.items.map(x=>x.name+(x.g?' '+fmt(x.g*n,0)+' g':'')).join(', '))+'</p>'+
+  const n=d.n,s=tplSum(t),por=tplPor(t),pg=t.cw>0?t.cw/por:0;
+  return hdr(esc(t.name))+'<p class="small muted" style="margin:0">'+(por>1?'🍲 Rezept für '+por+' Portionen'+(pg?' · 1 Portion ≈ '+fmt(pg)+' g':''):esc(t.items.map(x=>x.name+(x.g?' '+fmt(x.g*n,0)+' g':'')).join(', ')))+'</p>'+
     '<div class="label">In welche Mahlzeit?</div><div class="chips wrap">'+mealTypes().map(tp=>'<button class="chip" data-act="fd-utype" data-v="'+tp+'" aria-pressed="'+(d.type===tp)+'">'+mtIco(tp)+' '+tp+'</button>').join('')+'</div>'+
-    '<div class="label">Portionen</div><div class="chips">'+PORTIONS.map(p=>'<button class="chip" data-act="fd-un" data-v="'+p+'" aria-pressed="'+(n===p)+'">'+String(p).replace('.',',')+'×</button>').join('')+'</div>'+
-    '<div class="card usesum"><b>'+fmt(s.kcal*n)+' kcal</b><span>'+fmt(s.p*n,0)+' g Protein · '+fmt(s.c*n,0)+' g Kohlenh. · '+fmt(s.f*n,0)+' g Fett</span></div>'+
+    '<div class="label">Portionen</div><div class="row" style="align-items:center"><div class="stepper"><button class="btn sm" data-act="fd-un" data-v="'+Math.max(.25,n-.5)+'" aria-label="Weniger">−</button><b>'+fmt(n,2)+'</b><button class="btn sm" data-act="fd-un" data-v="'+Math.min(20,n+.5)+'" aria-label="Mehr">+</button></div><div class="chips grow">'+PORTIONS.map(p=>'<button class="chip" data-act="fd-un" data-v="'+p+'" aria-pressed="'+(n===p&&!d.g)+'">'+String(p).replace('.',',')+'×</button>').join('')+'</div></div>'+
+    (pg?'<label class="field"><span>Oder abgewogen (g)</span><input class="in l" inputmode="decimal" data-ug="1" value="'+esc(d.g||'')+'" placeholder="z. B. '+fmt(pg)+'"></label>':'')+
+    '<div class="card usesum" id="usesum">'+useSumHtml(s,n)+'</div>'+
     '<button class="btn primary" data-act="fd-ulog">Zu '+d.type+' '+(ui.foodDay===today()?'heute':'am '+dayLabel(ui.foodDay))+' hinzufügen</button>';
 }
+function useSumHtml(s,n){return'<b>'+fmt(s.kcal*n)+' kcal</b><span>'+fmt(s.p*n,0)+' g Protein · '+fmt(s.c*n,0)+' g Kohlenh. · '+fmt(s.f*n,0)+' g Fett</span>'}
 function tplPickHtml(d){
   const l=state.mealTpls.slice().sort((a,b)=>((b.type===d.type)-(a.type===d.type))||a.name.localeCompare(b.name));
-  return hdr('Vorlage für '+d.type)+'<p class="small muted" style="margin:0">Tippen trägt eine Portion ein. Für mehr Portionen die Vorlage im Tab „Vorlagen“ öffnen.</p><div class="card">'+l.map(t=>{const s=tplSum(t);return'<button class="meal lrow" data-act="fd-tpllog" data-id="'+esc(t.id)+'"><span class="grow"><b>'+esc(t.name)+'</b><small>'+(t.type?mtIco(t.type)+' '+t.type+' · ':'')+'P '+fmt(s.p,0)+' g</small></span><span class="r"><b>'+fmt(s.kcal)+'</b><small>kcal</small></span></button>'}).join('')+'</div><button class="btn ghost sm" data-act="fd-tplnew">+ Neue Vorlage</button>';
+  return hdr('Rezept oder Vorlage für '+d.type)+'<p class="small muted" style="margin:0">Vorlagen trägt ein Tipp ein, bei Rezepten wählst du die Portionen.</p><div class="card">'+l.map(t=>{const s=tplSum(t);return'<button class="meal lrow" data-act="fd-tpllog" data-id="'+esc(t.id)+'"><span class="grow"><b>'+esc(t.name)+'</b><small>'+(t.type?mtIco(t.type)+' '+t.type+' · ':'')+'P '+fmt(s.p,0)+' g</small></span><span class="r"><b>'+fmt(s.kcal)+'</b><small>kcal</small></span></button>'}).join('')+'</div><button class="btn ghost sm" data-act="fd-tplnew">+ Neue Vorlage</button>';
 }
 function foodSheet2(s){
   if(s.type==='mtpl')return tplEditHtml(s.draft);
@@ -567,9 +578,9 @@ function foodSheet2(s){
   if(s.type==='mtplpick')return tplPickHtml(s.draft);
   return'';
 }
-function logTpl(t,day,type,n){
+function logTpl(t,day,type,n,gw){
   n=n||1;const ty=type||t.type||guessType(),por=Math.max(1,Math.round(num(t.portions))||1);
-  if(por>1){const S=tplSum(t);state.meals.push({id:uid(),day:day,type:ty,name:t.name+(n!==1?' ('+fmt(n,1)+' Portionen)':''),kcal:Math.round(S.kcal*n),p:r1(S.p*n),c:r1(S.c*n),f:r1(S.f*n)});return}
+  if(por>1){const S=tplSum(t);state.meals.push({id:uid(),day:day,type:ty,name:t.name+(gw>0?' ('+fmt(gw)+' g)':n!==1?' ('+fmt(n,2)+' Portionen)':''),kcal:Math.round(S.kcal*n),p:r1(S.p*n),c:r1(S.c*n),f:r1(S.f*n)});return}
   t.items.forEach(m=>{const k=n;state.meals.push(Object.assign({id:uid(),day:day,type:ty,name:m.name,kcal:Math.round(m.kcal*k),p:r1(m.p*k),c:r1(m.c*k),f:r1(m.f*k)},m.g?{g:r1(m.g*k)}:{},mscale(m,k)))});
 }
 /* Gewähltes Lebensmittel (Datenbank, Barcode, Online) in die offene Vorlage */
@@ -578,7 +589,7 @@ function tplTakeFood(base,name){
   ui.sheet.draft.items.push(tplItem(base,name,100));return true;
 }
 function openTplEdit(t,pre){
-  ui.sheet={type:'mtpl',draft:t?{id:t.id,name:t.name,type:t.type||'',portions:String(t.portions||1),items:JSON.parse(JSON.stringify(t.items))}:Object.assign({id:'',name:'',type:'',items:[]},pre||{})};renderSheets();
+  ui.sheet={type:'mtpl',draft:t?{id:t.id,name:t.name,type:t.type||'',portions:String(t.portions||1),cw:t.cw?String(t.cw):'',items:JSON.parse(JSON.stringify(t.items))}:Object.assign({id:'',name:'',type:'',items:[]},pre||{})};renderSheets();
 }
 function foodAct(act,el){
   switch(act){
@@ -599,27 +610,33 @@ function foodAct(act,el){
       if(!nm){toast('Gib der Zutat einen Namen');return true}if(!k){toast('Trag Kalorien oder Makros ein');return true}
       d.items.push({name:nm,kcal:Math.round(k),p:r1(p),c:r1(c),f:r1(f)});d.mn=d.mk=d.mp=d.mc=d.mf='';d.man=false;renderSheets();return true}
     case'fd-timport':{const d=ui.sheet.draft,l=dayMeals(ui.foodDay).filter(m=>m.type===el.dataset.v);l.forEach(m=>d.items.push(itemFromMeal(m)));if(!d.type)d.type=el.dataset.v;renderSheets();toast(l.length+' Zutaten übernommen');return true}
+    case'fd-recnew':openTplEdit(null,{rec:true,portions:'4'});return true;
+    case'fd-tpor':{const d=ui.sheet.draft;d.portions=String(clamp((Math.round(num(d.portions))||1)+(+el.dataset.v),1,40));renderSheets();return true}
     case'fd-tplsave':{const d=ui.sheet.draft,nm=(d.name||'').trim();
-      if(!nm){toast('Gib der Vorlage einen Namen');return true}if(!d.items.length){toast('Füg mindestens eine Zutat hinzu');return true}
+      if(!nm){toast(d.rec||num(d.portions)>1?'Gib dem Rezept einen Namen':'Gib der Vorlage einen Namen');return true}if(!d.items.length){toast('Füg mindestens eine Zutat hinzu');return true}
       const items=d.items.map(it=>{const o=Object.assign({},it);delete o.base;if(!(o.g>0))delete o.g;return o});
       const t=state.mealTpls.find(x=>x.id===d.id);
       const por=clamp(Math.round(num(d.portions))||1,1,40);
-      if(t){Object.assign(t,{name:nm,type:d.type||'',items:items});if(por>1)t.portions=por;else delete t.portions}else state.mealTpls.push(Object.assign({id:uid(),name:nm,type:d.type||'',items:items},por>1?{portions:por}:{}));
-      save();ui.sheet=null;render();toast(t?'Vorlage gespeichert':'Vorlage „'+nm+'“ angelegt');return true}
+      const cw=por>1?Math.round(num(d.cw))||0:0;
+      if(t){Object.assign(t,{name:nm,type:d.type||'',items:items});if(por>1)t.portions=por;else delete t.portions;if(cw>0)t.cw=cw;else delete t.cw}else state.mealTpls.push(Object.assign({id:uid(),name:nm,type:d.type||'',items:items},por>1?{portions:por}:{},cw>0?{cw:cw}:{}));
+      save();ui.sheet=null;ui.foodTab='vorlagen';render();toast(por>1?(t?'Rezept gespeichert':'Rezept „'+nm+'“ angelegt'):(t?'Vorlage gespeichert':'Vorlage „'+nm+'“ angelegt'));return true}
     case'fd-tpldel':state.mealTpls=state.mealTpls.filter(x=>x.id!==ui.sheet.draft.id);save();ui.sheet=null;render();toast('Vorlage gelöscht');return true;
     case'fd-tplpick':ui.sheet={type:'mtplpick',draft:{type:el.dataset.type}};renderSheets();return true;
-    case'fd-tpllog':{const t=state.mealTpls.find(x=>x.id===el.dataset.id),tp=ui.sheet&&ui.sheet.draft.type;if(!t)return true;logTpl(t,ui.foodDay,tp,1);save();ui.sheet=null;render();toast('„'+t.name+'“ zu '+tp+' hinzugefügt');return true}
+    case'fd-tpllog':{const t=state.mealTpls.find(x=>x.id===el.dataset.id),tp=ui.sheet&&ui.sheet.draft.type;if(!t)return true;
+      if(isRecipe(t)){ui.sheet={type:'mtpluse',draft:{id:t.id,type:tp||t.type||guessType(),n:1,back:'pick'}};renderSheets();return true}logTpl(t,ui.foodDay,tp,1);save();ui.sheet=null;render();toast('„'+t.name+'“ zu '+tp+' hinzugefügt');return true}
     case'fd-utype':ui.sheet.draft.type=el.dataset.v;renderSheets();return true;
-    case'fd-un':ui.sheet.draft.n=+el.dataset.v;renderSheets();return true;
-    case'fd-ulog':{const d=ui.sheet.draft,t=state.mealTpls.find(x=>x.id===d.id);if(!t)return true;logTpl(t,ui.foodDay,d.type,d.n);save();ui.sheet=null;ui.foodTab='essen';render();toast('„'+t.name+'“ zu '+d.type+' hinzugefügt');return true}
+    case'fd-un':ui.sheet.draft.n=+el.dataset.v;ui.sheet.draft.g='';renderSheets();return true;
+    case'fd-ulog':{const d=ui.sheet.draft,t=state.mealTpls.find(x=>x.id===d.id);if(!t)return true;if(!(d.n>0)){toast('Trag eine Menge ein');return true}logTpl(t,ui.foodDay,d.type,d.n,num(d.g)>0?num(d.g):0);save();ui.sheet=null;ui.foodTab='essen';render();toast('„'+t.name+'“ zu '+d.type+' hinzugefügt');return true}
   }
   return false;
 }
 /* Mengen in der Vorlage live ändern */
 function tplInput(t){
+  if(t.dataset.ug!=null&&ui.sheet&&ui.sheet.type==='mtpluse'){const d=ui.sheet.draft,tp=state.mealTpls.find(x=>x.id===d.id);if(!tp||!(tp.cw>0))return true;
+    const g=num(t.value);d.g=t.value;d.n=g>0?g/(tp.cw/tplPor(tp)):1;const e=$('#usesum');if(e)e.innerHTML=useSumHtml(tplSum(tp),d.n);return true}
   if(t.dataset.ti==null||!ui.sheet||ui.sheet.type!=='mtpl')return false;
   const d=ui.sheet.draft,i=+t.dataset.ti,it=d.items[i];if(!it)return true;
-  const g=num(t.value);if(g>0){it.g=g;tplScale(it);const e=$('#ti'+i);if(e)e.textContent=fmt(it.kcal)+' kcal · '+mMac(it);const s=$('#tplsum');if(s)s.innerHTML=tplSumHtml(d)}
+  const g=num(t.value);if(g>0){it.g=g;tplScale(it);const e=$('#ti'+i);if(e)e.textContent=fmt(it.kcal)+' kcal · '+mMac(it);const s=$('#tplsum');if(s)s.innerHTML=tplSumTxt(d)}
   return true;
 }
 
