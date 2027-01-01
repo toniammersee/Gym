@@ -210,15 +210,6 @@ function leftHtml(){
 }
 
 /* Muskelkater-Daten (state.sore) bleiben gespeichert, werden aber nicht mehr angezeigt */
-/* ---------- Belohnungen und Duelle ---------- */
-function rewardsSection(){
-  const lv=xpInfo().lv,list=[];
-  ACCENTS.forEach(a=>{if((a[3]||1)>1)list.push([a[3],'Akzentfarbe '+a[1]])});
-  LEVELS.forEach(l=>{if(l[0]>1)list.push([l[0],'Titel „'+l[1]+'“'])});
-  list.sort((a,b)=>a[0]-b[0]);
-  const nxt=list.find(x=>x[0]>lv);
-  return'<section><div class="sec-h"><h3>Belohnungen</h3><small>'+(nxt?'als Nächstes bei Level '+nxt[0]:'alles freigeschaltet')+'</small></div><div class="card">'+list.map(x=>'<div class="meal"><div class="grow"><b>'+esc(x[1])+'</b></div><div class="r"><b>'+(lv>=x[0]?'✓':'Level '+x[0])+'</b></div></div>').join('')+'</div><p class="small muted" style="margin:0">Neue Farben wählst du in den Einstellungen unter Aussehen.</p></section>';
-}
 function duelSection(){
   const ds=(state.duels||[]).slice(-3).reverse();if(!ds.length)return'';
   const my=xpInfo().total,t=today();
@@ -594,7 +585,6 @@ const OLD_FOODS=new Set(FOODS.map(x=>x[0]));
 const FPOP=['Hähnchenbrust','Reis gekocht','Haferflocken','Ei','Skyr','Magerquark','Banane','Apfel','Whey Protein','Nudeln gekocht','Kartoffeln','Brokkoli','Vollkornbrot','Brötchen','Lachs','Thunfisch (Dose, im Saft)','Rinderhack mager (5 %)','Milch 1,5 %','Hüttenkäse','Erdnussbutter','Mandeln','Griechischer Joghurt (10 %)','Proteinriegel','Döner','Pizza Margherita'];
 const PL_EN={'Stück':'piece','Scheibe':'slice','Scheiben':'slices','Becher':'cup','Glas':'glass','Tasse':'cup','Portion':'serving','Handvoll':'handful','EL':'tbsp','TL':'tsp','Schale':'bowl','Dose':'can','Dose klein':'small can','Flasche':'bottle','Filet':'fillet','Steak':'steak','Kugel':'ball','Kugeln':'scoops','Riegel':'bar','Scoop':'scoop','Zehe':'clove','Teller':'plate','Box':'box','Bowl':'bowl','Pizza':'pizza','Eier':'eggs','Stücke':'pieces','Packung':'pack'};
 const fName=it=>LANG==='en'&&it.en?it.en:it.name;
-const fInfo=it=>(LANG==='en'?fmt(it.kcal)+' kcal per 100 g':fmt(it.kcal)+' kcal je 100 g')+(it.pl&&it.pl!=='100 g'?' · '+fPl(it.pl)+' = '+fmt(it.pg)+' g':'');
 const fAdd=pl=>LANG==='en'?'Add '+fPl(pl):fPl(pl)+' hinzufügen';
 const fPl=pl=>{if(LANG!=='en')return pl;const m=/^([\d½]+)\s+(.+)$/.exec(pl||'');if(!m||!PL_EN[m[2]])return pl;let w=PL_EN[m[2]];if(+m[1]>1&&!/s$|tbsp|tsp/.test(w))w=/(ss|x|ch)$/.test(w)?w+'es':w+'s';return m[1]+' '+w};
 function fLev1(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1}
@@ -635,12 +625,10 @@ function fdLive(d){
 }
 function fdTypes(d){return'<div class="chips mtypes scrollx">'+mealTypes().map(t=>'<button class="chip sm" data-act="fd-mtype" data-v="'+t+'" aria-pressed="'+(t===d.type)+'"><span>'+mtIco(t)+'</span> '+t+'</button>').join('')+'</div>'}
 function fdRow(it,i,src){
-  const fav=fFavs().includes(it.name);
-  return'<div class="fdr"><button class="fdr-m" data-act="fd-pick" data-s="'+src+'" data-i="'+i+'"><span class="fdi">'+it.ico+'</span><span class="grow" data-notr><b>'+esc(fName(it))+'</b><small>'+esc(fInfo(it))+'</small></span></button>'+
-    '<button class="x star'+(fav?' on':'')+'" data-act="fd-fav" data-n="'+esc(it.name)+'" aria-pressed="'+fav+'" aria-label="Favorit">'+(fav?'★':'☆')+'</button>'+
+  const fav=fFavs().includes(it.name),g=it.pg||100,k=g/100;
+  return'<div class="fdr"><button class="fdr-m" data-act="fd-pick" data-s="'+src+'" data-i="'+i+'"><span class="fdi">'+it.ico+'</span><span class="grow" data-notr><b>'+esc(fName(it))+(fav?' <em class="fstar">★</em>':'')+'</b><small>'+esc(it.pl&&it.pl!=='100 g'?fPl(it.pl)+' · '+fmt(g)+' g':'100 g')+' · <span class="fpg">'+fmt(it.p*k,1)+' g Protein</span></small></span><span class="fdk"><b>'+fmt(it.kcal*k)+'</b><small>kcal</small></span></button>'+
     '<button class="fdr-add" data-act="fd-quick" data-s="'+src+'" data-i="'+i+'" data-notr aria-label="'+esc(fAdd(it.pl))+'">+</button></div>';
 }
-/* Liste je nach Suche/Kategorie; merkt sich die angezeigten Einträge für data-i */
 function fdList(d){
   const q=fnorm(d.q);ui.fdl=[];let h='';
   const put=(arr,src)=>arr.map(it=>{ui.fdl.push(it);return fdRow(it,ui.fdl.length-1,src)}).join('');
@@ -663,23 +651,64 @@ function fdList(d){
     h+='<button class="btn sm ghost" data-act="fd-own">✏️ „'+esc(d.q.trim())+'“ selbst eintragen</button>';
     return h;
   }
-  const c=d.cat||(fRecent().length?'recent':'pop');
+  let c=d.cat||(fRecent().length?'recent':'fav');
+  if(c==='all'){const n={};FDB.forEach(x=>n[x.cat]=(n[x.cat]||0)+1);return'<div class="label">Kategorien</div><div class="card fdl">'+[['pop','🔥','Beliebt']].concat(FCAT).map(t=>'<button class="fdcat" data-act="fd-cat" data-v="'+t[0]+'"><span class="fdi">'+t[1]+'</span><b class="grow">'+t[2]+'</b><small>'+(t[0]==='pop'?FPOP.length:n[t[0]]||0)+'</small><i aria-hidden="true">›</i></button>').join('')+'</div>'}
+  if(FCAT.some(x=>x[0]===c)||c==='pop')h+='<button class="link small fdcb" data-act="fd-cat" data-v="all">‹ Alle Kategorien</button>';
   if(c==='pop'){const r=FPOP.map(n=>FDB.find(x=>x.name===n)).filter(Boolean);h+='<div class="card fdl">'+put(r,'l')+'</div>'}
   else if(c==='recent'){const r=fRecent();h+=r.length?'<div class="card fdl">'+r.map(m=>{ui.fdl.push(m);const i=ui.fdl.length-1,ic=(fFind(m.name)||{}).ico||'🍽️';
-      return'<div class="fdr"><button class="fdr-m" data-act="fd-pick" data-s="r" data-i="'+i+'"><span class="fdi">'+ic+'</span><span class="grow"><b data-notr>'+esc(m.name)+'</b><small>'+(m.g?fmt(m.g)+' g · ':'')+fmt(m.kcal)+' kcal · '+fmt(m.p,1)+' g Protein</small></span></button><button class="fdr-add" data-act="fd-quick" data-s="r" data-i="'+i+'" aria-label="Nochmal hinzufügen">+</button></div>'}).join('')+'</div>':'<p class="empty">Noch nichts gegessen.</p>'}
-  else if(c==='fav'){const f=fFavs(),r=fAll().filter(x=>f.includes(x.name));h+=r.length?'<div class="card fdl">'+put(r,'l')+'</div>':'<p class="empty">Tippe auf ☆ bei einem Lebensmittel, dann steht es hier.</p>'}
+      return'<div class="fdr"><button class="fdr-m" data-act="fd-pick" data-s="r" data-i="'+i+'"><span class="fdi">'+ic+'</span><span class="grow"><b data-notr>'+esc(m.name)+(fFavs().includes(m.name)?' <em class="fstar">★</em>':'')+'</b><small>'+(m.g?fmt(m.g)+' g · ':'')+'<span class="fpg">'+fmt(m.p,1)+' g Protein</span></small></span><span class="fdk"><b>'+fmt(m.kcal)+'</b><small>kcal</small></span></button><button class="fdr-add" data-act="fd-quick" data-s="r" data-i="'+i+'" aria-label="Nochmal hinzufügen">+</button></div>'}).join('')+'</div>':'<p class="empty">Noch nichts gegessen.</p>'}
+  else if(c==='fav'){const f=fFavs(),r=fAll().filter(x=>f.includes(x.name));h+=r.length?'<div class="card fdl">'+put(r,'l')+'</div>':'<p class="empty">Öffne ein Lebensmittel und tippe auf ☆, dann steht es hier.</p>'}
   else if(c==='mine'){const r=myFoods();h+=(r.length?'<div class="card fdl">'+put(r,'l')+'</div>':'<p class="empty">Noch keine eigenen Lebensmittel. Lege eins über „Selbst eintragen“ an und setze den Haken „merken“.</p>')}
   else if(c){const r=FDB.filter(x=>x.cat===c);h+='<div class="card fdl">'+put(r,'l')+'</div>'}
   return h;
 }
+/* 2.17: Kopf mit Mahlzeit-Auswahl, KI-Leiste, Reiter Zuletzt/Favoriten/Meine/Alle */
+function fdHead(d,title,back){
+  return'<div class="fdh">'+(back?'<button class="x fdh-b" data-act="'+back+'" aria-label="Zurück">‹</button>':'')+(title?'<h3 class="grow">'+title+'</h3>':'<button class="fdh-t grow" data-act="fd-mdd" aria-expanded="'+!!d.mdd+'"><span aria-hidden="true">'+mtIco(d.type)+'</span> '+esc(d.type)+' <i aria-hidden="true">'+(d.mdd?'▴':'▾')+'</i></button>')+'<button class="x" data-act="close-sheet" aria-label="Schließen">×</button></div>'+
+    (d.mdd&&!title?'<div class="fdmdd">'+mealTypes().map(t=>'<button data-act="fd-mtype" data-v="'+esc(t)+'" aria-pressed="'+(t===d.type)+'"><span>'+mtIco(t)+'</span> '+esc(t)+(t===d.type?' <i>✓</i>':'')+'</button>').join('')+'</div>':'');
+}
 function fdBrowse(d){
-  const c=d.cat||(fRecent().length?'recent':'pop');
-  const tabs=[['recent','🕘','Zuletzt'],['pop','🔥','Beliebt'],['fav','★','Favoriten'],['mine','⭐','Meine']].concat(FCAT);
-  return hdr('Zu '+d.type+' hinzufügen')+fdTypes(d)+
-    '<div class="fds"><span aria-hidden="true">🔍</span><input class="grow" id="fdq" type="search" data-d="q" autocomplete="off" placeholder="Suchen, z. B. Banane, Skyr, Döner" value="'+esc(d.q||'')+'" aria-label="Lebensmittel suchen"><button class="fds-b" data-act="fd-ai" aria-label="Foto erkennen">📷</button><button class="fds-b" data-act="scan-open" aria-label="Barcode scannen">▥</button></div>'+
-    ('<div class="fdcats scrollx"'+(d.q?' hidden':'')+'>'+tabs.map(t=>'<button class="fdc" data-act="fd-cat" data-v="'+t[0]+'" aria-pressed="'+(c===t[0])+'"><span>'+t[1]+'</span>'+t[2]+'</button>').join('')+'</div>')+
+  let c=d.cat||(fRecent().length?'recent':'fav');if(c==='pop')c='all';
+  const T=[['recent','Zuletzt'],['fav','Favoriten'],['mine','Meine'],['all','Alle']],inAll=c==='all'||FCAT.some(x=>x[0]===c);
+  return fdHead(d)+
+    '<div class="fds"><span aria-hidden="true">🔍</span><input class="grow" id="fdq" type="search" data-d="q" autocomplete="off" placeholder="Suchen …" value="'+esc(d.q||'')+'" aria-label="Lebensmittel suchen"><button class="fds-b" data-act="fd-ai" aria-label="Foto erkennen">📷</button><button class="fds-b" data-act="scan-open" aria-label="Barcode scannen">▥</button></div>'+
+    '<button class="fdai"'+(d.q?' hidden':'')+' data-act="fd-desc"><span class="fdai-i" aria-hidden="true">✨</span><span class="grow"><b>Beschreib, was du gegessen hast</b><small>Tippen oder sprechen, die KI rechnet</small></span><i aria-hidden="true">›</i></button>'+
+    '<div class="fdtabs"'+(d.q?' hidden':'')+'>'+T.map(t=>'<button data-act="fd-cat" data-v="'+t[0]+'" aria-pressed="'+(t[0]==='all'?inAll:c===t[0])+'">'+t[1]+'</button>').join('')+'</div>'+
     '<div id="fdlist">'+fdList(d)+'</div>'+
     ('<div class="row fdfoot"'+(d.q?' hidden':'')+'><button class="btn sm grow" data-act="fd-own">✏️ Selbst eintragen</button><button class="btn sm grow" data-act="fd-tplpick" data-type="'+esc(d.type)+'">📋 Vorlage</button></div>');
+}
+const DESC_EX=['2 Eier und eine Scheibe Toast','Döner mit allem','Große Portion Spaghetti Bolognese','Skyr mit Beeren und Haferflocken'];
+function fdDescSheet(d){
+  const sr=window.SpeechRecognition||window.webkitSpeechRecognition,left=ui.aiLeft!=null?ui.aiLeft:null;
+  return fdHead(d,'✨ Beschreiben','fd-back')+
+    '<div class="fddq">'+(hamOn()?'<span class="fddq-h">'+hamSvg(hamStage(xpInfo().lv),'happy','',hamOpts())+'</span>':'')+'<p>Erzähl mir, was du gegessen hast. So genau wie du magst, Mengen helfen.</p></div>'+
+    '<div class="fddt"><textarea id="fddesc" data-d="desc" rows="4" maxlength="500" placeholder="z. B. 2 Rühreier, eine Scheibe Vollkorntoast mit Butter und ein großer Cappuccino" aria-label="Was hast du gegessen?">'+esc(d.desc||'')+'</textarea>'+
+    '<div class="fddt-b"><button class="fds-b" data-act="fd-ai" aria-label="Foto">📷</button>'+(sr?'<button class="fds-b mic'+(ui.micOn?' on':'')+'" data-act="fd-mic" aria-label="Sprechen">🎙️</button>':'')+'</div></div>'+
+    '<div class="chips wrap">'+DESC_EX.map(x=>'<button class="chip sm" data-act="fd-dex" data-v="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div>'+
+    '<button class="btn primary wide" data-act="fd-dgo">✨ Ausrechnen</button>'+
+    '<p class="small muted" style="text-align:center;margin:0">Zählt als 1 KI-Anfrage'+(left!=null?' · noch '+left+' heute':'')+'</p>';
+}
+function fdMic(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
+  if(ui.mic){try{ui.mic.stop()}catch(e){}return}
+  const r=new SR();r.lang=LANG==='en'?'en-US':'de-DE';r.interimResults=true;r.continuous=false;ui.mic=r;ui.micOn=true;renderSheets();
+  const d=ui.sheet&&ui.sheet.draft,base=(d&&d.desc?d.desc.trim()+' ':'');
+  r.onresult=e=>{const t=[...e.results].map(x=>x[0].transcript).join('');if(d){d.desc=base+t;const a=$('#fddesc');if(a)a.value=d.desc}};
+  r.onend=r.onerror=()=>{ui.mic=null;ui.micOn=false;if(ui.sheet&&ui.sheet.draft===d)renderSheets()};
+  try{r.start()}catch(e){ui.mic=null;ui.micOn=false;renderSheets()}
+}
+async function fdDescGo(d){
+  const q=(d.desc||'').trim();if(q.length<3){toast('Schreib kurz, was du gegessen hast');return}
+  if(aiNeedLogin())return;
+  d.v='ai';d.ai={src:'desc',text:q,loading:true,items:[]};delete d.photoUrl;delete d.photoBlob;renderSheets();
+  try{const o=await aiCall('describe',{q:q});
+    d.ai.items=(o.items||[]).filter(x=>x&&x.name&&x.grams>0).slice(0,10).map(x=>{
+      const F=fFind(x.name),base=F?fBase(F):{kcal:Math.max(0,Math.round(x.kcal100)),p:r1(Math.max(0,x.protein100)),c:r1(Math.max(0,x.carbs100)),f:r1(Math.max(0,x.fat100))};
+      let ico=F?F.ico:'🍽️';if(!F){const n=fnorm(x.name);let bs=0;FDB.forEach(it=>{const v=fScore(it.keys,n);if(v>bs){bs=v;ico=v>=70?it.ico:ico}})}
+      return{name:F?F.name:String(x.name).slice(0,60),ico:ico,g:String(Math.round(x.grams)),amt:String(x.amount||'').slice(0,40),guess:!!x.guess,base:base,on:true}});
+    if(!d.ai.items.length)d.ai.err='Daraus konnte ich kein Essen erkennen. Beschreib es etwas genauer.';
+  }catch(e){d.ai.err=aiErrTxt(e)}
+  d.ai.loading=false;if(ui.sheet&&ui.sheet.draft===d)renderSheets();
 }
 function fdPortions(it){
   const out=[],m=/^1\s+(.+)$/.exec(it.pl||'');
@@ -693,7 +722,7 @@ function fdPortions(it){
 function fdItem(d){
   const it=d.it,g=num(d.g);
   return hdr(d.id?'Eintrag bearbeiten':'Zu '+d.type+' hinzufügen')+fdTypes(d)+
-    '<div class="fdhead"><span class="fdi big">'+(it.ico||'🍽️')+'</span><div class="grow"><b data-notr>'+esc(fName(it))+'</b><small>je 100 g: '+fmt(it.base.kcal)+' kcal · P '+fmt(it.base.p,1)+' · K '+fmt(it.base.c,1)+' · F '+fmt(it.base.f,1)+(it.src?' · '+esc(it.src):'')+'</small></div>'+(d.id?'':'<button class="btn sm ghost" data-act="fd-back">Ändern</button>')+'</div>'+
+    '<div class="fdhead"><span class="fdi big">'+(it.ico||'🍽️')+'</span><div class="grow"><b data-notr>'+esc(fName(it))+'</b><small>je 100 g: '+fmt(it.base.kcal)+' kcal · P '+fmt(it.base.p,1)+' · K '+fmt(it.base.c,1)+' · F '+fmt(it.base.f,1)+(it.src?' · '+esc(it.src):'')+'</small></div>'+(fFind(it.name)?'<button class="x star'+(fFavs().includes(it.name)?' on':'')+'" data-act="fd-fav" data-n="'+esc(it.name)+'" aria-pressed="'+fFavs().includes(it.name)+'" aria-label="Favorit">'+(fFavs().includes(it.name)?'★':'☆')+'</button>':'')+(d.id?'':'<button class="btn sm ghost" data-act="fd-back">Ändern</button>')+'</div>'+
     '<div class="label">Wie viel?</div><div class="chips wrap">'+fdPortions(it).map(p=>'<button class="chip" data-act="fd-por" data-g="'+p[1]+'" aria-pressed="'+(Math.abs(g-p[1])<0.01)+'" data-notr>'+esc(fPl(p[0]))+(p[0]!=='100 g'?' <small>'+fmt(p[1])+' g</small>':'')+'</button>').join('')+'</div>'+
     '<div class="fdg"><button class="btn sm" data-act="fd-gstep" data-v="-10" aria-label="10 g weniger">−</button><label class="fdunit"><input class="in l" id="fdg" inputmode="decimal" data-d="g" value="'+esc(d.g)+'" aria-label="Menge in Gramm"><span>g</span></label><button class="btn sm" data-act="fd-gstep" data-v="10" aria-label="10 g mehr">+</button></div>'+
     '<div id="fdlive" class="fdlive">'+fdLive(d)+'</div>'+fdPhoto(d)+
@@ -715,7 +744,7 @@ function fdOwn(d){
     '<div id="fdlive" class="fdlive">'+fdLive(d)+'</div>'+fdPhoto(d)+
     (d.id?'<div class="row"><button class="btn primary grow" data-act="meal-save">Speichern</button><button class="btn danger" data-act="food-del" data-id="'+esc(d.id)+'">Löschen</button></div>':'<div class="row"><button class="btn ghost" data-act="fd-back">‹ Zurück</button><button class="btn primary grow" data-act="meal-save">Hinzufügen</button></div>');
 }
-function fdSheet(d){return d.v==='item'?fdItem(d):d.v==='own'?fdOwn(d):d.v==='ai'?fdAiSheet(d):fdBrowse(d)}
+function fdSheet(d){return d.v==='item'?fdItem(d):d.v==='own'?fdOwn(d):d.v==='ai'?fdAiSheet(d):d.v==='desc'?fdDescSheet(d):fdBrowse(d)}
 function fdSel(d,it,g){d.v='item';d.it={ico:it.ico||'🍽️',name:it.name,en:it.en,base:it.base||fBase(it),pg:it.pg||100,pl:it.pl||'100 g',src:it.src};d.name=it.name;d.g=String(g!=null?g:(it.pg||100));d.saveFood=!!it.save}
 function fdAddNow(it,g,type){
   const b=it.base||fBase(it),k=g/100,ml={id:uid(),day:ui.foodDay,type:type,name:it.name,kcal:Math.round(b.kcal*k),p:r1(b.p*k),c:r1(b.c*k),f:r1(b.f*k),g:g};
@@ -752,7 +781,7 @@ function fdAct(act,el){
   const d=ui.sheet&&ui.sheet.type==='meal'&&ui.sheet.draft;
   switch(act){
     case'fd-cat':if(d){d.cat=el.dataset.v;renderSheets();const b=document.querySelector('.fdc[aria-pressed="true"]');if(b&&b.scrollIntoView)b.scrollIntoView({inline:'center',block:'nearest'})}return true;
-    case'fd-fav':{const f=fFavs(),n=el.dataset.n,i=f.indexOf(n);if(i>=0)f.splice(i,1);else f.push(n);save();if(d)fdListPaint();return true}
+    case'fd-fav':{const f=fFavs(),n=el.dataset.n,i=f.indexOf(n);if(i>=0)f.splice(i,1);else f.push(n);save();if(d&&d.v==='item')renderSheets();else if(d)fdListPaint();return true}
     case'fd-pick':{if(!d)return true;const it=ui.fdl[+el.dataset.i];if(!it)return true;
       if(el.dataset.s==='r'){const b=baseOf(it);if(b){fdSel(d,Object.assign({},fFind(it.name)||{},{name:it.name,base:b}),it.g)}else{Object.assign(d,{v:'own',mode:'por',name:it.name,p:String(it.p),c:String(it.c),f:String(it.f),kcal:String(it.kcal)})}}
       else fdSel(d,it);renderSheets();return true}
@@ -760,6 +789,11 @@ function fdAct(act,el){
       if(el.dataset.s==='r'){ml=Object.assign({},it,{id:uid(),day:ui.foodDay,type:d.type});delete ml.demo;delete ml.ph;state.meals.push(ml)}
       else ml=fdAddNow(it,it.pg||100,d.type);
       save();render();renderSheets();buzz(15);toast('„'+ml.name+'“ zu '+d.type+' hinzugefügt');return true}
+    case'fd-mdd':if(d){d.mdd=!d.mdd;renderSheets()}return true;
+    case'fd-desc':if(d){d.v='desc';d.mdd=false;renderSheets();setTimeout(()=>{const a=$('#fddesc');if(a&&!RM()&&!d.desc)a.focus()},60)}return true;
+    case'fd-dex':if(d){d.desc=el.dataset.v;renderSheets()}return true;
+    case'fd-dgo':if(d){const a=$('#fddesc');if(a)d.desc=a.value;fdDescGo(d)}return true;
+    case'fd-mic':fdMic();return true;
     case'fd-back':if(d){d.v='browse';renderSheets();setTimeout(()=>{const q=$('#fdq');if(q&&!RM())q.focus()},50)}return true;
     case'fd-own':if(d){const n=(d.q||'').trim();Object.assign(d,{v:'own',mode:d.mode||'por',name:d.name&&d.v!=='browse'?d.name:n||''});delete d.it;renderSheets()}return true;
     case'fd-mode':if(d){d.mode=el.dataset.v;renderSheets()}return true;
@@ -838,23 +872,27 @@ async function aiRun(file){
 }
 function aiKcal(x){return Math.round(x.base.kcal*num(x.g)/100)}
 function aiTot(d){const l=d.ai.items.filter(x=>x.on),s=l.reduce((a,x)=>{const k=num(x.g)/100;a.kcal+=x.base.kcal*k;a.p+=x.base.p*k;a.c+=x.base.c*k;a.f+=x.base.f*k;return a},{kcal:0,p:0,c:0,f:0});
-  return'<b>'+fmt(Math.round(s.kcal))+' kcal</b> · P '+fmt(s.p,0)+' g · K '+fmt(s.c,0)+' g · F '+fmt(s.f,0)+' g'}
+  return'<div><b>'+fmt(Math.round(s.kcal))+'</b><small>kcal</small></div><div class="p"><b>'+fmt(s.p,0)+' g</b><small>Protein</small></div><div><b>'+fmt(s.c,0)+' g</b><small>Kohlenh.</small></div><div><b>'+fmt(s.f,0)+' g</b><small>Fett</small></div>'}
 function fdAiSheet(d){
-  const A=d.ai||{};let h=hdr('Foto erkennen')+fdTypes(d)+(d.photoUrl?'<img class="aiimg" src="'+d.photoUrl+'" alt="Dein Foto">':'');
-  if(A.loading)return h+'<div class="aiload"><span class="aispin" aria-hidden="true"></span>Ich schaue mir dein Essen an …</div>';
-  if(A.err)return h+'<p class="empty">'+esc(A.err)+'</p><div class="row"><button class="btn grow" data-act="fd-ai">📷 Neues Foto</button><button class="btn grow" data-act="fd-back">Zur Suche</button></div>';
-  h+='<div class="label">Erkannt – prüf die Mengen</div><div class="card fdl">'+A.items.map((x,i)=>'<div class="fdr ai'+(x.on?'':' off')+'"><button class="aick" data-act="ai-tog" data-i="'+i+'" aria-pressed="'+x.on+'" aria-label="'+esc(x.name)+' übernehmen">'+(x.on?'✓':'')+'</button><span class="fdi">'+x.ico+'</span><span class="grow"><b data-notr>'+esc(x.name)+'</b><small id="aik'+i+'">'+fmt(aiKcal(x))+' kcal</small></span><label class="fdunit sm"><input class="in" inputmode="decimal" data-ai="'+i+'" value="'+esc(x.g)+'" aria-label="Gramm '+esc(x.name)+'"><span>g</span></label></div>').join('')+'</div>'+
-    '<p class="aitot" id="aitot">'+aiTot(d)+'</p><p class="small muted" style="margin:0">Das ist eine Schätzung. Mengen auf dem Foto sind schwer zu sehen, also lieber kurz nachkorrigieren.</p>'+
-    '<div class="row"><button class="btn ghost" data-act="fd-back">‹ Zurück</button><button class="btn primary grow" data-act="ai-save">Hinzufügen</button></div>';
+  const A=d.ai||{},D=A.src==='desc';
+  let h=fdHead(d,D?(A.items&&A.items.length&&!A.loading?A.items.length+' '+(A.items.length===1?'Sache':'Sachen')+' erkannt':'✨ Beschreiben'):'📷 Foto erkennen',D?'fd-desc':'fd-back')+(d.photoUrl&&!D?'<img class="aiimg" src="'+d.photoUrl+'" alt="Dein Foto">':'')+(D?'<p class="fdquote">„'+esc(A.text)+'“</p>':'');
+  if(A.loading)return h+'<div class="aiload"><span class="aispin" aria-hidden="true"></span>'+(D?'Ich rechne das für dich aus …':'Ich schaue mir dein Essen an …')+'</div>';
+  if(A.err)return h+'<p class="empty">'+esc(A.err)+'</p><div class="row">'+(D?'<button class="btn grow" data-act="fd-desc">✏️ Ändern</button>':'<button class="btn grow" data-act="fd-ai">📷 Neues Foto</button>')+'<button class="btn grow" data-act="fd-back">Zur Suche</button></div>';
+  h+='<div class="card fdl">'+A.items.map((x,i)=>'<div class="fdr ai'+(x.on?'':' off')+'"><button class="aick" data-act="ai-tog" data-i="'+i+'" aria-pressed="'+x.on+'" aria-label="'+esc(x.name)+' übernehmen">'+(x.on?'✓':'')+'</button><span class="fdi">'+x.ico+'</span><span class="grow"><b data-notr>'+esc(x.name)+(x.guess?' <em class="fguess">geschätzt</em>':'')+'</b><small>'+(x.amt?esc(x.amt)+' · ':'')+'<span id="aik'+i+'">'+fmt(aiKcal(x))+' kcal</span> · <span class="fpg">'+fmt(x.base.p*num(x.g)/100,1)+' g P</span></small></span>'+
+    '<div class="aistp"><button data-act="ai-step" data-i="'+i+'" data-v="-1" aria-label="Weniger">−</button><label class="fdunit sm"><input class="in" inputmode="decimal" data-ai="'+i+'" value="'+esc(x.g)+'" aria-label="Gramm '+esc(x.name)+'"><span>g</span></label><button data-act="ai-step" data-i="'+i+'" data-v="1" aria-label="Mehr">+</button></div></div>').join('')+'</div>'+
+    '<div class="aitot2" id="aitot">'+aiTot(d)+'</div>'+
+    (D?'':'<p class="small muted" style="margin:0">Das ist eine Schätzung. Mengen auf dem Foto sind schwer zu sehen, also lieber kurz nachkorrigieren.</p>')+
+    '<div class="row"><button class="btn" data-act="'+(D?'fd-desc':'fd-back')+'">'+(D?'Ändern':'‹ Zurück')+'</button><button class="btn primary grow" data-act="ai-save">'+(A.items.filter(x=>x.on).length>1?'Alle '+A.items.filter(x=>x.on).length+' hinzufügen':'Hinzufügen')+'</button></div>';
   return h;
 }
 function aiAct(act,el){
   const d=ui.sheet&&ui.sheet.type==='meal'&&ui.sheet.draft;if(!d||!d.ai)return false;
+  if(act==='ai-step'){const x=d.ai.items[+el.dataset.i];if(x){const g=num(x.g)||0,st=g>=200?25:g>=60?10:5;x.g=String(Math.max(0,Math.round((g+st*+el.dataset.v)/st)*st));renderSheets()}return true}
   if(act==='ai-tog'){const x=d.ai.items[+el.dataset.i];if(x){x.on=!x.on;renderSheets()}return true}
   if(act==='ai-save'){const l=d.ai.items.filter(x=>x.on&&num(x.g)>0);if(!l.length){toast('Wähle mindestens einen Bestandteil');return true}
     const ms=l.map(x=>fdAddNow({name:x.name,base:x.base},num(x.g),d.type));
     if(d.photoBlob){ms[0].ph=1;mealPhotoSave(ms[0].id,ms[0].day,d.photoBlob)}
-    save();ui.sheet=null;render();toast(ms.length+' Bestandteile zu '+d.type+' hinzugefügt');return true}
+    save();ui.sheet=null;render();toast(ms.length===1?ms[0].name+' zu '+d.type+' hinzugefügt':ms.length+' Sachen zu '+d.type+' hinzugefügt');return true}
   return false;
 }
 

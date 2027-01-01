@@ -202,19 +202,29 @@ function spindPaint(){
   const nb=o.querySelector('#spbody'),ck=(ui.cosCat||'banner')+(ui.fxSlot||'');if(nb&&!fresh&&o.dataset.ck===ck)nb.scrollTop=y;o.dataset.ck=ck;
   document.body.classList.add('spind-on');
 }
-function spindOpen(cat){ui.spind=true;ui.cosPrev=null;if(cat)ui.cosCat=cat;spindPaint();try{history.pushState({sp:1},'')}catch(e){}}
+function spindOpen(cat){ui.spind=true;ui.cosPrev=null;ui.cosCat=cat||'';spindPaint();try{history.pushState({sp:1},'')}catch(e){}}
 function spindClose(){if(!ui.spind)return;if(history.state&&history.state.sp){history.back();return}ui.spind=false;ui.cosPrev=null;spindPaint()}
 function lockerSection(){
-  const cat=ui.cosCat||'banner',all=cosAll(),S=cosStat(),V=COSV();
+  const cat=ui.cosCat||'',all=cosAll(),S=cosStat(),V=COSV();
   const n=all.filter(x=>x.ok).length+titleList().filter(t=>t[2]).length-1,N=all.length+titleList().length-1;
   const pv=ui.cosPrev,ov={};if(pv&&pv.cat!=='fx'&&pv.cat!=='accent'&&pv.cat!=='bg')ov[pv.cat]=pv.id;
   const pit=pv&&all.find(x=>x.cat===pv.cat&&x.id===pv.id);
   let slot='';
   if(cat==='fx'){const sl=ui.fxSlot||'fx';slot='<div class="seg" role="group" aria-label="Wann">'+[['fx','Abhaken'],['fxpr','Rekord'],['fxlv','Level-Aufstieg']].map(m=>'<button data-act="fx-slot" data-v="'+m[0]+'" aria-pressed="'+(sl===m[0])+'">'+m[1]+'</button>').join('')+'</div>'}
-  let h='<div class="spfs-top"><div class="spfs-bar"><button class="spfs-x" data-act="spind-close" aria-label="Zurück">‹</button><b>Spind</b><small>'+n+' von '+N+' frei</small></div>'+
+  const cnt=c=>{const L=c==='title'?titleList().slice(1):c==='set'?null:all.filter(x=>x.cat===c);return L?{n:c==='title'?L.filter(t=>t[2]).length:L.filter(x=>x.ok).length,m:L.length}:{n:COSSETS.length,m:COSSETS.length}};
+  const seen=SET().cosSeen||null;
+  if(!ui.cosCat){if(!seen){state.settings.cosSeen={};COSCAT.forEach(c=>state.settings.cosSeen[c[0]]=cnt(c[0]).n);save()}const SN=SET().cosSeen;
+    return'<div class="spfs-top"><div class="spfs-bar"><button class="spfs-x" data-act="spind-close" aria-label="Zurück">‹</button><b>Spind</b><span class="spcnt">'+n+' / '+N+'</span></div></div><div class="spfs-body" id="spbody">'+
+      '<div class="spbig">'+headHtml({mini:true})+'</div><div class="label">Bereiche</div><div class="sptiles">'+COSCAT.map(c=>{const k=cnt(c[0]),nw=c[0]!=='set'&&k.n>(SN[c[0]]||0);
+      return'<button class="sptile" data-act="cos-cat" data-v="'+c[0]+'">'+(nw?'<i class="spnew" aria-label="neu"></i>':'')+'<span aria-hidden="true">'+(COSICO[c[0]]||'✨')+'</span><b>'+c[1]+'</b><small>'+(c[0]==='set'?COSSETS.length+' Sets':k.n+'/'+k.m)+'</small></button>'}).join('')+'</div>'+
+      '<p class="small muted" style="margin:10px 0 0">Neue Teile bekommst du mit Level, Streak, Rekorden und Rängen. Ein Punkt zeigt, wo etwas Neues liegt.</p></div>';}
+  if(seen&&cat!=='set'){const k=cnt(cat).n;if((seen[cat]||0)!==k){seen[cat]=k;save()}}
+  const cn=cnt(cat),cname=(COSCAT.find(c=>c[0]===cat)||[0,''])[1];
+  let h='<div class="spfs-top"><div class="spfs-bar"><button class="spfs-x" data-act="cos-cat" data-v="" aria-label="Zurück">‹</button><b>'+cname+'</b>'+(cat==='set'?'':'<span class="spcnt">'+cn.n+' / '+cn.m+'</span>')+'</div>'+
     '<div class="spv">'+(cat==='ham'?'<div class="hamspv">'+hamSvg(hamStage(xpInfo().lv),'happy','big',Object.assign(hamOpts(),pv&&pv.cat==='ham'?{out:pv.id==='none'||pv.id==='goldfur'?'':pv.id,fur:pv.id==='goldfur'?'golden':(SET().hamFur||'gold')}:{}))+'</div>':headHtml(Object.assign({mini:true},ov)))+(pit&&!pit.ok?'<div class="spv-l"><span>👁 Vorschau: <b>'+esc(pit.name)+'</b></span><small>🔒 '+esc(reqTxt(pit.req))+'</small></div>':'')+
-    '<div class="coscats">'+COSCAT.map(c=>{const L=c[0]==='title'?titleList().slice(1):c[0]==='set'?null:all.filter(x=>x.cat===c[0]),cn=L?(c[0]==='title'?L.filter(t=>t[2]).length:L.filter(x=>x.ok).length)+'/'+L.length:'';
-      return'<button class="coscat" data-act="cos-cat" data-v="'+c[0]+'" aria-pressed="'+(cat===c[0])+'"><span aria-hidden="true">'+(COSICO[c[0]]||'✨')+'</span><b>'+c[1]+'</b>'+(cn?'<small>'+cn+'</small>':'')+'</button>'}).join('')+'</div></div>'+slot+'</div><div class="spfs-body" id="spbody"><p class="cosdesc">'+(COSDESC[cat]||'')+'</p>';
+    '</div>'+slot+'</div>';
+  h+='<div class="spfs-body" id="spbody">'+(cat==='ham'?'<div class="cos-h">Fell</div>'+hamFurChips(SET().hamFur||'gold','sp-fur')+'<button class="btn sm block" data-act="ham-open">Name ändern · '+esc(hamName())+'</button>':'');
+  h+='<p class="cosdesc">'+(COSDESC[cat]||'')+'</p>';
   if(cat==='title'){
     const cur=V.title;
     const TL=titleList(),row=t=>'<button class="meal tsel" data-act="cos-title" data-v="'+esc(t[0])+'"'+(t[2]?'':' disabled')+' aria-pressed="'+(cur===t[0])+'"><div class="grow"><b>'+esc(t[1])+'</b>'+(t[3]?'<small>'+esc(t[3])+'</small>':'')+'</div><span class="r">'+(cur===t[0]?'<span class="pill good">Aktiv</span>':t[2]?'':'🔒')+'</span></button>';
@@ -811,11 +821,24 @@ function exAnim(e,big){
 /* Klicks */
 function motAct(act,el){
   switch(act){
-    case'cos-cat':ui.cosCat=el.dataset.v;ui.cosPrev=null;ui.cosMore=false;render();return true;
+    case'cos-cat':ui.cosCat=el.dataset.v;ui.cosPrev=null;ui.cosMore=false;render();{const b=document.getElementById('spbody');if(b)b.scrollTop=0}return true;
+    case'spind-ham':spindOpen('ham');return true;
+    case'sp-fur':state.settings.hamFur=el.dataset.v;save();render();return true;
     case'me-m':ui.meM=+el.dataset.v;render();return true;
     case'spind-open':spindOpen();return true;
     case'spind-close':spindClose();return true;
-    case'prof-tab':ui.profTab=el.dataset.v;ui.cosPrev=null;render();return true;
+    case'prof-tab':ui.profTab=el.dataset.v;ui.cosPrev=null;render();window.scrollTo(0,0);return true;
+    case'ach-tab':ui.achTab=el.dataset.v;render();return true;
+    case'rk-f':ui.rkF=el.dataset.v;render();return true;
+    case'rk-open':ui.sheet={type:'rkx',draft:{id:el.dataset.id}};renderSheets();return true;
+    case'ach-info':ui.sheet={type:'achinfo',draft:{id:el.dataset.id}};renderSheets();return true;
+    case'prof-peek':ui.sheet={type:'peek'};renderSheets();return true;
+    case'vit-edit':ui.sheet={type:'vit'};renderSheets();return true;
+    case'vit-tog':case'vit-add':{const v=el.dataset.v;let L=(SET().vit||vitItems().map(x=>x.id)).filter(x=>x!==v||act==='vit-add');
+      if(act==='vit-add'||!(SET().vit||vitItems().map(x=>x.id)).includes(v)){L=L.filter(x=>x!==v);L.unshift(v)}
+      state.settings.vit=L.slice(0,3);save();frPublishSoon&&frPublishSoon();if(act==='vit-add'){ui.sheet=null;toast('In der Vitrine')}render();renderSheets();return true}
+    case'rk-goal':{const kg=+el.dataset.kg,id=el.dataset.id;state.targets=state.targets||[];const ex=state.targets.find(t=>t.exId===id);
+      if(ex)ex.kg=kg;else state.targets.push({id:uid(),exId:id,kg:kg,s0:Math.round((stdOf(id)||{e:0}).e*10)/10,created:today()});save();ui.sheet=null;renderSheets();render();toast('Ziel gesetzt: '+fmt(kg,1)+' kg');return true}
     case'fx-slot':ui.fxSlot=el.dataset.v;render();return true;
     case'cos-go':{const c=el.dataset.v;ui.sheet=null;renderSheets();if(location.hash!=='#profile')location.hash='#profile';setTimeout(()=>spindOpen(c),150);return true}
     case'cos-setall':{const st=COSSETS.find(x=>x[0]===el.dataset.v);if(!st)return true;const all=cosAll(),c=Object.assign({},COSV());let k=0;
@@ -973,7 +996,7 @@ function fF(o){const r={};Object.keys(o).forEach(k=>{const v=o[k];r[k]=typeof v=
 function myPub(){
   const x=xpInfo(),wk=weekStart(today()),ws=state.workouts.filter(w=>w.day>=wk);
   const pr=strengthMs().filter(s=>s.best>0).map(s=>s.id+':'+r1(s.best)).join(';');
-  return{n:String(SET().name||'Ohne Namen').slice(0,24),code:SY.fcode||'',lv:x.lv,xp:Math.round(x.total),ps:x.prestige|0,st:x.dstreak.cur,sb:x.dstreak.best,wk:ws.length,wv:Math.round(ws.reduce((a,w)=>a+wkVol(w),0)),wg:state.weeklyGoal||3,pr:pr.slice(0,600),ts:Date.now(),av:(()=>{const a=SET().avatar||'';return a.length<=30000?a:''})(),lh:(()=>{const hp=homePub(),rk=rankPub();return((rk?rk+';':'')+(hp?hp+';':'')+liftHist()).slice(0,1500)})(),cs:(cosEq('frame')+'|'+cosEq('banner')+'|'+String(myTitle()).replace(/\|/g,' ').slice(0,40)+'|'+cosEq('name')+'|'+cosEq('aura')).slice(0,80),lt:(()=>{const w=state.workouts.filter(x=>!x.demo).slice(-1)[0];return w?(w.day+'|'+String(w.name||'Training').replace(/\|/g,' ').slice(0,40)+'|'+Math.round(wkVol(w))).slice(0,80):''})()};
+  return{n:String(SET().name||'Ohne Namen').slice(0,24),code:SY.fcode||'',lv:x.lv,xp:Math.round(x.total),ps:x.prestige|0,st:x.dstreak.cur,sb:x.dstreak.best,wk:ws.length,wv:Math.round(ws.reduce((a,w)=>a+wkVol(w),0)),wg:state.weeklyGoal||3,pr:pr.slice(0,600),ts:Date.now(),av:(()=>{const a=SET().avatar||'';return a.length<=30000?a:''})(),lh:(()=>{const rk=rankPub(),vt=vitPub();return((rk?rk+';':'')+(vt?vt+';':'')+liftHist()).slice(0,1500)})(),cs:(cosEq('frame')+'|'+cosEq('banner')+'|'+String(myTitle()).replace(/\|/g,' ').slice(0,40)+'|'+cosEq('name')+'|'+cosEq('aura')).slice(0,80),lt:(()=>{const w=state.workouts.filter(x=>!x.demo).slice(-1)[0];return w?(w.day+'|'+String(w.name||'Training').replace(/\|/g,' ').slice(0,40)+'|'+Math.round(wkVol(w))).slice(0,80):''})()};
 }
 /* Ränge pro Übung für Freunde: "rk:0.2,1.3" (Index in STD . Rang), vorn in pub.lh */
 function rankPub(){const r=stdRows();return r.length?'rk:'+r.map(x=>STD.findIndex(s=>s[0]===x.name)+'.'+x.lv).join(','):''}
@@ -1065,21 +1088,30 @@ function invCards(){
   return FR.inv.map((i,k)=>'<div class="card invc"><span class="pt-av">'+esc(i.n.slice(0,1).toUpperCase())+'</span><div class="grow"><b>'+esc(i.n)+' lädt dich ein</b><small>'+esc(i.tn||'Training')+' · '+tplParse(i.tpl).length+' Übungen</small></div>'+
     '<button class="btn primary sm" data-act="fr-accept" data-i="'+k+'">Mitmachen</button><button class="x" data-act="fr-decline" data-i="'+k+'" aria-label="Ablehnen">×</button></div>').join('');
 }
-const RKV=[['wk','Woche'],['xp','Level'],['st','Streak']];
+const RKV=[['wv','Volumen'],['wk','Trainings'],['st','Streak'],['xp','Level']];
 const FRAMES_OK=new Set(COS.frame.map(x=>x[0])),BANS_OK=new Set(COS.banner.map(x=>x[0])),NC_OK=new Set(COS.name.map(x=>x[0])),AU_OK=new Set(COS.aura.map(x=>x[0]));
 function frCs(r){const x=String(r.cs||'').split('|');return{f:FRAMES_OK.has(x[0])?x[0]:'none',b:BANS_OK.has(x[1])?x[1]:'none',t:x[2]||'',n:NC_OK.has(x[3])?x[3]:'none',a:AU_OK.has(x[4])?x[4]:'none'}}
 function frAv(r,big){const c=frCs(r),a=r.av&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(r.av)?r.av:'';
   return'<span class="avw au-'+(big?c.a:'none')+'"><span class="av'+(big?' big':'')+' lfr f-'+c.f+'">'+(a?'<img src="'+a+'" alt="">':'<b>'+esc(String(r.n||'?').slice(0,1).toUpperCase())+'</b>')+'</span></span>'}
-function frRows(){
-  const L=FRL(),me=myPub(),k=ui.rkv||'wk';
+function frRank(){
+  const L=FRL(),me=myPub(),k=ui.rkv||'wv',wkNow=weekStart(today());
   const rows=[Object.assign({me:true},me)].concat(L.map(f=>Object.assign({n:f.n},FR.pub[f.u]||{u:f.u,n:f.n,lv:'–',st:0,wk:0,wv:0,wg:3,xp:0})));
-  const wkNow=weekStart(today()),stale=r=>!r.me&&r.ts&&weekStart(ymd(new Date(r.ts)))!==wkNow;
-  const val=r=>k==='wk'?(stale(r)?0:(r.wk||0)*1e9+(r.wv||0)):k==='st'?(r.st||0):(r.xp||0);
-  rows.sort((a,b)=>val(b)-val(a));
-  return rows.map((r,i)=>{const age=r.ts?(Date.now()-r.ts):0,wk=stale(r)?0:r.wk,big=k==='wk'?wk+'/'+r.wg:k==='st'?r.st+' 🔥':'Lv '+r.lv;
-    const sub=k==='wk'?(stale(r)?'diese Woche noch nichts':fmt(r.wv||0)+' kg Volumen'):k==='st'?'Rekord '+(r.sb||0)+' Tage':fmt(r.xp||0)+' Punkte'+(r.ps?' · ★'+r.ps:'');
-    return'<button class="frow'+(r.me?' me':'')+'"'+(r.me?'':' data-act="fr-open" data-u="'+esc(r.u)+'"')+'><span class="rk-n">'+(i+1)+'</span>'+frAv(r)+'<span class="grow"><b>'+esc(r.n)+(r.me?' (du)':'')+'</b><small>'+sub+(!r.me&&age>3*864e5?' · vor '+Math.round(age/864e5)+' Tagen aktiv':'')+'</small></span><span class="rk-v">'+big+'</span></button>';
+  rows.forEach(r=>{r.stale=!r.me&&r.ts&&weekStart(ymd(new Date(r.ts)))!==wkNow});
+  const val=r=>k==='wv'?(r.stale?0:r.wv||0):k==='wk'?(r.stale?0:(r.wk||0)*1e9+(r.wv||0)):k==='st'?(r.st||0):(r.xp||0);
+  rows.sort((a,b)=>val(b)-val(a));return{rows:rows,k:k};
+}
+function frRows(){
+  const R=frRank(),k=R.k;
+  return R.rows.map((r,i)=>{const age=r.ts?(Date.now()-r.ts):0,on=!r.me&&age&&age<15*6e4,wk=r.stale?0:r.wk,wv=r.stale?0:r.wv||0;
+    const big=k==='wv'?fmt(wv/1000,1)+' t':k==='wk'?wk+'/'+r.wg:k==='st'?r.st+' 🔥':'Lv '+r.lv,sm=k==='xp'?fmt(r.xp||0)+' Punkte':k==='st'?'Rekord '+(r.sb||0):'diese Woche';
+    return'<button class="frow'+(r.me?' me':'')+'"'+(r.me?'':' data-act="fr-open" data-u="'+esc(r.u)+'"')+'><span class="rk-n">'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</span>'+frAv(r)+'<span class="grow"><b>'+esc(r.me?'Du':r.n)+(on?' <i class="on-dot"></i>':'')+'</b><small>Lv '+(r.lv||'–')+' · 🔥 '+(r.st||0)+(!r.me&&age>3*864e5?' · vor '+Math.round(age/864e5)+' T.':'')+'</small></span><span class="rk-v"><b>'+big+'</b><small>'+sm+'</small></span></button>';
   }).join('');
+}
+function frDuel(){
+  const R=frRank(),i=R.rows.findIndex(r=>r.me);if(i<1||R.k==='xp')return'';const a=R.rows[i-1],me=R.rows[i];
+  const d=R.k==='wv'?fmt(((a.wv||0)-(me.wv||0))/1000,1)+' t':R.k==='wk'?((a.wk||0)-(me.wk||0))+' Training'+((a.wk||0)-(me.wk||0)===1?'':'s'):((a.st||0)-(me.st||0))+' Tage';
+  const tip=R.k==='st'?'Bleib dran, jeden Tag zählt':R.k==='wk'?'Ein Training mehr und du ziehst gleich':'Ein Beintag holt das rein';
+  return'<div class="hero2 duel"><span class="duel-i">⚔️</span><div class="grow"><b>'+esc(a.n)+' ist '+d+' vor dir</b><small>'+tip+'</small></div><button class="btn primary sm" data-act="fr-open" data-u="'+esc(a.u)+'">Duell</button></div>';
 }
 function frFeed(){
   const t=today(),y=addDays(t,-2),items=[];
@@ -1087,15 +1119,7 @@ function frFeed(){
   if(!items.length)return'';
   items.sort((a,b)=>a.d<b.d?1:-1);
   const when=d=>d===t?'heute':d===addDays(t,-1)?'gestern':'vorgestern';
-  return'<div class="frfeed">'+items.slice(0,3).map(i=>'<div>💪 <b>'+esc(i.n)+'</b> hat '+when(i.d)+' '+esc(i.w)+' trainiert'+(i.v?' · '+fmt(i.v)+' kg':'')+'</div>').join('')+'</div>';
-}
-function friendsSection(){
-  if(!syncOn())return'<section><div class="sec-h"><h3>Freunde</h3></div><div class="card stack"><p class="small" style="margin:0">Mit einem Konto siehst du Level, Streak und Trainings deiner Freunde live und könnt zusammen trainieren.</p><button class="btn primary" data-act="sync-open">Konto einrichten</button></div></section>';
-  const k=ui.rkv||'wk',many=FRL().length>0;
-  return'<section><div class="sec-h"><h3>'+(many?'Rangliste':'Freunde')+'</h3><button class="link" data-act="friends-open">+ Hinzufügen</button></div>'+invCards()+
-    (many?'<div class="seg sm" role="group" aria-label="Rangliste nach">'+RKV.map(v=>'<button data-act="fr-rk" data-v="'+v[0]+'" aria-pressed="'+(k===v[0])+'">'+v[1]+'</button>').join('')+'</div>':'')+
-    '<div class="card frl">'+frRows()+'</div>'+(SET().feed===false?'':frFeed())+
-    (FRL().length?'':'<p class="small muted" style="margin:0">Noch keine Freunde. Tippe auf „Hinzufügen“ und schick deinen Code.</p>')+'</section>';
+  return'<div class="card frfeed2">'+items.slice(0,3).map(i=>'<div class="ff-r"><span class="ff-i">💪</span><div class="grow"><b>'+esc(i.n)+'</b><small>'+esc(i.w)+(i.v?' · '+fmt(i.v/1000,1)+' t':'')+' · '+when(i.d)+'</small></div></div>').join('')+'</div>';
 }
 const FR_URL='https://toniammersee.github.io/Gym/#friend=';
 const frFromQr=t=>{const m=/#friend=([A-HJ-NP-Z2-9]{8})/.exec(String(t||''));return m?m[1]:''};
@@ -1117,10 +1141,9 @@ function friendSheet(d){
     cmpRow('Level',me.lv,f.lv)+cmpRow('Punkte',me.xp,f.xp)+cmpRow('Streak',me.st,f.st,' 🔥')+cmpRow('Längste Streak',me.sb,f.sb)+cmpRow('Trainings diese Woche',me.wk,f.wk)+cmpRow('Volumen diese Woche',me.wv/1000,f.wv/1000,' t',1)+
     STRMS.filter(m=>me.pr[m[0]]||(f.pr||{})[m[0]]).map(m=>cmpRow(m[2],me.pr[m[0]],(f.pr||{})[m[0]],m[3]==='kg'?' kg':' Wdh.',1)).join('')+
     '</tbody></table></div><p class="small muted" style="margin:0">Grün ist jeweils vorne. Bestwerte: schwerstes Gewicht bzw. meiste Wiederholungen.</p>'+
-    rankCmp(f)+
+    vitFriend(f.lh)+rankCmp(f)+
     '<button class="btn primary block" data-act="fr-train" data-u="'+esc(d.u)+'">👥 Zusammen trainieren</button>'+
     '<button class="btn danger block" data-act="fr-del" data-u="'+esc(d.u)+'" data-confirm="1">Aus Freunden entfernen</button>';
-  {const FH=homeParse(f.lh);if(FH)h+='<section><div class="label">Zuhause des Hamsters</div><div class="homewrap">'+homeScene(FH,FH.cards,{n:f.n,lv:f.lv||1})+'</div></section>'}
   {const A=parseHist(liftHist()),B=parseHist(f.lh),ids=STRMS.filter(m=>(A[m[0]]||[]).length||(B[m[0]]||[]).length);
     if(ids.length){const k=ids.some(m=>m[0]===ui.h2h)?ui.h2h:ids[0][0],M=STRMS.find(m=>m[0]===k);
       h+='<section><div class="label">Kopf an Kopf</div><div class="chips wrap">'+ids.map(m=>'<button class="chip sm" data-act="fr-h2h" data-v="'+m[0]+'" aria-pressed="'+(m[0]===k)+'">'+m[2]+'</button>').join('')+'</div>'+
@@ -1403,3 +1426,10 @@ function chatAct(act,el){
   if(act==='aic-clear'){chatSave([]);d.err='';renderSheets();return true}
   return false;
 }
+
+/* 2.17 Vitrine für Freunde: "vt:" + Teile (Symbol~Titel~Zeile~Farbe) mit ^ getrennt */
+const vtClean=x=>String(x||'').replace(/[;,~^:]/g,' ').slice(0,28);
+function vitPub(){try{const V=vitItems();return V.length?'vt:'+V.map(v=>[v.ic,v.t,v.s,v.c].map(vtClean).join('~')).join('^'):''}catch(e){return''}}
+function vitFriend(lh){const seg=String(lh||'').split(';').find(x=>x.slice(0,3)==='vt:');if(!seg)return'';
+  const V=seg.slice(3).split('^').slice(0,3).map(x=>x.split('~')).filter(x=>x.length>=3);if(!V.length)return'';
+  return'<div class="label">Vitrine</div><div class="vit">'+V.map(v=>{const c=/^#[0-9a-fA-F]{6}$/.test(v[3]||'')?v[3]:'#9aa3ad';return'<div class="vit-i" style="--vc:'+c+'"><span>'+esc(v[0])+'</span><b>'+esc(v[1])+'</b><small>'+esc(v[2])+'</small></div>'}).join('')+'</div>';}

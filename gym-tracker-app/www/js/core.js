@@ -314,7 +314,7 @@ function lineChart(pts,o){
   o=o||{};const f=o.fmtV||(v=>fmt(v,1));
   if(pts.length<2)return'<p class="empty">Für einen Verlauf braucht es mindestens zwei Einträge.</p>';
   const W=340,H=o.h||180,L=40,R=14,T=14,B=26;
-  const vs=pts.map(p=>p.v);let r=niceRange(Math.min(...vs),Math.max(...vs));
+  const vs=pts.map(p=>p.v).concat(o.goal?[o.goal.v]:[]);let r=niceRange(Math.min(...vs),Math.max(...vs));
   const lo=r.lo,hi=r.hi,step=r.step,t0=pts[0].t,t1=pts[pts.length-1].t;
   const x=t=>L+(t1===t0?.5:(t-t0)/(t1-t0))*(W-L-R), y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
   let g='';const n=Math.round((hi-lo)/step);
@@ -323,6 +323,7 @@ function lineChart(pts,o){
   const area=d+' L'+x(t1).toFixed(1)+' '+y(lo).toFixed(1)+' L'+x(t0).toFixed(1)+' '+y(lo).toFixed(1)+' Z';
   const dots=pts.length<=30?pts.map((p,i)=>'<circle class="dot'+(i===pts.length-1?' end':'')+'" cx="'+x(p.t).toFixed(1)+'" cy="'+y(p.v).toFixed(1)+'" r="'+(i===pts.length-1?3.5:2.5)+'"/>').join(''):'<circle class="dot end" cx="'+x(t1).toFixed(1)+'" cy="'+y(pts[pts.length-1].v).toFixed(1)+'" r="3.5"/>';
   const dl=t=>{const d=new Date(t);return d.getDate()+'.'+(d.getMonth()+1)+'.'};
+  if(o.goal)g+='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(o.goal.v).toFixed(1)+'" y2="'+y(o.goal.v).toFixed(1)+'"/><text class="gl-t" x="'+(W-R)+'" y="'+(y(o.goal.v)-5).toFixed(1)+'" text-anchor="end">'+esc(o.goal.l)+'</text>';
   return'<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(o.label||'Verlauf')+'">'+g+'<path class="ar" d="'+area+'"/><path class="ln" d="'+d+'"/>'+dots+
     '<text class="ax" x="'+L+'" y="'+(H-8)+'">'+dl(t0)+'</text><text class="ax" x="'+(W-R)+'" y="'+(H-8)+'" text-anchor="end">'+dl(t1)+'</text></svg>';
 }

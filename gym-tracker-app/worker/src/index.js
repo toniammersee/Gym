@@ -86,6 +86,14 @@ const TASKS = {
       'Nutze bekannte offizielle Angaben, wenn du sie kennst, sonst realistische Durchschnittswerte. Ist es kein Essen oder Getränk, gib eine leere Liste zurück.',
     schema: { type: 'object', properties: { items: { type: 'array', items: { type: 'object', properties: { name: { type: 'string' }, kcal100: num, protein100: num, carbs100: num, fat100: num, portionG: num, portion: { type: 'string' } }, required: ['name', 'kcal100', 'protein100', 'carbs100', 'fat100', 'portionG', 'portion'] } } }, required: ['items'] },
   },
+  describe: {
+    text: true, max: 500, items: 10,
+    prompt: b => langLine(b.lang) + 'Du bist Ernährungsberater. Der Nutzer beschreibt, was er gegessen oder getrunken hat: „' + b.q + '“. ' +
+      'Zerlege das in einzelne Lebensmittel oder Gerichte (höchstens 10). Nutze Mengen aus dem Text (z. B. „2 Eier“, „großer Cappuccino“, „300 g Reis“); fehlt eine Menge, nimm eine typische Portion und setze guess auf true. ' +
+      'Gib je Bestandteil einen kurzen, alltäglichen Namen, die Menge in Gramm (Getränke in ml wie Gramm), eine kurze Mengenangabe in Worten (z. B. „2 Eier“, „1 Scheibe“, „groß, 350 ml“) und die Nährwerte je 100 g (kcal, Eiweiß, Kohlenhydrate, Fett). ' +
+      'Nutze bekannte offizielle Angaben für Marken und Fast Food, sonst realistische Durchschnittswerte. Ist es kein Essen oder Getränk, gib eine leere Liste zurück.',
+    schema: { type: 'object', properties: { items: { type: 'array', items: { type: 'object', properties: { name: { type: 'string' }, grams: num, amount: { type: 'string' }, guess: { type: 'boolean' }, kcal100: num, protein100: num, carbs100: num, fat100: num }, required: ['name', 'grams', 'amount', 'kcal100', 'protein100', 'carbs100', 'fat100'] } } }, required: ['items'] },
+  },
   chat: {
     system: b => langLine(b.lang) + 'Du bist ' + String(b.ham || 'Hamsti').slice(0, 20) + ', der Trainings-Hamster in der Fitness-App Upcurve, und ein ehrlicher, direkter Coach für Krafttraining, Ernährung und Erholung. ' +
       'Antworte kurz und praktisch (meist 2 bis 6 Sätze oder eine kurze Liste), mit konkreten Zahlen aus den Daten, wenn sie passen. Sei ehrlich, auch wenn etwas nicht gut läuft, aber freundlich. ' +
@@ -127,11 +135,11 @@ async function runTask(b, env) {
     return { data: JSON.parse(text) };
   }
   if (T.text) {
-    const q = String(b.q || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 120);
+    const q = String(b.q || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, T.max || 120);
     if (q.length < 2) return { bad: 'q' };
     const text = await gemini(env, { contents: [{ role: 'user', parts: [{ text: T.prompt(Object.assign({}, b, { q })) }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: T.schema } });
     const d = JSON.parse(text);
-    d.items = (Array.isArray(d.items) ? d.items : []).slice(0, 3);
+    d.items = (Array.isArray(d.items) ? d.items : []).slice(0, T.items || 3);
     return { data: d };
   }
   const msgs = (Array.isArray(b.messages) ? b.messages : []).slice(-12).filter(m => m && (m.r === 'u' || m.r === 'a') && typeof m.t === 'string' && m.t.trim());
