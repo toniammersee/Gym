@@ -456,6 +456,7 @@ function hamSum(w,prs,skip){
   return'<div class="hamc hamsum"><span class="hamc-h">'+hamSvg(st,n?'thumb':fp?'facepalm':'tired','big')+'</span><div class="hamc-b"><div class="hamb">'+(fp?'<span>'+skip+' Sätze ausgelassen? 🤦 Nächstes Mal ziehen wir alle durch.</span> ':'')+'<span>'+esc(line)+'</span>'+'</div></div></div>';
 }
 function hamAct(act,el){
+  if(act==='ham-yax'){state.settings.yaSeen=today();save();render();return true}
   if((act==='ham-poke'||act==='ham-peek')&&!hamPressed&&hamMood()==='sleep'&&!hamGoldNow()){hamFeel('sleepy',3500,'Hm? … *gähn* … Es ist spät. Ab ins Bett! 😴');buzz(10);return true}
   if(act==='ham-poke'){if(hamPressed){hamPressed=false;return true}if(hamGoldCatch()||hamTap())return true;
     ui.hamI=(ui.hamI||0)+1;const c=document.querySelector('.hamc');if(c){const L=hamLines();c.querySelector('.hamb').textContent=L[ui.hamI%L.length];hamAnim('hop',600)}buzz(10);return true}
@@ -535,7 +536,7 @@ function suppDaySheet(){const t=today(),l=(state.suppLog||{})[t]||[];
   return'<div class="sheet-h"><h3>Supplements heute</h3><button class="x" data-act="close-sheet" aria-label="Schließen">×</button></div><div class="col">'+state.supps.map(x=>{const on=l.includes(x.id);return'<button class="srow2'+(on?' on':'')+'" data-act="supp" data-day="'+t+'" data-id="'+esc(x.id)+'" aria-pressed="'+on+'"><span class="ck">'+(on?'✓':'')+'</span><b class="grow">'+esc(x.name)+'</b><small>'+esc(x.dose||'')+'</small></button>'}).join('')+'<button class="link small" data-act="supps-open">Supplements verwalten ›</button></div>'}
 function vHome(){
   const X=hiState();
-  return hiHead(X)+weekStrip(X)+hiCard(X)+hiHam()+hiRings(X)+hiQuick(X)+(comebackCard()||wkTalkCard()||wrapCard()||hamNameCard()||coachCard())+invCards()+iosHint();
+  return hiHead(X)+weekStrip(X)+hiCard(X)+hiHam()+hiRings(X)+hiQuick(X)+(comebackCard()||wkTalkCard()||wrapCard()||hamNameCard()||coachCard())+yearAgoCard()+invCards()+iosHint();
 }
 function trainSeg(){return'<div class="seg" role="group" aria-label="Bereich">'+[['start','Training'],['verlauf','Verlauf'],['fort','Fortschritt']].map(t=>'<button data-act="train-tab" data-v="'+t[0]+'" aria-pressed="'+((ui.trainTab||'start')===t[0])+'">'+t[1]+'</button>').join('')+'</div>'}
 const noH2=h=>h.replace(/^<h2>[^<]*<\/h2>/,'');
@@ -577,8 +578,9 @@ async function imgDecode(file){
   const url=URL.createObjectURL(file);
   try{return await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=url})}finally{setTimeout(()=>URL.revokeObjectURL(url),5000)}
 }
-const APP_VER='2.20.0';
-const NEWS=[['2.20.0',[['✨','Rezepte mit KI erstellen und Zutaten mit KI suchen'],['🍲','Rezepte und Vorlagen sind jetzt eins']]],
+const APP_VER='2.21.0';
+const NEWS=[['2.21.0',[['🐹','Sticker-Kalender, PR-Party, Vor einem Jahr'],['🍲','Rezepte teilen, Werte pro 100 g, Pläne von Freunden übernehmen']]],
+  ['2.20.0',[['✨','Rezepte mit KI erstellen und Zutaten mit KI suchen'],['🍲','Rezepte und Vorlagen sind jetzt eins']]],
   ['2.19.0',[['🍲','Rezepte: ganzen Topf einmal anlegen, dann Portionen eintragen oder den Teller abwiegen']]],
   ['2.18.0',[['⚡','Schneller: Start und Abhaken von Sätzen deutlich flotter, auch mit viel Verlauf'],['💾','Deine Daten liegen jetzt doppelt sicher im Speicher des Geräts, auch wenn der normale Speicher voll ist'],['🔔','iPhone: Benachrichtigungen für Pause, Trainingstag, Supplements und Hamster (Upcurve zum Home-Bildschirm hinzufügen, Konto nötig)'],['💬','Feedback senden: unter Einstellungen → Hilfe, gern mit Screenshot'],['📷','Mahlzeit-Fotos brauchen viel weniger Platz']]],
   ['2.17.0',[['✨','Alles neu gestaltet: Heute, Essen, Training, Erholung und Profil in einem frischen Look'],['🏋️','Training: eine große Karte für die aktuelle Übung, erledigte Übungen klappen zu, Satz hinzufügen und entfernen, Verlauf als Kalender'],['🗣️','Essen einfach beschreiben: „2 Eier, Toast mit Butter“ und die KI rechnet alles aus'],['😴','Erholung: Check-in in einer Karte mit Schlaf, Gewicht, Energie und Laune, danach dein Körper auf einen Blick'],['🎖️','Ränge pro Übung bei den Erfolgen, mit Rang-Karte und „Als Ziel setzen“. Deine Vitrine zeigt Freunden, worauf du stolz bist'],['⚙️','Einstellungen in 4 Gruppen mit Suche, Ziele mit +/− und Hamster-Empfehlung'],['🎒','Spind mit Bereichen und Punkt für neue Teile. Das Hamster-Zimmer ist weg, Fell und Outfits findest du im Spind']]],
@@ -864,6 +866,26 @@ function heatmap(){
     c+='<i class="hm'+l+'" title="'+dayLabel(d)+(v?': '+fmt(v-1)+' kg':'')+'"></i>'}cols+='<span>'+c+'</span>'}
   return'<section><div class="sec-h"><h3>Dein Trainingsjahr</h3><small>'+n+' Trainingstage</small></div><div class="card hmwrap"><div class="hm" id="hmgrid">'+cols+'</div><div class="hm-leg"><small>wenig</small><i class="hm1"></i><i class="hm2"></i><i class="hm3"></i><small>viel Volumen</small></div></div></section>';
 }
+/* 2.21 Sticker-Kalender: Muskelgruppe mit den meisten Sätzen an dem Tag */
+const STICK=[['🦵','Beine',['Quadrizeps','Beinbeuger','Gesäß','Waden']],['💪','Push',['Brust','Schultern','Trizeps']],['🦍','Pull',['Rücken','Bizeps','Unterarme']],['🔥','Bauch',['Bauch']]];
+function dayStk(ws){const n={},cardio=ws.some(w=>w.exercises.some(e=>isTimed(e.exId)));
+  ws.forEach(w=>w.exercises.forEach(e=>{if(isTimed(e.exId))return;const m=exById(e.exId).muscle,g=STICK.find(s=>s[2].includes(m));if(g)n[g[1]]=(n[g[1]]||0)+e.sets.length}));
+  const top=Object.entries(n).sort((a,b)=>b[1]-a[1])[0];if(!top)return cardio?['🏃','Cardio']:['⭐','Ganzkörper'];
+  const all=Object.values(n).reduce((a,b)=>a+b,0);if(Object.keys(n).length>=3&&top[1]<all*.45)return['⭐','Ganzkörper'];
+  const g=STICK.find(s=>s[1]===top[0]);return[g[0],g[1]]}
+/* 2.21 Vor einem Jahr: Training von vor 365 Tagen (±3) und der gleiche Lift heute */
+function yearAgo(){const t=today();if(SET().yaSeen===t)return null;
+  const a=addDays(t,-368),b=addDays(t,-362),old=state.workouts.filter(w=>!w.demo&&w.day>=a&&w.day<=b);if(!old.length)return null;
+  const w=old.sort((x,y)=>wkVol(y)-wkVol(x))[0];let best=null;
+  w.exercises.forEach(e=>{if(isTimed(e.exId))return;const r=bestRaw(e.exId,e.sets,w.day);if(!r)return;const v=e1(effKg(e.exId,r.kg,w.day),r.reps);if(!best||v>best.v)best={id:e.exId,kg:r.kg,reps:r.reps,v:v}});
+  let now=null;if(best){const from=addDays(t,-60);state.workouts.filter(x=>!x.demo&&x.day>=from).forEach(x=>{const e=x.exercises.find(y=>y.exId===best.id);if(!e)return;const r=bestRaw(e.exId,e.sets,x.day);if(!r)return;const v=e1(effKg(e.exId,r.kg,x.day),r.reps);if(!now||v>now.v)now={kg:r.kg,reps:r.reps,v:v}})}
+  return{w:w,best:best,now:now}}
+function yearAgoCard(){const Y=yearAgo();if(!Y)return'';const b=Y.best,n=Y.now,nm=b?tl(exById(b.id).name):'';
+  let big,sub;
+  if(b&&n){const pct=Math.round((n.v/b.v-1)*100);big=nm+': '+fmt(b.kg,2)+' × '+b.reps+' → '+fmt(n.kg,2)+' × '+n.reps;sub=pct>0?'Du bist heute rund '+pct+' % stärker als vor einem Jahr. 💪':pct<0?'Noch '+Math.abs(pct)+' % unter damals. Das holst du dir zurück.':'Genau so stark wie damals. Zeit für den nächsten Schritt.'}
+  else if(b){big=esc(Y.w.name)+': '+nm+' '+fmt(b.kg,2)+' × '+b.reps;sub='Das hast du vor einem Jahr geschafft. Wie sieht es heute aus?'}
+  else{big=esc(Y.w.name)+' · '+fmt(wkVol(Y.w)/1000,1)+' t';sub='Dein Training vor einem Jahr.'}
+  return'<div class="card yac"><span class="yac-i" aria-hidden="true">📅</span><div class="grow"><small>Heute vor einem Jahr · '+dayLabel(Y.w.day)+'</small><b data-notr>'+esc(big)+'</b><small>'+sub+'</small></div><button class="x" data-act="ham-yax" aria-label="Ausblenden">×</button></div>'}
 /* 2.17 Verlauf: Monatskalender (je dunkler, desto mehr Tonnen) und die letzten Trainings mit Rekorden */
 function logCal(){
   if(!ui.calMonth)ui.calMonth=today().slice(0,7);
@@ -871,8 +893,8 @@ function logCal(){
   const mw=state.workouts.filter(w=>w.day.startsWith(ui.calMonth)),vol={};mw.forEach(w=>{vol[w.day]=(vol[w.day]||0)+wkVol(w)+1});
   const mx=Math.max(1,...Object.values(vol));let c='';
   for(let i=0;i<lead;i++)c+='<span></span>';
-  for(let d=1;d<=days;d++){const day=ui.calMonth+'-'+pad(d),v=vol[day]||0;
-    c+='<button class="lc'+(v?' on':'')+(day===t0?' now':'')+(ui.calSel===day?' sel':'')+'"'+(v?' style="--v:'+(0.35+0.65*v/mx).toFixed(2)+'"':'')+' data-act="cal-day" data-day="'+day+'" aria-label="'+dayLabel(day)+(v?', Training':'')+'">'+d+'</button>'}
+  for(let d=1;d<=days;d++){const day=ui.calMonth+'-'+pad(d),v=vol[day]||0,sk=v?dayStk(mw.filter(w=>w.day===day)):null;
+    c+='<button class="lc'+(v?' on stk':'')+(day===t0?' now':'')+(ui.calSel===day?' sel':'')+'"'+(v?' style="--v:'+(0.35+0.65*v/mx).toFixed(2)+';--rot:'+((d*37%15)-7)+'deg"':'')+' data-act="cal-day" data-day="'+day+'" aria-label="'+dayLabel(day)+(v?', Training '+sk[1]:'')+'">'+(v?'<span class="stk-e" aria-hidden="true">'+sk[0]+'</span><span class="stk-d">'+d+'</span>':d)+'</button>'}
   return'<div class="hero2 lcal"><div class="lcal-h"><button class="ib" data-act="cal-prev" aria-label="Voriger Monat">‹</button><b>'+MONF[m-1]+(y!==+t0.slice(0,4)?' '+y:'')+'</b><small>'+mw.length+' Trainings · '+fmt(mw.reduce((a,w)=>a+wkVol(w),0)/1000,1)+' t</small><button class="ib" data-act="cal-next" aria-label="Nächster Monat">›</button></div>'+
     '<div class="lcal-w">'+['M','D','M','D','F','S','S'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="lcal-g">'+c+'</div></div>';
 }

@@ -145,7 +145,7 @@ service cloud.firestore {
 
     function isValidPub(uid, d) {
       return d.keys().hasAll(['n', 'code', 'lv', 'xp', 'ps', 'st', 'sb', 'wk', 'wv', 'wg', 'pr', 'ts'])
-        && d.keys().hasOnly(['n', 'code', 'lv', 'xp', 'ps', 'st', 'sb', 'wk', 'wv', 'wg', 'pr', 'ts', 'lt', 'av', 'cs', 'lh'])
+        && d.keys().hasOnly(['n', 'code', 'lv', 'xp', 'ps', 'st', 'sb', 'wk', 'wv', 'wg', 'pr', 'ts', 'lt', 'av', 'cs', 'lh', 'tp'])
         // Optional: letztes Training "JJJJ-MM-TT|Name|Volumen" für den kleinen Freunde-Feed
         && (!('lt' in d) || (d.lt is string && d.lt.size() <= 80))
         // Optional: Profilbild als kleines JPEG (Data-URL) und Aussehen "Rahmen|Banner|Titel"
@@ -154,6 +154,8 @@ service cloud.firestore {
         && (!('cs' in d) || (d.cs is string && d.cs.size() <= 80))
         // Optional: Monatsbestwerte der großen Übungen "bench:2601=80,…;squat:…" für Kopf an Kopf
         && (!('lh' in d) || (d.lh is string && d.lh.size() <= 1500))
+        // Optional: Trainingspläne für Freunde "Name~Übung*Sätze*Wdh*Muskel|…^…"
+        && (!('tp' in d) || (d.tp is string && d.tp.size() <= 1500))
         && d.n is string && d.n.size() >= 1 && d.n.size() <= 24
         && d.code is string && validCode(d.code)
         // Der Code muss wirklich diesem Konto gehören.

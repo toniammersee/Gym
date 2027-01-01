@@ -4,6 +4,11 @@ Gym-App fürs Handy (früher „Gym Tracker“): Sätze loggen (mit Supersätzen
 
 **Download:** https://toniammersee.github.io/Gym/download/ (Android-APK und iPhone-Anleitung)
 
+Neu in 2.21.0:
+- Sticker-Kalender im Verlauf (Muskelgruppe des Tages), PR-Party mit dem Hamster nach neuen Rekorden, Karte „Heute vor einem Jahr“
+- Rezepte per Link/QR teilen (`#rec=`), Werte pro 100 g
+- Trainingspläne von Freunden ansehen und übernehmen (Feld `tp` in `pub`, Schalter „Meine Pläne zeigen“)
+
 Neu in 2.20.0: **Rezepte mit KI**
 - Vorlagen und Rezepte zusammengelegt (ein Reiter „Rezepte“, Portionen 1–40, Zubereitung `t.steps`)
 - Rezept mit KI erstellen (Worker-Aufgabe `recipe`: Zutaten, Mengen, Nährwerte, Gewicht gekocht, Schritte)

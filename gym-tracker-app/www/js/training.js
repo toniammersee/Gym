@@ -511,7 +511,7 @@ const tplPor=t=>Math.max(1,Math.round(num(t&&t.portions))||1);
 const isRecipe=t=>tplPor(t)>1;
 function tplCard(t){
   const s=tplSum(t),por=tplPor(t),names=t.items.map(x=>x.name).slice(0,3).join(', ')+(t.items.length>3?' …':'');
-  return'<div class="card tplc"><button class="tplc-main" data-act="fd-tpledit" data-id="'+esc(t.id)+'"><span class="grow"><b>'+esc(t.name)+'</b>'+(por>1?'<small>🍲 '+por+' Portionen'+(t.cw>0?' · je ca. '+fmt(t.cw/por)+' g':'')+'</small>':'')+'<small>'+esc(names)+'</small><small>P '+fmt(s.p,0)+' · K '+fmt(s.c,0)+' · F '+fmt(s.f,0)+' g'+(por>1?' pro Portion':'')+'</small></span><span class="r"><b>'+fmt(s.kcal)+'</b><small>'+(por>1?'kcal/Portion':'kcal')+'</small></span></button>'+
+  return'<div class="card tplc"><button class="tplc-main" data-act="fd-tpledit" data-id="'+esc(t.id)+'"><span class="grow"><b>'+esc(t.name)+'</b>'+(por>1?'<small>🍲 '+por+' Portionen'+(t.cw>0?' · je ca. '+fmt(t.cw/por)+' g · '+fmt(per100(t).kcal)+' kcal/100 g':'')+'</small>':'')+'<small>'+esc(names)+'</small><small>P '+fmt(s.p,0)+' · K '+fmt(s.c,0)+' · F '+fmt(s.f,0)+' g'+(por>1?' pro Portion':'')+'</small></span><span class="r"><b>'+fmt(s.kcal)+'</b><small>'+(por>1?'kcal/Portion':'kcal')+'</small></span></button>'+
     '<div class="row"><button class="btn sm primary grow" data-act="mtpl-use" data-id="'+esc(t.id)+'">Eintragen</button><button class="btn sm" data-act="fd-tpledit" data-id="'+esc(t.id)+'">Bearbeiten</button></div></div>';
 }
 function foodTpls(){
@@ -599,9 +599,41 @@ function tplUseHtml(d){
     '<div class="label">In welche Mahlzeit?</div><div class="chips wrap">'+mealTypes().map(tp=>'<button class="chip" data-act="fd-utype" data-v="'+tp+'" aria-pressed="'+(d.type===tp)+'">'+mtIco(tp)+' '+tp+'</button>').join('')+'</div>'+
     '<div class="label">Portionen</div><div class="row" style="align-items:center"><div class="stepper"><button class="btn sm" data-act="fd-un" data-v="'+Math.max(.25,n-.5)+'" aria-label="Weniger">−</button><b>'+fmt(n,2)+'</b><button class="btn sm" data-act="fd-un" data-v="'+Math.min(20,n+.5)+'" aria-label="Mehr">+</button></div><div class="chips grow">'+PORTIONS.map(p=>'<button class="chip" data-act="fd-un" data-v="'+p+'" aria-pressed="'+(n===p&&!d.g)+'">'+String(p).replace('.',',')+'×</button>').join('')+'</div></div>'+
     (pg?'<label class="field"><span>Oder abgewogen (g)</span><input class="in l" inputmode="decimal" data-ug="1" value="'+esc(d.g||'')+'" placeholder="z. B. '+fmt(pg)+'"></label>':'')+
-    '<div class="card usesum" id="usesum">'+useSumHtml(s,n)+'</div>'+
+    '<div class="card usesum" id="usesum">'+useSumHtml(s,n)+'</div>'+per100Html(t)+
     (st.length?'<details class="card recst"><summary><b>Zubereitung</b> · '+st.length+' Schritte</summary><ol>'+st.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></details>':'')+
-    '<button class="btn primary" data-act="fd-ulog">Zu '+d.type+' '+(ui.foodDay===today()?'heute':'am '+dayLabel(ui.foodDay))+' hinzufügen</button>';
+    '<button class="btn primary" data-act="fd-ulog">Zu '+d.type+' '+(ui.foodDay===today()?'heute':'am '+dayLabel(ui.foodDay))+' hinzufügen</button>'+
+    '<button class="btn ghost" data-act="fd-rshare" data-id="'+esc(t.id)+'">📤 Rezept teilen</button>';
+}
+/* 2.21 Werte pro 100 g: fertig gekocht (t.cw), sonst aus dem Rohgewicht der Zutaten */
+function per100(t){const por=tplPor(t),S=tplSum(t),tot={kcal:S.kcal*por,p:S.p*por,c:S.c*por,f:S.f*por};let g=t.cw>0?t.cw:0,raw=false;
+  if(!g&&t.items.length&&t.items.every(x=>x.g>0)){g=t.items.reduce((a,x)=>a+x.g,0);raw=true}
+  return g>0?{kcal:tot.kcal*100/g,p:tot.p*100/g,c:tot.c*100/g,f:tot.f*100/g,raw:raw,g:g}:null}
+function per100Html(t){const v=per100(t);if(!v)return'';return'<div class="p100"><b>Pro 100 g'+(v.raw?' (roh gewogen)':'')+'</b><span>'+fmt(v.kcal)+' kcal · P '+fmt(v.p,1)+' · K '+fmt(v.c,1)+' · F '+fmt(v.f,1)+' g</span></div>'}
+/* 2.21 Rezept teilen: Name~Portionen~Gewicht gekocht~Zutat*g*kcal*P*K*F|…~Schritt^Schritt, als Link #rec= und QR */
+const REC_URL='https://toniammersee.github.io/Gym/#rec=';
+const recClean=s=>String(s).replace(/[~|*^]/g,' ');
+function recShort(t,steps){return[recClean(t.name).slice(0,40),tplPor(t),Math.round(t.cw||0),t.items.slice(0,25).map(x=>[recClean(x.name).slice(0,40),Math.round(x.g||0),Math.round(x.kcal),r1(x.p),r1(x.c),r1(x.f)].join('*')).join('|'),steps?(t.steps||[]).map(x=>recClean(x).slice(0,160)).join('^'):''].join('~')}
+function recUrl(t,steps){return REC_URL+encodeURIComponent(recShort(t,steps))}
+function recFromShort(c){
+  let x=String(c||'').trim();const i=x.indexOf('#rec=');if(i<0)return null;x=x.slice(i+5);try{x=decodeURIComponent(x)}catch(e){}
+  const p=x.split('~');if(p.length<4)return null;
+  const items=p[3].split('|').filter(Boolean).slice(0,25).map(r=>{const q=r.split('*'),g=Math.max(0,+q[1]||0),o={name:String(q[0]||'').slice(0,60),kcal:Math.max(0,Math.round(+q[2]||0)),p:Math.max(0,r1(+q[3]||0)),c:Math.max(0,r1(+q[4]||0)),f:Math.max(0,r1(+q[5]||0))};if(g>0)o.g=g;return o}).filter(o=>o.name);
+  if(!items.length)return null;
+  return{name:String(p[0]||'Rezept').slice(0,60)||'Rezept',portions:clamp(Math.round(+p[1])||1,1,40),cw:Math.max(0,Math.round(+p[2]||0)),items:items,steps:String(p[4]||'').split('^').map(s=>s.trim()).filter(Boolean).slice(0,15)};
+}
+function recShareSheet(d){
+  const t=state.mealTpls.find(x=>x.id===d.id);if(!t)return hdr('Rezept teilen')+'<p class="empty">Das Rezept gibt es nicht mehr.</p>';
+  const q=recUrl(t,false),qrOk=q.length<=1200;
+  return hdr('Rezept teilen')+'<div class="qrbox">'+(qrOk?QR.svg(q,'qr'):'')+'<b data-notr>'+esc(t.name)+'</b><small>'+t.items.length+' Zutaten · '+tplPor(t)+' Portionen</small></div>'+
+    '<p class="small muted" style="margin:0">'+(qrOk?'Im Gym einfach scannen lassen. ':'Für einen QR-Code hat das Rezept zu viele Zutaten, teile es als Link. ')+'Der Link enthält auch die Zubereitung. Dein Freund übernimmt das Rezept mit einem Tipp.</p>'+
+    '<div class="row"><button class="btn primary grow" data-act="fd-rlink" data-id="'+esc(t.id)+'">Link teilen</button><button class="btn grow" data-act="fd-rcopy" data-id="'+esc(t.id)+'">Link kopieren</button></div>';
+}
+function recImpSheet(d){
+  const o=d.o,t=Object.assign({},o),s=tplSum(t),v=per100(t);
+  return hdr('Rezept übernehmen')+'<div class="card stack"><b data-notr>'+esc(o.name)+'</b><small class="muted">'+o.portions+' Portionen · '+fmt(s.kcal)+' kcal · P '+fmt(s.p,0)+' g pro Portion'+(v?' · '+fmt(v.kcal)+' kcal/100 g':'')+'</small>'+
+    o.items.map(x=>'<div class="row"><span class="grow" data-notr>'+esc(x.name)+'</span><small class="muted">'+(x.g?fmt(x.g)+' g · ':'')+fmt(x.kcal)+' kcal</small></div>').join('')+'</div>'+
+    (o.steps.length?'<details class="card recst"><summary><b>Zubereitung</b> · '+o.steps.length+' Schritte</summary><ol>'+o.steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></details>':'')+
+    '<button class="btn primary" data-act="fd-rimp">Rezept speichern</button>';
 }
 function useSumHtml(s,n){return'<b>'+fmt(s.kcal*n)+' kcal</b><span>'+fmt(s.p*n,0)+' g Protein · '+fmt(s.c*n,0)+' g Kohlenh. · '+fmt(s.f*n,0)+' g Fett</span>'}
 function tplPickHtml(d){
@@ -609,6 +641,8 @@ function tplPickHtml(d){
   return hdr('Rezept für '+d.type)+'<p class="small muted" style="margin:0">Tippen trägt ein. Bei Rezepten mit mehreren Portionen wählst du die Menge.</p><div class="card">'+l.map(t=>{const s=tplSum(t);return'<button class="meal lrow" data-act="fd-tpllog" data-id="'+esc(t.id)+'"><span class="grow"><b>'+esc(t.name)+'</b><small>'+(t.type?mtIco(t.type)+' '+t.type+' · ':'')+'P '+fmt(s.p,0)+' g</small></span><span class="r"><b>'+fmt(s.kcal)+'</b><small>kcal</small></span></button>'}).join('')+'</div><button class="btn ghost sm" data-act="fd-tplnew">+ Neue Vorlage</button>';
 }
 function foodSheet2(s){
+  if(s.type==='recshare')return recShareSheet(s.draft);
+  if(s.type==='recimp')return recImpSheet(s.draft);
   if(s.type==='mtpl')return tplEditHtml(s.draft);
   if(s.type==='mtpluse')return tplUseHtml(s.draft);
   if(s.type==='mtplpick')return tplPickHtml(s.draft);
@@ -666,6 +700,10 @@ function foodAct(act,el){
     case'fd-tpllog':{const t=state.mealTpls.find(x=>x.id===el.dataset.id),tp=ui.sheet&&ui.sheet.draft.type;if(!t)return true;
       if(isRecipe(t)){ui.sheet={type:'mtpluse',draft:{id:t.id,type:tp||t.type||guessType(),n:1,back:'pick'}};renderSheets();return true}logTpl(t,ui.foodDay,tp,1);save();ui.sheet=null;render();toast('„'+t.name+'“ zu '+tp+' hinzugefügt');return true}
     case'fd-utype':ui.sheet.draft.type=el.dataset.v;renderSheets();return true;
+    case'fd-rshare':ui.sheet={type:'recshare',draft:{id:el.dataset.id}};renderSheets();return true;
+    case'fd-rlink':case'fd-rcopy':{const t=state.mealTpls.find(x=>x.id===el.dataset.id);if(!t)return true;const u=recUrl(t,true);
+      if(act==='fd-rlink'&&navigator.share)navigator.share({title:t.name,text:'Mein Rezept „'+t.name+'“ für Upcurve',url:u}).catch(()=>{});else copyText(u).then(ok=>toast(ok?'Link kopiert':'Kopieren nicht möglich'));return true}
+    case'fd-rimp':{const o=ui.sheet.draft.o,t=Object.assign({id:uid(),name:o.name,type:'',items:o.items},o.portions>1?{portions:o.portions}:{},o.cw>0?{cw:o.cw}:{},o.steps.length?{steps:o.steps}:{});state.mealTpls.push(t);save();ui.sheet=null;ui.foodTab='vorlagen';render();toast('Rezept „'+o.name+'“ gespeichert');return true}
     case'fd-un':ui.sheet.draft.n=+el.dataset.v;ui.sheet.draft.g='';renderSheets();return true;
     case'fd-ulog':{const d=ui.sheet.draft,t=state.mealTpls.find(x=>x.id===d.id);if(!t)return true;if(!(d.n>0)){toast('Trag eine Menge ein');return true}logTpl(t,ui.foodDay,d.type,d.n,num(d.g)>0?num(d.g):0);save();ui.sheet=null;ui.foodTab='essen';render();toast('„'+t.name+'“ zu '+d.type+' hinzugefügt');return true}
   }
@@ -1251,7 +1289,7 @@ function planFromShort(c){
 /* QR einlesen: Android-Scanner, sonst Kamera im Browser */
 let qrStream=null,qrTimer=null;
 function qrStop(){clearInterval(qrTimer);qrTimer=null;if(qrStream){qrStream.getTracks().forEach(t=>t.stop());qrStream=null}const v=$('#qrvid');if(v)v.hidden=true}
-function qrGot(txt){qrStop();const fc=frFromQr(txt);if(fc){ui.sheet={type:'friends',draft:{code:fc}};renderSheets();if(syncOn())frAct('fr-add',null);return}const o=planFromShort(txt)||tplFromCode(txt);if(!o){toast('Das ist kein Upcurve-Plan');return}ui.sheet={type:'tplimp',draft:{code:'',prev:o}};renderSheets()}
+function qrGot(txt){qrStop();const fc=frFromQr(txt);if(fc){ui.sheet={type:'friends',draft:{code:fc}};renderSheets();if(syncOn())frAct('fr-add',null);return}const rc=recFromShort(txt);if(rc){ui.sheet={type:'recimp',draft:{o:rc}};renderSheets();return}const o=planFromShort(txt)||tplFromCode(txt);if(!o){toast('Das ist kein Upcurve-Plan');return}ui.sheet={type:'tplimp',draft:{code:'',prev:o}};renderSheets()}
 async function qrScan(){
   const C=CAP(),BS=C&&C.BarcodeScanner;
   if(BS){try{const r=await BS.scan();const c=r&&r.barcodes&&r.barcodes[0]&&r.barcodes[0].rawValue;if(c)qrGot(c);else toast('Kein Code erkannt')}catch(e){if(!/cancel/i.test(String(e&&e.message||e))){try{await BS.installGoogleBarcodeScannerModule()}catch(_){}toast('Der Scanner wird eingerichtet. Versuche es gleich noch einmal.')}}return}

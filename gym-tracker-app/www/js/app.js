@@ -145,7 +145,7 @@ function finishWorkout(){
   state.workouts.push(w);state.workouts.sort((x,y)=>x.start-y.start);
   state.active=null;save();wake(false);hideRest();
   XPC=null;DXC=null;const qd=dayQuests(today()).filter(q=>q.done&&!q0.includes(q.id));
-  ui.sheet={type:'summary',w:w,prs:prs,skip:skip,late:lateEnd(a,w.end),fresh:true,lv0:lv0,pct0:x0.pct,qd:qd};render();animSummary();sfx('done');if(prs.length)setTimeout(()=>fxRain(50,cosEq('fxpr')),300);
+  ui.sheet={type:'summary',w:w,prs:prs,skip:skip,late:lateEnd(a,w.end),fresh:true,lv0:lv0,pct0:x0.pct,qd:qd};render();animSummary();sfx('done');if(prs.length)setTimeout(()=>prParty(prs),700);
   hcSync({force:true});wsumStart(w);
   celebrateSoon(1500);if(typeof partnerFinish==='function')partnerFinish(w);
 }
@@ -930,6 +930,7 @@ document.addEventListener('change',function(ev){
 });
 function route(){
   if((location.hash||'').indexOf('#friend=')===0){const fc=frFromQr(location.hash);history.replaceState(null,'','#home');ui.tab='home';render();ui.sheet={type:'friends',draft:{code:fc}};renderSheets();return}
+  if((location.hash||'').indexOf('#rec=')===0){const o=recFromShort(location.hash);history.replaceState(null,'','#food');ui.tab='food';ui.foodTab='vorlagen';render();if(o){ui.sheet={type:'recimp',draft:{o:o}};renderSheets()}else toast('Der Rezept-Link ist beschädigt');return}
   if((location.hash||'').indexOf('#plan=')===0){const o=planFromShort(location.hash);history.replaceState(null,'','#train');if(o){ui.tab='train';render();ui.sheet={type:'tplimp',draft:{code:'',prev:o}};renderSheets();return}}
   const h=(location.hash||'').replace('#','');
   const al=TAB_ALIAS[h];if(al){if(al[1])ui.trainTab=al[1];history.replaceState(null,'','#'+al[0]);}
