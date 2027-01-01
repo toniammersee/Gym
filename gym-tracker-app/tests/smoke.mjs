@@ -50,10 +50,10 @@ else {
 
 /* Rezept anlegen und 400 g davon eintragen */
 await step("ui.sheet=null;location.hash='#food';ui.foodTab='vorlagen';render()");
-await click('[data-act=fd-recnew]');
-await step("const d=ui.sheet.draft;d.name='Test-Chili';d.cw='3000';d.items.push(tplItem({kcal:250,p:26,c:0,f:16},'Hack',1000),tplItem({kcal:350,p:7,c:78,f:1},'Reis',500))");
+await click('[data-act=fd-tplnew]');
+await step("const d=ui.sheet.draft;d.name='Test-Chili';d.portions='5';d.cw='3000';d.items.push(tplItem({kcal:250,p:26,c:0,f:16},'Hack',1000),tplItem({kcal:350,p:7,c:78,f:1},'Reis',500))");
 await click('[data-act=fd-tplsave]');
-await click('[data-act=mtpl-use]');
+await step("document.querySelector('[data-act=mtpl-use][data-id=\"'+state.mealTpls.find(t=>t.name==='Test-Chili').id+'\"]').click()");
 await p.fill('[data-ug]', '400').catch(e => errs.push('Gramm-Feld fehlt'));
 await click('[data-act=fd-ulog]');
 const rm = await step("JSON.stringify(state.meals[state.meals.length-1])");

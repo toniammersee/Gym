@@ -4,6 +4,11 @@ Gym-App fürs Handy (früher „Gym Tracker“): Sätze loggen (mit Supersätzen
 
 **Download:** https://toniammersee.github.io/Gym/download/ (Android-APK und iPhone-Anleitung)
 
+Neu in 2.20.0: **Rezepte mit KI**
+- Vorlagen und Rezepte zusammengelegt (ein Reiter „Rezepte“, Portionen 1–40, Zubereitung `t.steps`)
+- Rezept mit KI erstellen (Worker-Aufgabe `recipe`: Zutaten, Mengen, Nährwerte, Gewicht gekocht, Schritte)
+- Zutaten im Rezept mit KI suchen (Worker-Aufgabe `describe`)
+
 Neu in 2.19.0: **Rezepte**
 - Essen → Rezepte: Rezept mit Portionen und optional Gewicht fertig gekocht (`t.cw`) anlegen, Portionen (auch 0,5er-Schritte) oder Gramm eintragen, auch direkt aus „Essen hinzufügen“
 

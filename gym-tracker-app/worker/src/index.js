@@ -153,6 +153,13 @@ const TASKS = {
       'Nutze bekannte offizielle Angaben für Marken und Fast Food, sonst realistische Durchschnittswerte. Ist es kein Essen oder Getränk, gib eine leere Liste zurück.',
     schema: { type: 'object', properties: { items: { type: 'array', items: { type: 'object', properties: { name: { type: 'string' }, grams: num, amount: { type: 'string' }, guess: { type: 'boolean' }, kcal100: num, protein100: num, carbs100: num, fat100: num }, required: ['name', 'grams', 'amount', 'kcal100', 'protein100', 'carbs100', 'fat100'] } } }, required: ['items'] },
   },
+  recipe: {
+    text: true, max: 300, items: 20,
+    prompt: b => langLine(b.lang) + 'Du bist Koch und Ernährungsberater. Erstelle ein alltagstaugliches Rezept zu diesem Wunsch: „' + b.q + '“. ' +
+      'Steht keine Portionenzahl im Wunsch, nimm 4. Gib einen kurzen Namen, die Zahl der Portionen, alle Zutaten für die GESAMTE Menge (höchstens 20) mit kurzem, alltäglichem Namen, Menge in Gramm (Flüssigkeiten in ml wie Gramm), kurzer Mengenangabe in Worten (z. B. „1 Dose“, „2 Zehen“) und Nährwerten je 100 g (kcal, Eiweiß, Kohlenhydrate, Fett) der Zutat im rohen Zustand. ' +
+      'Schätze das Gesamtgewicht fertig gekocht in Gramm (cookedG). Gib 3 bis 8 kurze Zubereitungsschritte. Nutze realistische Durchschnittswerte. Ist der Wunsch kein Essen, gib eine leere Zutatenliste zurück.',
+    schema: { type: 'object', properties: { name: { type: 'string' }, portions: num, cookedG: num, items: { type: 'array', items: { type: 'object', properties: { name: { type: 'string' }, grams: num, amount: { type: 'string' }, kcal100: num, protein100: num, carbs100: num, fat100: num }, required: ['name', 'grams', 'amount', 'kcal100', 'protein100', 'carbs100', 'fat100'] } }, steps: { type: 'array', items: { type: 'string' } } }, required: ['name', 'portions', 'cookedG', 'items', 'steps'] },
+  },
   chat: {
     system: b => langLine(b.lang) + 'Du bist ' + String(b.ham || 'Hamsti').slice(0, 20) + ', der Trainings-Hamster in der Fitness-App Upcurve, und ein ehrlicher, direkter Coach für Krafttraining, Ernährung und Erholung. ' +
       'Antworte kurz und praktisch (meist 2 bis 6 Sätze oder eine kurze Liste), mit konkreten Zahlen aus den Daten, wenn sie passen. Sei ehrlich, auch wenn etwas nicht gut läuft, aber freundlich. ' +
@@ -199,6 +206,7 @@ async function runTask(b, env) {
     const text = await gemini(env, { contents: [{ role: 'user', parts: [{ text: T.prompt(Object.assign({}, b, { q })) }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: T.schema } });
     const d = JSON.parse(text);
     d.items = (Array.isArray(d.items) ? d.items : []).slice(0, T.items || 3);
+    if (Array.isArray(d.steps)) d.steps = d.steps.slice(0, 10).map(x => String(x).slice(0, 300));
     return { data: d };
   }
   const msgs = (Array.isArray(b.messages) ? b.messages : []).slice(-12).filter(m => m && (m.r === 'u' || m.r === 'a') && typeof m.t === 'string' && m.t.trim());
