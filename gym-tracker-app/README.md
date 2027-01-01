@@ -2,6 +2,8 @@
 
 Gym-App fürs Handy (früher „Gym Tracker“): Sätze loggen (mit Supersätzen, Notizen und Pausenzeit je Übung), Vorlagen, Wochenplan mit Erinnerung, Verlauf und Trainingsvergleich, Fortschritt, Körpermaße, Erholung und Schlaf, Essen mit Makros, Wasser, Supplements, Lebensmittel-Datenbank, Barcode-Scan, Rechner, Daten-Export, eigene Übungen, Gewichtsvorschlag, Ziele, Tages-Streak, Level mit Prestige, Quests, Abzeichen, Fortschrittsfotos und Farbwahl.
 
+**Download:** https://toniammersee.github.io/Gym/download/ (Android-APK und iPhone-Anleitung)
+
 Neu in 2.17.0: **Neues Design überall**
 - Heute, Essen, Training, Erholung, Profil, Einstellungen und Spind neu gestaltet (lila Verlaufskarten)
 - Training: aktuelle Übung groß, erledigte zugeklappt, −/+ Satz, Pausen-Benachrichtigung mit nächstem Satz, Verlauf als Monatskalender mit Rekorden

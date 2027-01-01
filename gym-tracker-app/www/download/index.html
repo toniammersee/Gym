@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Upcurve herunterladen · Android & iPhone</title>
+<meta name="description" content="Upcurve: Training, Essen, Erholung und dein Hamster. Aktuelle Version für Android (APK) und iPhone (Web-App) laden.">
+<meta name="theme-color" content="#08070F">
+<link rel="icon" href="../icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#08070F;--surface:#121022;--surface2:#1D1A33;--line:#2B2748;--fg:#EEEDF6;--muted:#9C99B3;--accent:#B7A1F7;--accent-fg:#1B1233;--good:#4CC38A;--hb0:#141127;
+  --font-display:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;--font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--fg);font:15px/1.5 var(--font-body);background:radial-gradient(900px 500px at 50% -120px,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%),var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:22px 18px 60px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.logo{font-family:var(--font-display);font-weight:800;font-size:26px;letter-spacing:.14em}
+.logo span{color:var(--accent)}
+.ver{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 6px;font-weight:600;font-size:13px}
+.ver b{display:grid;place-items:center;min-width:28px;height:28px;padding:0 8px;border-radius:999px;background:var(--accent);color:var(--accent-fg);font-size:12.5px}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:20px;align-items:center;margin-bottom:28px}
+h1{font-family:var(--font-display);font-size:clamp(40px,7vw,64px);line-height:.98;margin:0 0 12px;letter-spacing:.01em}
+h1 em{font-style:normal;background:linear-gradient(90deg,#ff7ab6,#b05cff 55%,#7d8bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);font-size:17px;max-width:520px;margin:0 0 18px}
+.ctas{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 18px;border-radius:14px;font:600 15px var(--font-body);text-decoration:none;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:transparent;box-shadow:0 0 24px color-mix(in srgb,var(--accent) 40%,transparent)}
+.btn:active{transform:scale(.98)}
+.hamw{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}
+.hamw::before{content:"";position:absolute;width:78%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 35%,transparent),transparent 68%)}
+.hamw svg{position:relative;width:min(260px,70vw);height:auto;animation:bob 3.2s ease-in-out infinite}
+.bub{position:relative;z-index:1;align-self:flex-end;margin-right:6%;background:var(--surface);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:8px 12px;font-size:13.5px;font-weight:600;max-width:190px}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.hero2{position:relative;border-radius:22px;padding:20px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 40%,var(--hb0)),color-mix(in srgb,var(--accent) 5%,var(--hb0)));border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
+.card{border-radius:22px;padding:20px;background:var(--surface);border:1px solid var(--line)}
+.plats{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px}
+.plat h2{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-size:30px;margin:0 0 4px}
+.plat .sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+.pi{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:22px;background:rgba(0,0,0,.25)}
+.mine{position:absolute;top:16px;right:16px;font-size:11.5px;font-weight:800;letter-spacing:.12em;background:var(--good);color:#06240f;border-radius:999px;padding:4px 10px;display:none}
+.plat.is-mine .mine{display:block}
+.plat.is-mine{box-shadow:0 0 0 2px var(--accent),0 0 40px color-mix(in srgb,var(--accent) 30%,transparent)}
+ol.steps{list-style:none;counter-reset:s;margin:16px 0 0;padding:0;display:grid;gap:10px}
+ol.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;background:rgba(0,0,0,.22);border-radius:14px;padding:11px 12px;font-size:14px}
+ol.steps li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:var(--accent);color:var(--accent-fg)}
+ol.steps b{display:block}
+ol.steps small{color:var(--muted);font-size:13px}
+.meta{margin-top:10px;color:var(--muted);font-size:12.5px;min-height:18px}
+.btn.block{width:100%}
+.label{font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;margin:0 2px 10px}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:28px}
+.feat{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px}
+.feat span{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;font-size:20px;background:var(--ic);margin-bottom:8px}
+.feat b{display:block;font-size:15px}.feat small{color:var(--muted);font-size:13px}
+.two{display:grid;grid-template-columns:1fr 280px;gap:16px;margin-bottom:28px;align-items:start}
+details{border-bottom:1px solid var(--line);padding:12px 2px}
+details:last-child{border-bottom:0}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}
+summary::after{content:"+";color:var(--accent);font-weight:800}
+details[open] summary::after{content:"−"}
+details p{margin:8px 0 0;color:var(--muted);font-size:14px}
+.qrc{text-align:center}
+.qrc svg{width:190px;height:190px;border-radius:14px;padding:8px;background:#fff}
+.qrc p{color:var(--muted);font-size:13px;margin:10px 0 0}
+footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:10px}
+@media (max-width:760px){.hero{grid-template-columns:1fr;text-align:left}.hamw{order:-1}.hamw svg{width:170px}.bub{margin-right:14%}.plats,.two{grid-template-columns:1fr}.feats{grid-template-columns:1fr 1fr}.qrc{display:none}}
+@media (prefers-reduced-motion:reduce){.hamw svg{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="logo">UP<span>CURVE</span></div><div class="ver"><b id="v">…</b><span id="vd">aktuelle Version</span></div></header>
+
+  <section class="hero">
+    <div>
+      <h1>Dein Training.<br><em>Deine Kurve nach oben.</em></h1>
+      <p class="lead">Training, Essen, Erholung und Fortschritt in einer App. Mit Rängen pro Übung, Tages-Streak, Freunden und einem Hamster, der ehrlich mit dir ist.</p>
+      <div class="ctas"><a class="btn primary" href="#android" data-os="android">🤖 Für Android laden</a><a class="btn" href="#iphone" data-os="ios">🍎 Auf dem iPhone nutzen</a></div>
+    </div>
+    <div class="hamw"><div class="bub">Hol mich aufs Handy! 💪</div><svg class="ham big" viewBox="0 0 120 120" aria-hidden="true"><g class="hb"><ellipse cx="60" cy="113" rx="36" ry="4.5" fill="#000" opacity=".22"/><ellipse cx="46" cy="107" rx="9" ry="5" fill="#f3c9a0"/><ellipse cx="74" cy="107" rx="9" ry="5" fill="#f3c9a0"/><ellipse cx="60" cy="81" rx="36.6" ry="28" fill="#e9a86b"/><ellipse cx="60" cy="74" rx="39.6" ry="17" fill="#e9a86b"/><ellipse cx="60" cy="87" rx="21" ry="18" fill="#fbe6cc"/><g><path d="M29.4 78 Q15.399999999999999 80 12.399999999999999 70" stroke="#e9a86b" stroke-width="15.8" stroke-linecap="round" fill="none"/><circle cx="20.4" cy="72.1" r="8.504999999999999" fill="#e9a86b"/><path d="M12.399999999999999 70 L12.399999999999999 56" stroke="#e9a86b" stroke-width="12.64" stroke-linecap="round"/><circle cx="12.399999999999999" cy="53" r="6.3" fill="#f3c9a0"/><path d="M19.4 72 q3 -3 6 0" stroke="#c9844a" stroke-width="1.2" fill="none" opacity=".6"/></g><g transform="translate(120,0) scale(-1,1)"><path d="M29.4 78 Q15.399999999999999 80 12.399999999999999 70" stroke="#e9a86b" stroke-width="15.8" stroke-linecap="round" fill="none"/><circle cx="20.4" cy="72.1" r="8.504999999999999" fill="#e9a86b"/><path d="M12.399999999999999 70 L12.399999999999999 56" stroke="#e9a86b" stroke-width="12.64" stroke-linecap="round"/><circle cx="12.399999999999999" cy="53" r="6.3" fill="#f3c9a0"/><path d="M19.4 72 q3 -3 6 0" stroke="#c9844a" stroke-width="1.2" fill="none" opacity=".6"/></g><circle cx="35" cy="24" r="10" fill="#e9a86b"/><circle cx="35" cy="24" r="5.8" fill="#f4a6a6"/><circle cx="85" cy="24" r="10" fill="#e9a86b"/><circle cx="85" cy="24" r="5.8" fill="#f4a6a6"/><ellipse cx="60" cy="47" rx="33" ry="28" fill="#e9a86b"/><ellipse cx="60" cy="57" rx="23" ry="16" fill="#fbe6cc"/><path d="M54 22 q6 -6 12 0" stroke="#c9844a" stroke-width="2" fill="none" stroke-linecap="round" opacity=".55"/><path d="M28 35 q32 -12 64 0" stroke="#ef4f5f" stroke-width="6.5" fill="none" stroke-linecap="round"/><path d="M91 35 l9 -4 l-2 8 z M91 35 l8 6 l-8 1 z" fill="#ef4f5f"/><path d="M48 30.5 h24" stroke="#fff" stroke-width="1.4" opacity=".6" stroke-linecap="round"/><g class="heye"><circle cx="47" cy="46" r="6" fill="#2b1d14"/><circle cx="73" cy="46" r="6" fill="#2b1d14"/><circle cx="49.2" cy="43.6" r="2.2" fill="#fff"/><circle cx="75.2" cy="43.6" r="2.2" fill="#fff"/><circle cx="45" cy="48.5" r="1" fill="#fff"/><circle cx="71" cy="48.5" r="1" fill="#fff"/></g><ellipse cx="37" cy="58" rx="6.5" ry="3.8" fill="#f59a9a" opacity="0.6"/><ellipse cx="83" cy="58" rx="6.5" ry="3.8" fill="#f59a9a" opacity="0.6"/><ellipse cx="60" cy="53.5" rx="3.2" ry="2.3" fill="#e57b8a"/><rect x="57.6" y="58.2" width="4.8" height="4.2" rx="1" fill="#fff"/><path d="M53.5 57 q3.25 3.6 6.5 0 q3.25 3.6 6.5 0" stroke="#2b1d14" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M46 79 q7 4.5 14 0 M60 79 q7 4.5 14 0" stroke="#c9844a" stroke-width="1.6" fill="none" stroke-linecap="round"/></g></svg></div>
+  </section>
+
+  <section class="plats">
+    <article class="hero2 plat" id="android">
+      <span class="mine">DEIN GERÄT</span>
+      <h2><span class="pi">🤖</span>Android</h2>
+      <p class="sub">Die volle App mit Widget, Pausentimer im Sperrbildschirm und Health Connect.</p>
+      <a class="btn primary block" id="apk" href="https://github.com/toniammersee/Gym/releases/latest">⬇ APK herunterladen</a>
+      <div class="meta" id="apkmeta"></div>
+      <ol class="steps">
+        <li><div><b>APK laden</b><small>Tippe oben auf den Knopf. Die Datei landet in „Downloads“.</small></div></li>
+        <li><div><b>Installation erlauben</b><small>Beim Öffnen fragt Android einmal, ob dein Browser Apps installieren darf. Auf „Einstellungen“ tippen und „Aus dieser Quelle zulassen“ einschalten.</small></div></li>
+        <li><div><b>Installieren und öffnen</b><small>Warnt Play Protect, tippe auf „Trotzdem installieren“. Die App kommt nicht aus dem Play Store, ist aber immer mit demselben Schlüssel signiert.</small></div></li>
+        <li><div><b>Updates kommen von selbst</b><small>Neue Versionen lädt die App beim Start. Nur selten brauchst du eine neue APK, die installierst du einfach drüber. Deine Daten bleiben.</small></div></li>
+      </ol>
+    </article>
+
+    <article class="hero2 plat" id="iphone">
+      <span class="mine">DEIN GERÄT</span>
+      <h2><span class="pi">🍎</span>iPhone</h2>
+      <p class="sub">Als Web-App direkt vom Home-Bildschirm, immer auf dem neuesten Stand.</p>
+      <a class="btn primary block" href="https://toniammersee.github.io/Gym/">↗ Upcurve in Safari öffnen</a>
+      <div class="meta">Ohne App Store, ohne Installation, ohne Kosten.</div>
+      <ol class="steps">
+        <li><div><b>In Safari öffnen</b><small>Tippe auf den Knopf oben. Wichtig: Safari benutzen, nicht Chrome oder eine In-App-Ansicht.</small></div></li>
+        <li><div><b>Teilen antippen</b><small>Das Quadrat mit dem Pfeil nach oben, unten in der Leiste.</small></div></li>
+        <li><div><b>„Zum Home-Bildschirm“</b><small>Etwas nach unten scrollen, auswählen und auf „Hinzufügen“ tippen.</small></div></li>
+        <li><div><b>Über das Symbol starten</b><small>Ab jetzt öffnet sich Upcurve wie eine echte App im Vollbild. Updates kommen automatisch.</small></div></li>
+      </ol>
+    </article>
+  </section>
+
+  <div class="label">Was drin ist</div>
+  <section class="feats">
+    <div class="feat" style="--ic:#33c27f"><span>🏋️</span><b>Training</b><small>Pläne, Vorschläge fürs Gewicht, Pausentimer und Rekorde bei jedem Satz</small></div>
+    <div class="feat" style="--ic:#ff7a3d"><span>🍽️</span><b>Essen</b><small>260+ Lebensmittel, Foto-Erkennung oder einfach beschreiben, was du gegessen hast</small></div>
+    <div class="feat" style="--ic:#7c6cff"><span>😴</span><b>Erholung</b><small>Kurzer Check-in am Morgen, Bereitschaft und welche Muskeln noch brauchen</small></div>
+    <div class="feat" style="--ic:#e8b931"><span>🎖️</span><b>Ränge</b><small>Bronze bis Diamant pro Übung, Level, Erfolge und ein Spind voller Teile</small></div>
+    <div class="feat" style="--ic:#a05cff"><span>👥</span><b>Freunde</b><small>Rangliste, Duelle und zusammen trainieren, live über dein Konto</small></div>
+    <div class="feat" style="--ic:#4aa3ff"><span>🐹</span><b>Dein Hamster</b><small>Wächst mit deinem Level, feuert dich an und sagt dir ehrlich, wie es läuft</small></div>
+  </section>
+
+  <section class="two">
+    <div class="card">
+      <div class="label">Fragen</div>
+      <details><summary>Kostet Upcurve etwas?</summary><p>Nein. Keine Werbung, kein Abo.</p></details>
+      <details><summary>Brauche ich ein Konto?</summary><p>Nein, alles läuft auch ohne. Mit Konto werden deine Daten automatisch gesichert und du kannst Freunde hinzufügen und die KI-Funktionen nutzen.</p></details>
+      <details><summary>Handywechsel oder Android und iPhone gleichzeitig?</summary><p>Mit demselben Konto anmelden, dann sind Trainings, Essen und Fortschritt auf beiden Geräten gleich.</p></details>
+      <details><summary>Warum nicht im Play Store oder App Store?</summary><p>Upcurve ist ein privates Projekt. Android bekommt die APK direkt von hier, das iPhone nutzt die Web-App. Funktionen und Daten sind gleich, nur Widget und Health Connect gibt es nur auf Android.</p></details>
+      <details><summary>Android sagt „App nicht installiert“?</summary><p>Meist ist noch eine alte Version mit anderer Signatur drauf. Sichere vorher deine Daten (Einstellungen → Backup oder Konto), deinstalliere die alte App und installiere neu.</p></details>
+    </div>
+    <div class="card qrc">
+      <div class="label">Am Computer?</div>
+      <svg class="qr" viewBox="0 0 41 41" shape-rendering="crispEdges" role="img" aria-label="QR-Code"><rect width="100%" height="100%" fill="#fff"/><path d="M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM27 4h1v1h-1zM30 4h1v1h-1zM31 4h1v1h-1zM32 4h1v1h-1zM33 4h1v1h-1zM34 4h1v1h-1zM35 4h1v1h-1zM36 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM20 5h1v1h-1zM21 5h1v1h-1zM26 5h1v1h-1zM30 5h1v1h-1zM36 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM14 6h1v1h-1zM17 6h1v1h-1zM19 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM33 6h1v1h-1zM34 6h1v1h-1zM36 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM18 7h1v1h-1zM20 7h1v1h-1zM23 7h1v1h-1zM24 7h1v1h-1zM25 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM30 7h1v1h-1zM32 7h1v1h-1zM33 7h1v1h-1zM34 7h1v1h-1zM36 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM17 8h1v1h-1zM19 8h1v1h-1zM22 8h1v1h-1zM28 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM33 8h1v1h-1zM34 8h1v1h-1zM36 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM17 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM21 9h1v1h-1zM24 9h1v1h-1zM25 9h1v1h-1zM26 9h1v1h-1zM30 9h1v1h-1zM36 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM32 10h1v1h-1zM33 10h1v1h-1zM34 10h1v1h-1zM35 10h1v1h-1zM36 10h1v1h-1zM12 11h1v1h-1zM16 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM25 11h1v1h-1zM26 11h1v1h-1zM27 11h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM13 12h1v1h-1zM17 12h1v1h-1zM19 12h1v1h-1zM21 12h1v1h-1zM26 12h1v1h-1zM27 12h1v1h-1zM28 12h1v1h-1zM30 12h1v1h-1zM31 12h1v1h-1zM32 12h1v1h-1zM33 12h1v1h-1zM34 12h1v1h-1zM5 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM20 13h1v1h-1zM22 13h1v1h-1zM23 13h1v1h-1zM25 13h1v1h-1zM27 13h1v1h-1zM30 13h1v1h-1zM31 13h1v1h-1zM33 13h1v1h-1zM34 13h1v1h-1zM36 13h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM10 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM16 14h1v1h-1zM19 14h1v1h-1zM22 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM29 14h1v1h-1zM30 14h1v1h-1zM32 14h1v1h-1zM34 14h1v1h-1zM35 14h1v1h-1zM5 15h1v1h-1zM6 15h1v1h-1zM8 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM20 15h1v1h-1zM24 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM28 15h1v1h-1zM30 15h1v1h-1zM32 15h1v1h-1zM33 15h1v1h-1zM34 15h1v1h-1zM35 15h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM13 16h1v1h-1zM22 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM29 16h1v1h-1zM31 16h1v1h-1zM32 16h1v1h-1zM33 16h1v1h-1zM36 16h1v1h-1zM4 17h1v1h-1zM6 17h1v1h-1zM11 17h1v1h-1zM16 17h1v1h-1zM18 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM24 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM28 17h1v1h-1zM30 17h1v1h-1zM33 17h1v1h-1zM35 17h1v1h-1zM36 17h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM18 18h1v1h-1zM22 18h1v1h-1zM23 18h1v1h-1zM25 18h1v1h-1zM26 18h1v1h-1zM28 18h1v1h-1zM29 18h1v1h-1zM30 18h1v1h-1zM32 18h1v1h-1zM33 18h1v1h-1zM34 18h1v1h-1zM35 18h1v1h-1zM4 19h1v1h-1zM7 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM12 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM18 19h1v1h-1zM20 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM26 19h1v1h-1zM29 19h1v1h-1zM30 19h1v1h-1zM34 19h1v1h-1zM5 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM17 20h1v1h-1zM21 20h1v1h-1zM23 20h1v1h-1zM26 20h1v1h-1zM28 20h1v1h-1zM29 20h1v1h-1zM31 20h1v1h-1zM32 20h1v1h-1zM36 20h1v1h-1zM4 21h1v1h-1zM7 21h1v1h-1zM8 21h1v1h-1zM16 21h1v1h-1zM18 21h1v1h-1zM21 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM27 21h1v1h-1zM29 21h1v1h-1zM30 21h1v1h-1zM31 21h1v1h-1zM33 21h1v1h-1zM34 21h1v1h-1zM35 21h1v1h-1zM36 21h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM14 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM21 22h1v1h-1zM24 22h1v1h-1zM26 22h1v1h-1zM28 22h1v1h-1zM29 22h1v1h-1zM30 22h1v1h-1zM31 22h1v1h-1zM32 22h1v1h-1zM34 22h1v1h-1zM35 22h1v1h-1zM5 23h1v1h-1zM6 23h1v1h-1zM7 23h1v1h-1zM8 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM15 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM21 23h1v1h-1zM22 23h1v1h-1zM24 23h1v1h-1zM27 23h1v1h-1zM31 23h1v1h-1zM32 23h1v1h-1zM33 23h1v1h-1zM34 23h1v1h-1zM35 23h1v1h-1zM36 23h1v1h-1zM5 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM29 24h1v1h-1zM32 24h1v1h-1zM33 24h1v1h-1zM35 24h1v1h-1zM4 25h1v1h-1zM7 25h1v1h-1zM8 25h1v1h-1zM9 25h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1zM18 25h1v1h-1zM19 25h1v1h-1zM22 25h1v1h-1zM25 25h1v1h-1zM27 25h1v1h-1zM30 25h1v1h-1zM33 25h1v1h-1zM36 25h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM10 26h1v1h-1zM12 26h1v1h-1zM17 26h1v1h-1zM19 26h1v1h-1zM20 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM29 26h1v1h-1zM32 26h1v1h-1zM33 26h1v1h-1zM35 26h1v1h-1zM4 27h1v1h-1zM11 27h1v1h-1zM12 27h1v1h-1zM18 27h1v1h-1zM19 27h1v1h-1zM22 27h1v1h-1zM25 27h1v1h-1zM26 27h1v1h-1zM28 27h1v1h-1zM32 27h1v1h-1zM33 27h1v1h-1zM34 27h1v1h-1zM4 28h1v1h-1zM7 28h1v1h-1zM8 28h1v1h-1zM9 28h1v1h-1zM10 28h1v1h-1zM13 28h1v1h-1zM14 28h1v1h-1zM16 28h1v1h-1zM17 28h1v1h-1zM18 28h1v1h-1zM19 28h1v1h-1zM21 28h1v1h-1zM26 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM30 28h1v1h-1zM31 28h1v1h-1zM32 28h1v1h-1zM35 28h1v1h-1zM36 28h1v1h-1zM12 29h1v1h-1zM13 29h1v1h-1zM15 29h1v1h-1zM16 29h1v1h-1zM17 29h1v1h-1zM18 29h1v1h-1zM20 29h1v1h-1zM22 29h1v1h-1zM23 29h1v1h-1zM24 29h1v1h-1zM25 29h1v1h-1zM26 29h1v1h-1zM28 29h1v1h-1zM32 29h1v1h-1zM34 29h1v1h-1zM4 30h1v1h-1zM5 30h1v1h-1zM6 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM9 30h1v1h-1zM10 30h1v1h-1zM17 30h1v1h-1zM19 30h1v1h-1zM20 30h1v1h-1zM22 30h1v1h-1zM24 30h1v1h-1zM25 30h1v1h-1zM27 30h1v1h-1zM28 30h1v1h-1zM30 30h1v1h-1zM32 30h1v1h-1zM34 30h1v1h-1zM35 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM12 31h1v1h-1zM13 31h1v1h-1zM14 31h1v1h-1zM17 31h1v1h-1zM18 31h1v1h-1zM19 31h1v1h-1zM20 31h1v1h-1zM23 31h1v1h-1zM25 31h1v1h-1zM26 31h1v1h-1zM27 31h1v1h-1zM28 31h1v1h-1zM32 31h1v1h-1zM33 31h1v1h-1zM34 31h1v1h-1zM35 31h1v1h-1zM36 31h1v1h-1zM4 32h1v1h-1zM6 32h1v1h-1zM7 32h1v1h-1zM8 32h1v1h-1zM10 32h1v1h-1zM12 32h1v1h-1zM13 32h1v1h-1zM19 32h1v1h-1zM22 32h1v1h-1zM25 32h1v1h-1zM28 32h1v1h-1zM29 32h1v1h-1zM30 32h1v1h-1zM31 32h1v1h-1zM32 32h1v1h-1zM33 32h1v1h-1zM35 32h1v1h-1zM36 32h1v1h-1zM4 33h1v1h-1zM6 33h1v1h-1zM7 33h1v1h-1zM8 33h1v1h-1zM10 33h1v1h-1zM12 33h1v1h-1zM13 33h1v1h-1zM14 33h1v1h-1zM15 33h1v1h-1zM18 33h1v1h-1zM19 33h1v1h-1zM20 33h1v1h-1zM21 33h1v1h-1zM24 33h1v1h-1zM25 33h1v1h-1zM26 33h1v1h-1zM27 33h1v1h-1zM29 33h1v1h-1zM32 33h1v1h-1zM33 33h1v1h-1zM34 33h1v1h-1zM36 33h1v1h-1zM4 34h1v1h-1zM6 34h1v1h-1zM7 34h1v1h-1zM8 34h1v1h-1zM10 34h1v1h-1zM12 34h1v1h-1zM13 34h1v1h-1zM14 34h1v1h-1zM16 34h1v1h-1zM18 34h1v1h-1zM22 34h1v1h-1zM23 34h1v1h-1zM27 34h1v1h-1zM30 34h1v1h-1zM31 34h1v1h-1zM34 34h1v1h-1zM4 35h1v1h-1zM10 35h1v1h-1zM16 35h1v1h-1zM17 35h1v1h-1zM20 35h1v1h-1zM22 35h1v1h-1zM23 35h1v1h-1zM24 35h1v1h-1zM25 35h1v1h-1zM29 35h1v1h-1zM30 35h1v1h-1zM32 35h1v1h-1zM33 35h1v1h-1zM34 35h1v1h-1zM4 36h1v1h-1zM5 36h1v1h-1zM6 36h1v1h-1zM7 36h1v1h-1zM8 36h1v1h-1zM9 36h1v1h-1zM10 36h1v1h-1zM12 36h1v1h-1zM13 36h1v1h-1zM15 36h1v1h-1zM16 36h1v1h-1zM18 36h1v1h-1zM20 36h1v1h-1zM21 36h1v1h-1zM23 36h1v1h-1zM24 36h1v1h-1zM26 36h1v1h-1zM27 36h1v1h-1zM28 36h1v1h-1zM29 36h1v1h-1zM30 36h1v1h-1zM31 36h1v1h-1zM35 36h1v1h-1z" fill="#000"/></svg>
+      <p>Mit der Handykamera scannen und direkt dort laden.</p>
+    </div>
+  </section>
+
+  <footer>Upcurve · <a href="https://github.com/toniammersee/Gym/releases">Alle Versionen</a> · <a href="https://toniammersee.github.io/Gym/">Web-App</a></footer>
+</div>
+<script>
+(function(){
+  var ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/i.test(ua);
+  var mine=ios?'iphone':and?'android':'';
+  if(mine){var el=document.getElementById(mine);el.classList.add('is-mine');if(ios)el.parentNode.insertBefore(el,el.parentNode.firstChild)}
+  function vset(v,d){document.getElementById('v').textContent=v;if(d)document.getElementById('vd').textContent=d}
+  fetch('../ota.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(o&&o.v)vset(o.v)}).catch(function(){});
+  fetch('https://api.github.com/repos/toniammersee/Gym/releases/latest').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(rel){
+    var a=(rel.assets||[]).filter(function(x){return/\.apk$/i.test(x.name)})[0];if(!a)return;
+    var b=document.getElementById('apk');b.href=a.browser_download_url;
+    var v=String(rel.tag_name||'').replace(/^v/,''),d=new Date(rel.published_at||a.updated_at);
+    b.textContent='⬇ APK herunterladen · '+v;
+    document.getElementById('apkmeta').textContent='Version '+v+' · '+(a.size/1048576).toFixed(1).replace('.',',')+' MB · vom '+d.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
+    vset(v,'vom '+d.toLocaleDateString('de-DE',{day:'numeric',month:'short'}));
+  }).catch(function(){document.getElementById('apkmeta').textContent='Führt zur Seite mit der neuesten Version.'});
+})();
+</script>
+</body>
+</html>
