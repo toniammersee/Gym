@@ -1,0 +1,10 @@
+{
+  "name": "upcurve-worker-tests",
+  "private": true,
+  "description": "Test des Workers lokal mit wrangler dev: Fehlermeldungen, Feedback, Admin, Web-Push (Verschlüsselung wird mit http_ece geprüft)",
+  "type": "module",
+  "devDependencies": {
+    "http_ece": "^1.2.0",
+    "wrangler": "^4.0.0"
+  }
+}

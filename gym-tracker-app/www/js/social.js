@@ -51,7 +51,8 @@ function weekQuests(wk,I){
   return out;
 }
 const QBONUS=40;
-function questHistory(table){
+function questHistory(table){return memo('qh',dataSig()+'|'+today(),()=>questHistory0(table))}
+function questHistory0(table){
   const I=qIndex(table),now=weekStart(today()),firsts=[state.workouts[0]&&state.workouts[0].day,state.meals[0]&&state.meals.reduce((a,m)=>m.day<a?m.day:a,state.meals[0].day)].filter(Boolean).sort();
   let wk=firsts.length?weekStart(firsts[0]):now;if(wk<addDays(now,-7*156))wk=addDays(now,-7*156);
   let total=0,done=0,week=0,cur=null;
@@ -59,9 +60,12 @@ function questHistory(table){
     const qs=weekQuests(wk,I);let x=0;qs.forEach(q=>{if(q.done){x+=q.xp;done++}});if(qs.every(q=>q.done))x+=QBONUS;
     total+=x;if(wk===now){week=x;cur=qs}
   }
-  return{total:total,done:done,week:week,cur:cur||weekQuests(now,I)};
+  const out={total:total,done:done,week:week};let c=cur;
+  Object.defineProperty(out,'cur',{get(){return c||(c=weekQuests(now,I))}});
+  return out;
 }
-function sportXp(){
+function sportXp(){return memo('sportXp',today()+'|'+(state.events||[]).length,sportXp0)}
+function sportXp0(){
   const t=today(),wk=weekStart(t),nowT=pad(new Date().getHours())+':'+pad(new Date().getMinutes());let total=0,week=0,n=0;
   for(let i=0;i<365;i++){
     const d=addDays(t,-i);

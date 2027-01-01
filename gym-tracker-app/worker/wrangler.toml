@@ -11,6 +11,10 @@ PROJECT_ID = "gymapp-55e4e"
 MODEL = "gemini-3.5-flash-lite"
 MODEL_FALLBACK = "gemini-3.1-flash-lite,gemini-flash-lite-latest"
 DAILY_LIMIT = "40"
+# Admin-Konto für Einstellungen → Meldungen: SHA-256 der E-Mail (klein geschrieben), mehrere mit Komma
+ADMIN_H = "22871e13c8cd9d8e47fd496ad93541ce6884f8b481b2032cc2c4a835a5da7b58"
+# Neue Fehler als GitHub-Issue (nur wenn das Secret GH_ISSUES_TOKEN gesetzt ist)
+GH_REPO = "toniammersee/Gym"
 
 [[durable_objects.bindings]]
 name = "LIMITER"
@@ -19,3 +23,12 @@ class_name = "Limiter"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Limiter"]
+
+# 2.18: Fehlermeldungen, Feedback und Web-Push (ein Objekt, SQLite)
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "Hub"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Hub"]

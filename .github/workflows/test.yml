@@ -1,0 +1,49 @@
+name: Tests
+
+# Automatische Prüfungen der App bei jedem Push und Pull Request:
+# Versionsnummern, englische Übersetzung, Syntax aller Skripte und ein Rundgang durch die App im Browser (Playwright).
+on:
+  push:
+    paths: ['gym-tracker-app/**', '.github/workflows/test.yml']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: gym-tracker-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Versionen
+        run: node scripts/check-version.js
+
+      - name: Übersetzung aktuell
+        run: |
+          node scripts/build-lang.js
+          git diff --exit-code -- www/lang-en.js || { echo "::error::www/lang-en.js passt nicht zu i18n/en.tsv: node scripts/build-lang.js ausführen"; exit 1; }
+
+      - name: Syntax
+        run: for f in www/js/*.js www/sw.js www/lang-en.js worker/src/*.js; do node --check "$f" 2>/dev/null || node --input-type=module --check < "$f" || { echo "::error file=$f::Syntaxfehler"; exit 1; }; done
+
+      - name: Playwright installieren
+        working-directory: gym-tracker-app/tests
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Rundgang durch die App
+        working-directory: gym-tracker-app/tests
+        run: |
+          (cd ../www && python3 -m http.server 8765 >/dev/null 2>&1 &)
+          for i in $(seq 1 20); do curl -sf http://localhost:8765/index.html >/dev/null && break; sleep 0.5; done
+          node smoke.mjs

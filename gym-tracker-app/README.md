@@ -4,6 +4,14 @@ Gym-App fürs Handy (früher „Gym Tracker“): Sätze loggen (mit Supersätzen
 
 **Download:** https://toniammersee.github.io/Gym/download/ (Android-APK und iPhone-Anleitung)
 
+Neu in 2.18.0: **Tempo, Sicherheit, Feedback und iPhone-Benachrichtigungen**
+- Schneller: Punkte/Streak/Erfolge werden zwischengespeichert (`memo`/`dataSig()`), Abhaken statt 200–350 ms nur noch 20–55 ms (6× gedrosselte CPU), Start ca. doppelt so schnell; Schriften liegen in der App (`www/fonts/`), Lebensmittel-Datenbank wird erst bei Bedarf aufgebaut
+- Daten zusätzlich in IndexedDB (`upcurve-data`), gespeichert wird gebündelt (`persistSoon`/`persistNow`); ist localStorage voll, läuft alles über IndexedDB weiter
+- Mahlzeit-Fotos höchstens 640 px, alte große Fotos werden einmal verkleinert
+- Fehlermeldungen: technische Fehler gehen automatisch an den Worker (`/report`), Feedback mit Screenshot unter Einstellungen → Hilfe, Übersicht unter Einstellungen → Meldungen (nur Admin-Konto); neue Fehler optional als GitHub-Issue (Secret `GH_ISSUES_TOKEN`)
+- Web-Push fürs iPhone (PWA auf dem Home-Bildschirm, mit Konto): die App plant wie auf Android, der Worker sendet zur richtigen Zeit
+- Automatische Tests in der CI: `.github/workflows/test.yml` (Rundgang mit Playwright) und Worker-Test vor jedem Veröffentlichen
+
 Neu in 2.17.0: **Neues Design überall**
 - Heute, Essen, Training, Erholung, Profil, Einstellungen und Spind neu gestaltet (lila Verlaufskarten)
 - Training: aktuelle Übung groß, erledigte zugeklappt, −/+ Satz, Pausen-Benachrichtigung mit nächstem Satz, Verlauf als Monatskalender mit Rekorden
