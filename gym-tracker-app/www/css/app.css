@@ -1734,3 +1734,12 @@ body.has-dock .rest{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 .admm{word-break:break-word}
 .admt{margin:0;white-space:pre-wrap;word-break:break-word}
 .admpre{white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:220px;overflow:auto;margin:6px 0 0;padding:8px;border-radius:8px;background:rgba(0,0,0,.25)}
+/* 2.20 Rezepte mit KI */
+.recai,.zai{gap:8px}
+.recai textarea,.recst ol{width:100%}
+.recai small.err,.zai small.err{color:var(--bad,#ff6b6b)}
+.recst summary{cursor:pointer;list-style:none}
+.recst summary::-webkit-details-marker{display:none}
+.recst ol{margin:10px 0 0;padding-left:20px;display:grid;gap:6px;font-size:14px;line-height:1.4}
+.addz.g4{grid-template-columns:repeat(4,1fr)}
+.recai textarea,textarea[data-d=steps]{font:inherit;font-size:15px;text-align:left;resize:vertical;min-height:64px;padding:10px 12px;line-height:1.4}

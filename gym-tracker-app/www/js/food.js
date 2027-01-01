@@ -178,11 +178,11 @@ function prepCard(){
   const pr=state.prep||[];
   let h='<section><div class="sec-h"><h3>Meal-Prep</h3><button class="link" data-act="prepnew-open">+ Planen</button></div>';
   const rows=pr.map(p=>{const t=state.mealTpls.find(x=>x.id===p.tplId);if(!t)return'';const s=tplSum(t);return'<div class="meal"><div class="grow"><b>'+esc(t.name)+'</b><small>'+p.n+' Portionen im Vorrat · '+fmt(s.kcal)+' kcal, P '+fmt(s.p,0)+' pro Portion</small></div><button class="btn sm" data-act="prep-eat" data-id="'+esc(p.id)+'">Essen</button><button class="x" data-act="prep-del" data-id="'+esc(p.id)+'" aria-label="Löschen">×</button></div>'}).join('');
-  if(!rows)return h+'<p class="empty">Plane, wie viele Portionen du vorkochst. Die App rechnet die Einkaufsmenge aus und zählt deinen Vorrat. Dafür brauchst du eine Mahlzeiten-Vorlage.</p></section>';
+  if(!rows)return h+'<p class="empty">Plane, wie viele Portionen du vorkochst. Die App rechnet die Einkaufsmenge aus und zählt deinen Vorrat. Dafür brauchst du ein Rezept.</p></section>';
   return h+'<div class="card">'+rows+'</div></section>';
 }
 function prepNewHtml(d){
-  if(!state.mealTpls.length)return hdr('Meal-Prep planen')+'<p class="empty">Speichere zuerst im Essen-Tab eine Mahlzeiten-Vorlage. Daraus plane ich dann die Portionen.</p>';
+  if(!state.mealTpls.length)return hdr('Meal-Prep planen')+'<p class="empty">Speichere zuerst im Essen-Tab ein Rezept. Daraus plane ich dann die Portionen.</p>';
   if(!d.tplId||!state.mealTpls.some(t=>t.id===d.tplId))d.tplId=state.mealTpls[0].id;
   const t=state.mealTpls.find(x=>x.id===d.tplId),n=clamp(Math.round(num(d.n))||1,1,40),s=tplSum(t);
   return hdr('Meal-Prep planen')+'<label class="field"><span>Gericht</span><select class="sel" data-d="tplId">'+state.mealTpls.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===d.tplId?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></label>'+
@@ -203,7 +203,7 @@ function leftHtml(){
     while(k>rk&&g>20){g-=10;k=f.kcal*g/100}
     return{f:f,g:g,k:k,p:f.p*g/100};
   }).filter(x=>x.k<=rk&&(rp<=5||x.p>=Math.min(8,rp))).sort((a,b)=>rp>5?(b.p/b.k-a.p/a.k):(Math.abs(a.k-Math.min(rk,350))-Math.abs(b.k-Math.min(rk,350)))).slice(0,6);
-  if(tp.length)h+='<section><div class="label">Deine Vorlagen</div><div class="card">'+tp.map(x=>'<div class="meal"><div class="grow"><b>'+esc(x.t.name)+'</b><small>P '+fmt(x.s.p,0)+' · K '+fmt(x.s.c,0)+' · F '+fmt(x.s.f,0)+'</small></div><div class="r"><b>'+fmt(x.s.kcal)+'</b><small>kcal</small></div><button class="btn sm" data-act="mtpl-use" data-id="'+esc(x.t.id)+'">Eintragen</button></div>').join('')+'</div></section>';
+  if(tp.length)h+='<section><div class="label">Deine Rezepte</div><div class="card">'+tp.map(x=>'<div class="meal"><div class="grow"><b>'+esc(x.t.name)+'</b><small>P '+fmt(x.s.p,0)+' · K '+fmt(x.s.c,0)+' · F '+fmt(x.s.f,0)+'</small></div><div class="r"><b>'+fmt(x.s.kcal)+'</b><small>kcal</small></div><button class="btn sm" data-act="mtpl-use" data-id="'+esc(x.t.id)+'">Eintragen</button></div>').join('')+'</div></section>';
   if(fd.length)h+='<section><div class="label">Einzelne Lebensmittel</div><div class="card">'+fd.map(x=>'<div class="meal"><div class="grow"><b>'+esc(x.f.name)+' '+x.g+' g</b><small>P '+fmt(x.p,0)+' g</small></div><div class="r"><b>'+fmt(x.k)+'</b><small>kcal</small></div><button class="btn sm" data-act="food-fill" data-id="'+esc(x.f.id)+'" data-g="'+x.g+'">Eintragen</button></div>').join('')+'</div></section>';
   if(!tp.length&&!fd.length)h+='<p class="empty">Nichts in deiner Datenbank passt zu den Resten. Probier etwas Leichtes.</p>';
   return h;
@@ -677,7 +677,7 @@ function fdBrowse(d){
     '<button class="fdai"'+(d.q?' hidden':'')+' data-act="fd-desc"><span class="fdai-i" aria-hidden="true">✨</span><span class="grow"><b>Beschreib, was du gegessen hast</b><small>Tippen oder sprechen, die KI rechnet</small></span><i aria-hidden="true">›</i></button>'+
     '<div class="fdtabs"'+(d.q?' hidden':'')+'>'+T.map(t=>'<button data-act="fd-cat" data-v="'+t[0]+'" aria-pressed="'+(t[0]==='all'?inAll:c===t[0])+'">'+t[1]+'</button>').join('')+'</div>'+
     '<div id="fdlist">'+fdList(d)+'</div>'+
-    ('<div class="row fdfoot"'+(d.q?' hidden':'')+'><button class="btn sm grow" data-act="fd-own">✏️ Selbst eintragen</button><button class="btn sm grow" data-act="fd-tplpick" data-type="'+esc(d.type)+'">🍲 Rezept / Vorlage</button></div>');
+    ('<div class="row fdfoot"'+(d.q?' hidden':'')+'><button class="btn sm grow" data-act="fd-own">✏️ Selbst eintragen</button><button class="btn sm grow" data-act="fd-tplpick" data-type="'+esc(d.type)+'">🍲 Rezept</button></div>');
 }
 const DESC_EX=['2 Eier und eine Scheibe Toast','Döner mit allem','Große Portion Spaghetti Bolognese','Skyr mit Beeren und Haferflocken'];
 function fdDescSheet(d){

@@ -459,7 +459,7 @@ function mealCard(tp,ms){
   return'<section class="mcard'+(l.length?'':' empty')+(open?' open':'')+'"><div class="mc-h"><span class="mc-ic" aria-hidden="true">'+mtIco(tp)+'</span><button class="grow mc-t" data-act="mlt-tog" data-v="'+esc(tp)+'"'+(l.length?'':' disabled')+'><b>'+esc(tp)+'</b><small>'+(l.length?l.length+' '+(l.length===1?'Eintrag':'Einträge')+' · '+fmt(s.p,0)+(mtGoal(tp)?' / '+mtGoal(tp):'')+' g P':mtGoal(tp)?'Noch leer · Ziel '+mtGoal(tp)+' g Protein':'Noch leer')+'</small></button>'+
     (l.length?'<span class="mc-k"><b>'+fmt(s.kcal)+'</b><small>kcal</small></span>':'')+'<button class="mc-add" data-act="fd-add" data-type="'+tp+'" aria-label="Zu '+tp+' hinzufügen">+</button></div>'+
     (open?'<div class="mc-l">'+l.map(mealRow).join('')+'</div>':'')+
-    (open||!l.length?'<div class="mc-f">'+(y.length&&!l.length?'<button class="chip sm" data-act="mly-day" data-type="'+tp+'">↺ Wie gestern</button>':'')+(state.mealTpls.length?'<button class="chip sm" data-act="fd-tplpick" data-type="'+tp+'">🍲 Rezept / Vorlage</button>':'')+(l.length?'<button class="chip sm" data-act="fd-tplfrom" data-type="'+tp+'">⭐ Als Vorlage</button>':'')+'</div>':'')+'</section>';
+    (open||!l.length?'<div class="mc-f">'+(y.length&&!l.length?'<button class="chip sm" data-act="mly-day" data-type="'+tp+'">↺ Wie gestern</button>':'')+(state.mealTpls.length?'<button class="chip sm" data-act="fd-tplpick" data-type="'+tp+'">🍲 Rezept</button>':'')+(l.length?'<button class="chip sm" data-act="fd-tplfrom" data-type="'+tp+'">⭐ Als Vorlage</button>':'')+'</div>':'')+'</section>';
 }
 function vFood(){
   if(ui.foodTab==='extras')return foodExtras();
@@ -506,22 +506,20 @@ function foodWeek(){
   if(top.length)h+='<section><div class="sec-h"><h3>Am häufigsten</h3></div><div class="card lst">'+top.map(([n,c])=>'<div class="lrow"><b class="grow">'+esc(n)+'</b><small>'+c.n+'× · Ø '+fmt(c.kcal/c.n)+' kcal · '+fmt(c.p/c.n,0)+' g P</small></div>').join('')+'</div></section>';
   return h;
 }
-/* 2.19 Rezepte = Vorlagen mit mehr als 1 Portion (t.portions), optional mit Gewicht fertig gekocht (t.cw, g) */
+/* Rezepte (2.20: Vorlagen und Rezepte sind eins). t.portions (ab 2: ein Eintrag pro Portion), t.cw Gewicht fertig gekocht (g), t.steps Zubereitung */
 const tplPor=t=>Math.max(1,Math.round(num(t&&t.portions))||1);
 const isRecipe=t=>tplPor(t)>1;
 function tplCard(t){
   const s=tplSum(t),por=tplPor(t),names=t.items.map(x=>x.name).slice(0,3).join(', ')+(t.items.length>3?' …':'');
   return'<div class="card tplc"><button class="tplc-main" data-act="fd-tpledit" data-id="'+esc(t.id)+'"><span class="grow"><b>'+esc(t.name)+'</b>'+(por>1?'<small>🍲 '+por+' Portionen'+(t.cw>0?' · je ca. '+fmt(t.cw/por)+' g':'')+'</small>':'')+'<small>'+esc(names)+'</small><small>P '+fmt(s.p,0)+' · K '+fmt(s.c,0)+' · F '+fmt(s.f,0)+' g'+(por>1?' pro Portion':'')+'</small></span><span class="r"><b>'+fmt(s.kcal)+'</b><small>'+(por>1?'kcal/Portion':'kcal')+'</small></span></button>'+
-    '<div class="row"><button class="btn sm primary grow" data-act="mtpl-use" data-id="'+esc(t.id)+'">'+(por>1?'Portion eintragen':'Eintragen')+'</button><button class="btn sm" data-act="fd-tpledit" data-id="'+esc(t.id)+'">Bearbeiten</button></div></div>';
+    '<div class="row"><button class="btn sm primary grow" data-act="mtpl-use" data-id="'+esc(t.id)+'">Eintragen</button><button class="btn sm" data-act="fd-tpledit" data-id="'+esc(t.id)+'">Bearbeiten</button></div></div>';
 }
 function foodTpls(){
-  let h='<h2>Essen</h2>'+foodSeg()+'<div class="row"><button class="btn primary grow" data-act="fd-recnew">🍲 Neues Rezept</button><button class="btn grow" data-act="fd-tplnew">📋 Neue Vorlage</button></div>';
-  if(!state.mealTpls.length)return h+'<div class="card empty-c"><b>Noch keine Rezepte</b><p class="small muted" style="margin:4px 0 0">Rezept: Zutaten für den ganzen Topf eintragen, Portionen festlegen, fertig. Danach trägst du einfach 1 oder 1,5 Portionen ein, oder wiegst deinen Teller ab.</p><p class="small muted" style="margin:6px 0 0">Vorlage: Gerichte, die du oft isst, z. B. dein Standard-Frühstück, mit einem Tipp eintragen.</p></div>';
-  const rec=state.mealTpls.filter(isRecipe);
-  if(rec.length)h+='<section><div class="sec-h"><h3>🍲 Rezepte</h3><small>'+rec.length+'</small></div><div class="stack">'+rec.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(tplCard).join('')+'</div></section>';
+  let h='<h2>Essen</h2>'+foodSeg()+'<div class="row"><button class="btn primary grow" data-act="fd-tplnew">🍲 Neues Rezept</button><button class="btn grow" data-act="fd-recai">✨ Mit KI erstellen</button></div>';
+  if(!state.mealTpls.length)return h+'<div class="card empty-c"><b>Noch keine Rezepte</b><p class="small muted" style="margin:4px 0 0">Leg Gerichte an, die du oft isst: vom Standard-Frühstück bis zum Chili für die ganze Woche. Oder sag der KI, was du kochen willst.</p><p class="small muted" style="margin:6px 0 0">Bei mehreren Portionen trägst du später 1 oder 1,5 Portionen ein oder wiegst deinen Teller ab.</p></div>';
   mealTypes().concat(['']).forEach(tp=>{
-    const l=state.mealTpls.filter(t=>!isRecipe(t)&&(t.type||'')===tp);if(!l.length)return;
-    h+='<section><div class="sec-h"><h3>'+(tp?mtIco(tp)+' Vorlagen '+tp:'Vorlagen für jede Mahlzeit')+'</h3><small>'+l.length+'</small></div><div class="stack">'+l.map(tplCard).join('')+'</div></section>';
+    const l=state.mealTpls.filter(t=>(t.type||'')===tp).sort((a,b)=>a.name.localeCompare(b.name));if(!l.length)return;
+    h+='<section><div class="sec-h"><h3>'+(tp?mtIco(tp)+' '+tp:'🍲 Für jede Mahlzeit')+'</h3><small>'+l.length+'</small></div><div class="stack">'+l.map(tplCard).join('')+'</div></section>';
   });
   return h;
 }
@@ -538,39 +536,77 @@ function baseOf(m){if(!(m.g>0))return null;const k=100/m.g;return Object.assign(
 function itemFromMeal(m){const b=baseOf(m);return b?tplItem(b,m.name,m.g):Object.assign({name:m.name,kcal:m.kcal,p:m.p,c:m.c,f:m.f},micro(m))}
 function tplSumTxt(d){if(!d.items.length)return'';const n=clamp(Math.round(num(d.portions))||1,1,40);return tplSumHtml(d)+(n>1?' pro Portion · '+fmt(tplSum(d).kcal*n)+' kcal gesamt':'')}
 function tplSumHtml(d){const s=tplSum(d);return'<b>'+fmt(s.kcal)+' kcal</b> · P '+fmt(s.p,0)+' · K '+fmt(s.c,0)+' · F '+fmt(s.f,0)+' g'}
+/* KI: Antwort (Name, Gramm, Werte je 100 g) → Zutat; bekannte Lebensmittel aus der Datenbank */
+function aiTplItem(x){
+  const F=fFind(x.name),base=F?fBase(F):{kcal:Math.max(0,Math.round(num(x.kcal100))),p:r1(Math.max(0,num(x.protein100))),c:r1(Math.max(0,num(x.carbs100))),f:r1(Math.max(0,num(x.fat100)))};
+  const it=tplItem(base,F?F.name:String(x.name).slice(0,60),Math.round(num(x.grams)));if(x.amount)it.amt=String(x.amount).slice(0,40);return it;
+}
+function recAiBox(d){
+  const left=ui.aiLeft!=null?' · noch '+ui.aiLeft+' heute':'';
+  return'<div class="card col recai"><b>✨ Rezept mit KI</b><small class="muted">Sag, was du kochen willst. Die KI schreibt Zutaten, Mengen, Nährwerte und Zubereitung.</small>'+
+    '<textarea class="in" id="raiq" data-d="aiq" rows="2" maxlength="300" placeholder="z. B. Chili con Carne für 4, viel Protein" aria-label="Was willst du kochen?">'+esc(d.aiq||'')+'</textarea>'+
+    (d.aiErr?'<small class="err">'+esc(d.aiErr)+'</small>':'')+
+    '<button class="btn primary" data-act="fd-raigo"'+(d.aiL?' disabled':'')+'>'+(d.aiL?'Die KI kocht gerade …':d.items.length?'✨ Neu erstellen (ersetzt die Zutaten)':'✨ Rezept erstellen')+'</button><small class="muted" style="text-align:center">Zählt als 1 KI-Anfrage'+left+'</small></div>';
+}
 function tplEditHtml(d){
   const day=ui.foodDay,ms=dayMeals(day),types=mealTypes().filter(t=>ms.some(m=>m.type===t));
-  const rec=d.rec||num(d.portions)>1,por=clamp(Math.round(num(d.portions))||1,1,40);
-  let h=hdr(rec?(d.id?'Rezept bearbeiten':'Neues Rezept'):(d.id?'Vorlage bearbeiten':'Neue Vorlage'))+
-    '<label class="field"><span>Name</span><input class="in l" data-d="name" value="'+esc(d.name)+'" placeholder="'+(rec?'z. B. Chili con Carne':'z. B. Haferflocken-Frühstück')+'"></label>'+
+  const por=clamp(Math.round(num(d.portions))||1,1,40),aiOpen=d.aiOpen!=null?d.aiOpen:(!d.id&&!d.items.length);
+  let h=hdr(d.id?'Rezept bearbeiten':'Neues Rezept')+
+    (aiOpen?recAiBox(d):'<button class="btn sm ghost" data-act="fd-raiopen">✨ Mit KI erstellen</button>')+
+    '<label class="field"><span>Name</span><input class="in l" data-d="name" value="'+esc(d.name)+'" placeholder="z. B. Chili con Carne"></label>'+
     '<div class="label">Gehört zu</div><div class="chips wrap">'+mealTypes().map(tp=>'<button class="chip" data-act="fd-ttype" data-v="'+tp+'" aria-pressed="'+(d.type===tp)+'">'+mtIco(tp)+' '+tp+'</button>').join('')+'<button class="chip" data-act="fd-ttype" data-v="" aria-pressed="'+(!d.type)+'">Jede Mahlzeit</button></div>'+
-    '<div class="card recp"><div class="swrow"><div><b>Portionen</b><small class="muted" style="display:block">'+(por>1?'Zutaten für den ganzen Topf, eingetragen wird pro Portion':'1 = normale Vorlage, ab 2 ist es ein Rezept')+'</small></div>'+
+    '<div class="card recp"><div class="swrow"><div><b>Portionen</b><small class="muted" style="display:block">'+(por>1?'Zutaten für alle Portionen zusammen, eingetragen wird pro Portion':'Die Zutaten werden einzeln eingetragen')+'</small></div>'+
       '<div class="stepper"><button class="btn sm" data-act="fd-tpor" data-v="-1" aria-label="Weniger Portionen">−</button><b id="tpor">'+por+'</b><button class="btn sm" data-act="fd-tpor" data-v="1" aria-label="Mehr Portionen">+</button></div></div>'+
       (por>1?'<label class="field"><span>Gewicht fertig gekocht in g (optional)</span><input class="in l" inputmode="decimal" data-d="cw" value="'+esc(d.cw||'')+'" placeholder="z. B. 1800"></label><small class="muted">Dann kannst du später deinen Teller abwiegen statt Portionen zu schätzen.</small>':'')+'</div>'+
     '<div class="sec-h"><div class="label">Zutaten</div><small id="tplsum">'+tplSumTxt(d)+'</small></div>';
-  h+=d.items.length?'<div class="card tpli">'+d.items.map((it,i)=>'<div class="meal"><div class="grow"><b>'+esc(it.name)+'</b><small id="ti'+i+'">'+fmt(it.kcal)+' kcal · '+mMac(it)+'</small></div>'+(it.base?'<label class="gin"><input class="in" inputmode="decimal" data-ti="'+i+'" value="'+esc(it.g)+'" aria-label="Menge in Gramm"><span>g</span></label>':'')+'<button class="x" data-act="fd-titem-del" data-i="'+i+'" aria-label="Zutat entfernen">×</button></div>').join('')+'</div>':'<p class="small muted" style="margin:0">Noch keine Zutaten. Füg sie unten hinzu.</p>';
-  h+='<div class="g3 addz"><button class="btn sm" data-act="pick-food-open">Datenbank</button><button class="btn sm" data-act="scan-open">Barcode</button><button class="btn sm" data-act="online-open">Online</button></div>';
+  h+=d.items.length?'<div class="card tpli">'+d.items.map((it,i)=>'<div class="meal"><div class="grow"><b>'+esc(it.name)+'</b><small id="ti'+i+'">'+(it.amt?esc(it.amt)+' · ':'')+fmt(it.kcal)+' kcal · '+mMac(it)+'</small></div>'+(it.base?'<label class="gin"><input class="in" inputmode="decimal" data-ti="'+i+'" value="'+esc(it.g)+'" aria-label="Menge in Gramm"><span>g</span></label>':'')+'<button class="x" data-act="fd-titem-del" data-i="'+i+'" aria-label="Zutat entfernen">×</button></div>').join('')+'</div>':'<p class="small muted" style="margin:0">Noch keine Zutaten. Füg sie unten hinzu.</p>';
+  h+='<div class="g4 addz"><button class="btn sm'+(d.zai?' primary':'')+'" data-act="fd-zai">✨ KI</button><button class="btn sm" data-act="pick-food-open">Datenbank</button><button class="btn sm" data-act="scan-open">Barcode</button><button class="btn sm" data-act="online-open">Online</button></div>';
+  if(d.zai)h+='<div class="card col zai"><label class="field"><span>Zutaten suchen mit KI</span><input class="in l" id="zaiq" data-d="zq" maxlength="300" value="'+esc(d.zq||'')+'" placeholder="z. B. 500 g Rinderhack, 2 Dosen Kidneybohnen"></label>'+(d.zErr?'<small class="err">'+esc(d.zErr)+'</small>':'')+
+    '<button class="btn sm primary" data-act="fd-zaigo"'+(d.zL?' disabled':'')+'>'+(d.zL?'Sucht …':'✨ Hinzufügen')+'</button><small class="muted">Mehrere Zutaten mit Komma trennen. Zählt als 1 KI-Anfrage.</small></div>';
   if(d.man)h+='<div class="card col manz"><label class="field"><span>Zutat</span><input class="in l" data-d="mn" value="'+esc(d.mn||'')+'" placeholder="z. B. Banane"></label><div class="g4"><label class="field"><span>kcal</span><input class="in l" inputmode="decimal" data-d="mk" value="'+esc(d.mk||'')+'"></label><label class="field"><span>Protein</span><input class="in l" inputmode="decimal" data-d="mp" value="'+esc(d.mp||'')+'"></label><label class="field"><span>Kohlenh.</span><input class="in l" inputmode="decimal" data-d="mc" value="'+esc(d.mc||'')+'"></label><label class="field"><span>Fett</span><input class="in l" inputmode="decimal" data-d="mf" value="'+esc(d.mf||'')+'"></label></div><button class="btn sm primary" data-act="fd-tman-add">Zutat hinzufügen</button></div>';
   else h+='<button class="btn sm ghost" data-act="fd-tman">+ Zutat von Hand eingeben</button>';
   if(types.length)h+='<div class="label">Aus dem Tagebuch übernehmen ('+(day===today()?'heute':dayLabel(day))+')</div><div class="chips wrap">'+types.map(tp=>'<button class="chip" data-act="fd-timport" data-v="'+tp+'">+ '+mtIco(tp)+' '+tp+' ('+ms.filter(m=>m.type===tp).length+')</button>').join('')+'</div>';
-  h+='<div class="row"><button class="btn primary grow" data-act="fd-tplsave">'+(rec?'Rezept speichern':'Vorlage speichern')+'</button>'+(d.id?'<button class="btn danger" data-act="fd-tpldel" data-confirm="1">Löschen</button>':'')+'</div>';
+  h+='<label class="field"><span>Zubereitung (optional, ein Schritt pro Zeile)</span><textarea class="in" data-d="steps" rows="'+Math.min(8,Math.max(3,String(d.steps||'').split('\n').length))+'" placeholder="Zwiebeln anbraten …">'+esc(d.steps||'')+'</textarea></label>';
+  h+='<div class="row"><button class="btn primary grow" data-act="fd-tplsave">Rezept speichern</button>'+(d.id?'<button class="btn danger" data-act="fd-tpldel" data-confirm="1">Löschen</button>':'')+'</div>';
   return h;
+}
+async function recAiGo(d){
+  const q=String(d.aiq||'').trim();if(q.length<3){toast('Schreib kurz, was du kochen willst');return}
+  if(aiNeedLogin())return;
+  d.aiL=true;d.aiErr='';renderSheets();
+  try{const o=await aiCall('recipe',{q:q});const it=(o.items||[]).filter(x=>x&&x.name&&num(x.grams)>0).map(aiTplItem);
+    if(!it.length)d.aiErr='Daraus konnte ich kein Rezept machen. Beschreib das Gericht etwas genauer.';
+    else{d.items=it;d.name=String(o.name||q).slice(0,60);d.portions=String(clamp(Math.round(num(o.portions))||4,1,40));d.cw=num(o.cookedG)>0?String(Math.round(num(o.cookedG))):'';
+      d.steps=(o.steps||[]).map(x=>String(x).trim()).filter(Boolean).slice(0,10).join('\n');d.aiOpen=false}
+  }catch(e){d.aiErr=aiErrTxt(e)}
+  d.aiL=false;if(ui.sheet&&ui.sheet.draft===d){renderSheets();if(!d.aiErr)toast('Rezept erstellt. Prüf die Mengen und speichere es.')}
+}
+async function recZaiGo(d){
+  const q=String(d.zq||'').trim();if(q.length<2){toast('Schreib, welche Zutat du suchst');return}
+  if(aiNeedLogin())return;
+  d.zL=true;d.zErr='';renderSheets();
+  try{const o=await aiCall('describe',{q:q});const it=(o.items||[]).filter(x=>x&&x.name&&num(x.grams)>0).map(aiTplItem);
+    if(!it.length)d.zErr='Keine Zutat erkannt. Schreib sie etwas genauer, z. B. „200 g Reis“.';
+    else{d.items.push(...it);d.zq='';d.zai=false;toast(it.length===1?'„'+it[0].name+'“ hinzugefügt':it.length+' Zutaten hinzugefügt')}
+  }catch(e){d.zErr=aiErrTxt(e)}
+  d.zL=false;if(ui.sheet&&ui.sheet.draft===d)renderSheets();
 }
 const PORTIONS=[0.5,1,1.5,2,3];
 function tplUseHtml(d){
-  const t=state.mealTpls.find(x=>x.id===d.id);if(!t)return hdr('Vorlage')+'<p class="empty">Die Vorlage gibt es nicht mehr.</p>';
-  const n=d.n,s=tplSum(t),por=tplPor(t),pg=t.cw>0?t.cw/por:0;
+  const t=state.mealTpls.find(x=>x.id===d.id);if(!t)return hdr('Rezept')+'<p class="empty">Das Rezept gibt es nicht mehr.</p>';
+  const n=d.n,s=tplSum(t),por=tplPor(t),pg=t.cw>0?t.cw/por:0,st=t.steps||[];
   return hdr(esc(t.name))+'<p class="small muted" style="margin:0">'+(por>1?'🍲 Rezept für '+por+' Portionen'+(pg?' · 1 Portion ≈ '+fmt(pg)+' g':''):esc(t.items.map(x=>x.name+(x.g?' '+fmt(x.g*n,0)+' g':'')).join(', ')))+'</p>'+
     '<div class="label">In welche Mahlzeit?</div><div class="chips wrap">'+mealTypes().map(tp=>'<button class="chip" data-act="fd-utype" data-v="'+tp+'" aria-pressed="'+(d.type===tp)+'">'+mtIco(tp)+' '+tp+'</button>').join('')+'</div>'+
     '<div class="label">Portionen</div><div class="row" style="align-items:center"><div class="stepper"><button class="btn sm" data-act="fd-un" data-v="'+Math.max(.25,n-.5)+'" aria-label="Weniger">−</button><b>'+fmt(n,2)+'</b><button class="btn sm" data-act="fd-un" data-v="'+Math.min(20,n+.5)+'" aria-label="Mehr">+</button></div><div class="chips grow">'+PORTIONS.map(p=>'<button class="chip" data-act="fd-un" data-v="'+p+'" aria-pressed="'+(n===p&&!d.g)+'">'+String(p).replace('.',',')+'×</button>').join('')+'</div></div>'+
     (pg?'<label class="field"><span>Oder abgewogen (g)</span><input class="in l" inputmode="decimal" data-ug="1" value="'+esc(d.g||'')+'" placeholder="z. B. '+fmt(pg)+'"></label>':'')+
     '<div class="card usesum" id="usesum">'+useSumHtml(s,n)+'</div>'+
+    (st.length?'<details class="card recst"><summary><b>Zubereitung</b> · '+st.length+' Schritte</summary><ol>'+st.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></details>':'')+
     '<button class="btn primary" data-act="fd-ulog">Zu '+d.type+' '+(ui.foodDay===today()?'heute':'am '+dayLabel(ui.foodDay))+' hinzufügen</button>';
 }
 function useSumHtml(s,n){return'<b>'+fmt(s.kcal*n)+' kcal</b><span>'+fmt(s.p*n,0)+' g Protein · '+fmt(s.c*n,0)+' g Kohlenh. · '+fmt(s.f*n,0)+' g Fett</span>'}
 function tplPickHtml(d){
   const l=state.mealTpls.slice().sort((a,b)=>((b.type===d.type)-(a.type===d.type))||a.name.localeCompare(b.name));
-  return hdr('Rezept oder Vorlage für '+d.type)+'<p class="small muted" style="margin:0">Vorlagen trägt ein Tipp ein, bei Rezepten wählst du die Portionen.</p><div class="card">'+l.map(t=>{const s=tplSum(t);return'<button class="meal lrow" data-act="fd-tpllog" data-id="'+esc(t.id)+'"><span class="grow"><b>'+esc(t.name)+'</b><small>'+(t.type?mtIco(t.type)+' '+t.type+' · ':'')+'P '+fmt(s.p,0)+' g</small></span><span class="r"><b>'+fmt(s.kcal)+'</b><small>kcal</small></span></button>'}).join('')+'</div><button class="btn ghost sm" data-act="fd-tplnew">+ Neue Vorlage</button>';
+  return hdr('Rezept für '+d.type)+'<p class="small muted" style="margin:0">Tippen trägt ein. Bei Rezepten mit mehreren Portionen wählst du die Menge.</p><div class="card">'+l.map(t=>{const s=tplSum(t);return'<button class="meal lrow" data-act="fd-tpllog" data-id="'+esc(t.id)+'"><span class="grow"><b>'+esc(t.name)+'</b><small>'+(t.type?mtIco(t.type)+' '+t.type+' · ':'')+'P '+fmt(s.p,0)+' g</small></span><span class="r"><b>'+fmt(s.kcal)+'</b><small>kcal</small></span></button>'}).join('')+'</div><button class="btn ghost sm" data-act="fd-tplnew">+ Neue Vorlage</button>';
 }
 function foodSheet2(s){
   if(s.type==='mtpl')return tplEditHtml(s.draft);
@@ -589,7 +625,7 @@ function tplTakeFood(base,name){
   ui.sheet.draft.items.push(tplItem(base,name,100));return true;
 }
 function openTplEdit(t,pre){
-  ui.sheet={type:'mtpl',draft:t?{id:t.id,name:t.name,type:t.type||'',portions:String(t.portions||1),cw:t.cw?String(t.cw):'',items:JSON.parse(JSON.stringify(t.items))}:Object.assign({id:'',name:'',type:'',items:[]},pre||{})};renderSheets();
+  ui.sheet={type:'mtpl',draft:t?{id:t.id,name:t.name,type:t.type||'',portions:String(t.portions||1),cw:t.cw?String(t.cw):'',steps:(t.steps||[]).join('\n'),items:JSON.parse(JSON.stringify(t.items))}:Object.assign({id:'',name:'',type:'',items:[]},pre||{})};renderSheets();
 }
 function foodAct(act,el){
   switch(act){
@@ -610,17 +646,22 @@ function foodAct(act,el){
       if(!nm){toast('Gib der Zutat einen Namen');return true}if(!k){toast('Trag Kalorien oder Makros ein');return true}
       d.items.push({name:nm,kcal:Math.round(k),p:r1(p),c:r1(c),f:r1(f)});d.mn=d.mk=d.mp=d.mc=d.mf='';d.man=false;renderSheets();return true}
     case'fd-timport':{const d=ui.sheet.draft,l=dayMeals(ui.foodDay).filter(m=>m.type===el.dataset.v);l.forEach(m=>d.items.push(itemFromMeal(m)));if(!d.type)d.type=el.dataset.v;renderSheets();toast(l.length+' Zutaten übernommen');return true}
-    case'fd-recnew':openTplEdit(null,{rec:true,portions:'4'});return true;
+    case'fd-recnew':openTplEdit(null);return true;
+    case'fd-recai':openTplEdit(null);setTimeout(()=>{const a=$('#raiq');if(a)a.focus()},80);return true;
+    case'fd-raiopen':ui.sheet.draft.aiOpen=true;renderSheets();setTimeout(()=>{const a=$('#raiq');if(a)a.focus()},60);return true;
+    case'fd-raigo':{const a=$('#raiq');if(a)ui.sheet.draft.aiq=a.value;recAiGo(ui.sheet.draft);return true}
+    case'fd-zai':{const d=ui.sheet.draft;d.zai=!d.zai;renderSheets();if(d.zai)setTimeout(()=>{const a=$('#zaiq');if(a)a.focus()},60);return true}
+    case'fd-zaigo':{const a=$('#zaiq');if(a)ui.sheet.draft.zq=a.value;recZaiGo(ui.sheet.draft);return true}
     case'fd-tpor':{const d=ui.sheet.draft;d.portions=String(clamp((Math.round(num(d.portions))||1)+(+el.dataset.v),1,40));renderSheets();return true}
     case'fd-tplsave':{const d=ui.sheet.draft,nm=(d.name||'').trim();
-      if(!nm){toast(d.rec||num(d.portions)>1?'Gib dem Rezept einen Namen':'Gib der Vorlage einen Namen');return true}if(!d.items.length){toast('Füg mindestens eine Zutat hinzu');return true}
+      if(!nm){toast('Gib dem Rezept einen Namen');return true}if(!d.items.length){toast('Füg mindestens eine Zutat hinzu');return true}
       const items=d.items.map(it=>{const o=Object.assign({},it);delete o.base;if(!(o.g>0))delete o.g;return o});
       const t=state.mealTpls.find(x=>x.id===d.id);
       const por=clamp(Math.round(num(d.portions))||1,1,40);
-      const cw=por>1?Math.round(num(d.cw))||0:0;
-      if(t){Object.assign(t,{name:nm,type:d.type||'',items:items});if(por>1)t.portions=por;else delete t.portions;if(cw>0)t.cw=cw;else delete t.cw}else state.mealTpls.push(Object.assign({id:uid(),name:nm,type:d.type||'',items:items},por>1?{portions:por}:{},cw>0?{cw:cw}:{}));
-      save();ui.sheet=null;ui.foodTab='vorlagen';render();toast(por>1?(t?'Rezept gespeichert':'Rezept „'+nm+'“ angelegt'):(t?'Vorlage gespeichert':'Vorlage „'+nm+'“ angelegt'));return true}
-    case'fd-tpldel':state.mealTpls=state.mealTpls.filter(x=>x.id!==ui.sheet.draft.id);save();ui.sheet=null;render();toast('Vorlage gelöscht');return true;
+      const cw=por>1?Math.round(num(d.cw))||0:0,steps=String(d.steps||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,15);
+      if(t){Object.assign(t,{name:nm,type:d.type||'',items:items});if(por>1)t.portions=por;else delete t.portions;if(cw>0)t.cw=cw;else delete t.cw;if(steps.length)t.steps=steps;else delete t.steps}else state.mealTpls.push(Object.assign({id:uid(),name:nm,type:d.type||'',items:items},por>1?{portions:por}:{},cw>0?{cw:cw}:{},steps.length?{steps:steps}:{}));
+      save();ui.sheet=null;ui.foodTab='vorlagen';render();toast(t?'Rezept gespeichert':'Rezept „'+nm+'“ angelegt');return true}
+    case'fd-tpldel':state.mealTpls=state.mealTpls.filter(x=>x.id!==ui.sheet.draft.id);save();ui.sheet=null;render();toast('Rezept gelöscht');return true;
     case'fd-tplpick':ui.sheet={type:'mtplpick',draft:{type:el.dataset.type}};renderSheets();return true;
     case'fd-tpllog':{const t=state.mealTpls.find(x=>x.id===el.dataset.id),tp=ui.sheet&&ui.sheet.draft.type;if(!t)return true;
       if(isRecipe(t)){ui.sheet={type:'mtpluse',draft:{id:t.id,type:tp||t.type||guessType(),n:1,back:'pick'}};renderSheets();return true}logTpl(t,ui.foodDay,tp,1);save();ui.sheet=null;render();toast('„'+t.name+'“ zu '+tp+' hinzugefügt');return true}
@@ -630,7 +671,7 @@ function foodAct(act,el){
   }
   return false;
 }
-/* Mengen in der Vorlage live ändern */
+/* Mengen im Rezept live ändern */
 function tplInput(t){
   if(t.dataset.ug!=null&&ui.sheet&&ui.sheet.type==='mtpluse'){const d=ui.sheet.draft,tp=state.mealTpls.find(x=>x.id===d.id);if(!tp||!(tp.cw>0))return true;
     const g=num(t.value);d.g=t.value;d.n=g>0?g/(tp.cw/tplPor(tp)):1;const e=$('#usesum');if(e)e.innerHTML=useSumHtml(tplSum(tp),d.n);return true}

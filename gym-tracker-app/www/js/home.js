@@ -577,8 +577,9 @@ async function imgDecode(file){
   const url=URL.createObjectURL(file);
   try{return await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=url})}finally{setTimeout(()=>URL.revokeObjectURL(url),5000)}
 }
-const APP_VER='2.19.0';
-const NEWS=[['2.19.0',[['🍲','Rezepte: ganzen Topf einmal anlegen, dann Portionen eintragen oder den Teller abwiegen']]],
+const APP_VER='2.20.0';
+const NEWS=[['2.20.0',[['✨','Rezepte mit KI erstellen und Zutaten mit KI suchen'],['🍲','Rezepte und Vorlagen sind jetzt eins']]],
+  ['2.19.0',[['🍲','Rezepte: ganzen Topf einmal anlegen, dann Portionen eintragen oder den Teller abwiegen']]],
   ['2.18.0',[['⚡','Schneller: Start und Abhaken von Sätzen deutlich flotter, auch mit viel Verlauf'],['💾','Deine Daten liegen jetzt doppelt sicher im Speicher des Geräts, auch wenn der normale Speicher voll ist'],['🔔','iPhone: Benachrichtigungen für Pause, Trainingstag, Supplements und Hamster (Upcurve zum Home-Bildschirm hinzufügen, Konto nötig)'],['💬','Feedback senden: unter Einstellungen → Hilfe, gern mit Screenshot'],['📷','Mahlzeit-Fotos brauchen viel weniger Platz']]],
   ['2.17.0',[['✨','Alles neu gestaltet: Heute, Essen, Training, Erholung und Profil in einem frischen Look'],['🏋️','Training: eine große Karte für die aktuelle Übung, erledigte Übungen klappen zu, Satz hinzufügen und entfernen, Verlauf als Kalender'],['🗣️','Essen einfach beschreiben: „2 Eier, Toast mit Butter“ und die KI rechnet alles aus'],['😴','Erholung: Check-in in einer Karte mit Schlaf, Gewicht, Energie und Laune, danach dein Körper auf einen Blick'],['🎖️','Ränge pro Übung bei den Erfolgen, mit Rang-Karte und „Als Ziel setzen“. Deine Vitrine zeigt Freunden, worauf du stolz bist'],['⚙️','Einstellungen in 4 Gruppen mit Suche, Ziele mit +/− und Hamster-Empfehlung'],['🎒','Spind mit Bereichen und Punkt für neue Teile. Das Hamster-Zimmer ist weg, Fell und Outfits findest du im Spind']]],
   ['2.16.1',[['🕒','Trainingszeit nachträglich ändern: in der Zusammenfassung auf „Minuten“ tippen oder im Verlauf auf „Zeit“'],['⏰','Training vergessen zu beenden? Die App merkt es am letzten Satz und setzt das Ende mit einem Tipp richtig']]],
