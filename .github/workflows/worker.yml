@@ -95,9 +95,11 @@ jobs:
           for i in 1 2 3 4 5 6; do curl -sf "$U/health" -o h.json && break; sleep 10; done
           cat h.json; echo
           jq -e '.ok and .key and .hub' h.json >/dev/null || { echo "::error::Worker antwortet nicht richtig"; exit 1; }
-          code=$(curl -s -o /dev/null -w '%{http_code}' "$U/admin/list")
+          # Die neue Version ist nicht sofort überall aktiv: bis zu 2 Minuten warten
+          for i in $(seq 1 12); do code=$(curl -s -o /dev/null -w '%{http_code}' "$U/admin/list"); [ "$code" = "401" ] && break; sleep 10; done
           [ "$code" = "401" ] || { echo "::error::Meldungen ohne Anmeldung: $code statt 401"; exit 1; }
-          curl -sf "$U/push/key" | jq -e '.key | length == 87' >/dev/null || { echo "::error::Push-Schlüssel fehlt"; exit 1; }
+          for i in $(seq 1 6); do curl -sf "$U/push/key" | jq -e '.key | length == 87' >/dev/null && ok=1 && break; sleep 10; done
+          [ -n "$ok" ] || { echo "::error::Push-Schlüssel fehlt"; exit 1; }
           code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$U/ai" -H 'Content-Type: application/json' -d '{"task":"chat"}')
           [ "$code" = "401" ] || { echo "::error::Ohne Anmeldung kam $code statt 401"; exit 1; }
           echo "Worker läuft, Anfragen ohne Anmeldung werden abgelehnt."
