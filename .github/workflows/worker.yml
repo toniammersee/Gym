@@ -25,6 +25,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Worker lokal testen (Fehlermeldungen, Feedback, Admin, Web-Push)
+        working-directory: gym-tracker-app/worker/test
+        run: |
+          npm install --no-audit --no-fund
+          node e2e.mjs
+
       - name: Gemini-Schlüssel und Modell prüfen
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -69,13 +79,27 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
 
+      - name: GitHub-Issues für neue Fehler (optional)
+        env:
+          GH_ISSUES_TOKEN: ${{ secrets.GH_ISSUES_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$GH_ISSUES_TOKEN" ]; then echo "Kein Secret GH_ISSUES_TOKEN: neue Fehler erscheinen nur in der App unter Einstellungen → Meldungen"; exit 0; fi
+          printf '%s' "$GH_ISSUES_TOKEN" | npx -y wrangler@4 secret put GH_ISSUES_TOKEN
+
       - name: Kurztest
         run: |
           set -e
           U=https://upcurve-ai.toni-ammersee.workers.dev
           for i in 1 2 3 4 5 6; do curl -sf "$U/health" -o h.json && break; sleep 10; done
           cat h.json; echo
-          jq -e '.ok and .key' h.json >/dev/null || { echo "::error::Worker antwortet nicht richtig"; exit 1; }
+          jq -e '.ok and .key and .hub' h.json >/dev/null || { echo "::error::Worker antwortet nicht richtig"; exit 1; }
+          # Die neue Version ist nicht sofort überall aktiv: bis zu 2 Minuten warten
+          for i in $(seq 1 12); do code=$(curl -s -o /dev/null -w '%{http_code}' "$U/admin/list"); [ "$code" = "401" ] && break; sleep 10; done
+          [ "$code" = "401" ] || { echo "::error::Meldungen ohne Anmeldung: $code statt 401"; exit 1; }
+          for i in $(seq 1 6); do curl -sf "$U/push/key" | jq -e '.key | length == 87' >/dev/null && ok=1 && break; sleep 10; done
+          [ -n "$ok" ] || { echo "::error::Push-Schlüssel fehlt"; exit 1; }
           code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$U/ai" -H 'Content-Type: application/json' -d '{"task":"chat"}')
           [ "$code" = "401" ] || { echo "::error::Ohne Anmeldung kam $code statt 401"; exit 1; }
           echo "Worker läuft, Anfragen ohne Anmeldung werden abgelehnt."

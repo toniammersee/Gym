@@ -579,8 +579,10 @@ const FDB_RAW=`🍌|Banane|obst|89|1.1|23|0.3|120|1 Stück||Banana
 /* ---------- 2.7 Essen hinzufügen ---------- */
 const FCAT=[['obst','🍎','Obst'],['gemuese','🥦','Gemüse'],['fleisch','🥩','Fleisch & Wurst'],['fisch','🐟','Fisch'],['milch','🥛','Milch & Joghurt'],['kaese','🧀','Käse & Eier'],['brot','🍞','Brot & Frühstück'],['beilage','🍚','Reis, Nudeln, Kartoffeln'],['huelse','🫘','Hülsenfrüchte & Tofu'],['nuss','🥜','Nüsse & Samen'],['fett','🧈','Öle & Aufstriche'],['suess','🍫','Süßes & Snacks'],['getr','🥤','Getränke'],['gericht','🍕','Gerichte & Fast Food'],['sport','💪','Protein & Sport']];
 const fnorm=s=>String(s||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
-const FDB=FDB_RAW.split('\n').map(l=>{const a=l.split('|');const it={ico:a[0],name:a[1],cat:a[2],kcal:+a[3],p:+a[4],c:+a[5],f:+a[6],pg:+a[7],pl:a[8],en:a[10]};it.keys=[fnorm(a[1]),fnorm(a[10])].concat((a[9]||'').split(',').filter(Boolean).map(fnorm));return it});
-const FDB_N=new Set(FDB.flatMap(x=>[fnorm(x.name),fnorm(x.en)]));
+/* Datenbank erst beim ersten Gebrauch aufbauen (spart Zeit beim Start) */
+let FDBC=null,FDBN=null;
+function fdb(){return FDBC||(FDBC=FDB_RAW.split('\n').map(l=>{const a=l.split('|');const it={ico:a[0],name:a[1],cat:a[2],kcal:+a[3],p:+a[4],c:+a[5],f:+a[6],pg:+a[7],pl:a[8],en:a[10]};it.keys=[fnorm(a[1]),fnorm(a[10])].concat((a[9]||'').split(',').filter(Boolean).map(fnorm));return it}))}
+function fdbN(){return FDBN||(FDBN=new Set(fdb().flatMap(x=>[fnorm(x.name),fnorm(x.en)])))}
 const OLD_FOODS=new Set(FOODS.map(x=>x[0]));
 const FPOP=['Hähnchenbrust','Reis gekocht','Haferflocken','Ei','Skyr','Magerquark','Banane','Apfel','Whey Protein','Nudeln gekocht','Kartoffeln','Brokkoli','Vollkornbrot','Brötchen','Lachs','Thunfisch (Dose, im Saft)','Rinderhack mager (5 %)','Milch 1,5 %','Hüttenkäse','Erdnussbutter','Mandeln','Griechischer Joghurt (10 %)','Proteinriegel','Döner','Pizza Margherita'];
 const PL_EN={'Stück':'piece','Scheibe':'slice','Scheiben':'slices','Becher':'cup','Glas':'glass','Tasse':'cup','Portion':'serving','Handvoll':'handful','EL':'tbsp','TL':'tsp','Schale':'bowl','Dose':'can','Dose klein':'small can','Flasche':'bottle','Filet':'fillet','Steak':'steak','Kugel':'ball','Kugeln':'scoops','Riegel':'bar','Scoop':'scoop','Zehe':'clove','Teller':'plate','Box':'box','Bowl':'bowl','Pizza':'pizza','Eier':'eggs','Stücke':'pieces','Packung':'pack'};
@@ -602,8 +604,8 @@ function fScore(keys,q){
   return best;
 }
 /* eigene Lebensmittel (ohne die früher automatisch angelegten Grundwerte) */
-function myFoods(){return state.foods.filter(f=>!(OLD_FOODS.has(f.name)||FDB_N.has(fnorm(f.name)))).map(f=>({ico:'⭐',name:f.name,cat:'mine',kcal:f.kcal,p:f.p,c:f.c,f:f.f,fi:f.fi,su:f.su,sa:f.sa,pg:f.pg||100,pl:f.pl||'100 g',id:f.id,keys:[fnorm(f.name)]}))}
-function fAll(){return myFoods().concat(FDB)}
+function myFoods(){return state.foods.filter(f=>!(OLD_FOODS.has(f.name)||fdbN().has(fnorm(f.name)))).map(f=>({ico:'⭐',name:f.name,cat:'mine',kcal:f.kcal,p:f.p,c:f.c,f:f.f,fi:f.fi,su:f.su,sa:f.sa,pg:f.pg||100,pl:f.pl||'100 g',id:f.id,keys:[fnorm(f.name)]}))}
+function fAll(){return myFoods().concat(fdb())}
 function fFavs(){return state.settings.ffav||(state.settings.ffav=[])}
 function fBase(it){return Object.assign({kcal:it.kcal,p:it.p,c:it.c,f:it.f},micro(it))}
 function fRecent(){const seen={},out=[];for(let i=state.meals.length-1;i>=0&&out.length<12;i--){const m=state.meals[i];if(m.demo)continue;const k=m.name.toLowerCase();if(!seen[k]){seen[k]=1;out.push(m)}}return out}
@@ -652,14 +654,14 @@ function fdList(d){
     return h;
   }
   let c=d.cat||(fRecent().length?'recent':'fav');
-  if(c==='all'){const n={};FDB.forEach(x=>n[x.cat]=(n[x.cat]||0)+1);return'<div class="label">Kategorien</div><div class="card fdl">'+[['pop','🔥','Beliebt']].concat(FCAT).map(t=>'<button class="fdcat" data-act="fd-cat" data-v="'+t[0]+'"><span class="fdi">'+t[1]+'</span><b class="grow">'+t[2]+'</b><small>'+(t[0]==='pop'?FPOP.length:n[t[0]]||0)+'</small><i aria-hidden="true">›</i></button>').join('')+'</div>'}
+  if(c==='all'){const n={};fdb().forEach(x=>n[x.cat]=(n[x.cat]||0)+1);return'<div class="label">Kategorien</div><div class="card fdl">'+[['pop','🔥','Beliebt']].concat(FCAT).map(t=>'<button class="fdcat" data-act="fd-cat" data-v="'+t[0]+'"><span class="fdi">'+t[1]+'</span><b class="grow">'+t[2]+'</b><small>'+(t[0]==='pop'?FPOP.length:n[t[0]]||0)+'</small><i aria-hidden="true">›</i></button>').join('')+'</div>'}
   if(FCAT.some(x=>x[0]===c)||c==='pop')h+='<button class="link small fdcb" data-act="fd-cat" data-v="all">‹ Alle Kategorien</button>';
-  if(c==='pop'){const r=FPOP.map(n=>FDB.find(x=>x.name===n)).filter(Boolean);h+='<div class="card fdl">'+put(r,'l')+'</div>'}
+  if(c==='pop'){const r=FPOP.map(n=>fdb().find(x=>x.name===n)).filter(Boolean);h+='<div class="card fdl">'+put(r,'l')+'</div>'}
   else if(c==='recent'){const r=fRecent();h+=r.length?'<div class="card fdl">'+r.map(m=>{ui.fdl.push(m);const i=ui.fdl.length-1,ic=(fFind(m.name)||{}).ico||'🍽️';
       return'<div class="fdr"><button class="fdr-m" data-act="fd-pick" data-s="r" data-i="'+i+'"><span class="fdi">'+ic+'</span><span class="grow"><b data-notr>'+esc(m.name)+(fFavs().includes(m.name)?' <em class="fstar">★</em>':'')+'</b><small>'+(m.g?fmt(m.g)+' g · ':'')+'<span class="fpg">'+fmt(m.p,1)+' g Protein</span></small></span><span class="fdk"><b>'+fmt(m.kcal)+'</b><small>kcal</small></span></button><button class="fdr-add" data-act="fd-quick" data-s="r" data-i="'+i+'" aria-label="Nochmal hinzufügen">+</button></div>'}).join('')+'</div>':'<p class="empty">Noch nichts gegessen.</p>'}
   else if(c==='fav'){const f=fFavs(),r=fAll().filter(x=>f.includes(x.name));h+=r.length?'<div class="card fdl">'+put(r,'l')+'</div>':'<p class="empty">Öffne ein Lebensmittel und tippe auf ☆, dann steht es hier.</p>'}
   else if(c==='mine'){const r=myFoods();h+=(r.length?'<div class="card fdl">'+put(r,'l')+'</div>':'<p class="empty">Noch keine eigenen Lebensmittel. Lege eins über „Selbst eintragen“ an und setze den Haken „merken“.</p>')}
-  else if(c){const r=FDB.filter(x=>x.cat===c);h+='<div class="card fdl">'+put(r,'l')+'</div>'}
+  else if(c){const r=fdb().filter(x=>x.cat===c);h+='<div class="card fdl">'+put(r,'l')+'</div>'}
   return h;
 }
 /* 2.17: Kopf mit Mahlzeit-Auswahl, KI-Leiste, Reiter Zuletzt/Favoriten/Meine/Alle */
@@ -704,7 +706,7 @@ async function fdDescGo(d){
   try{const o=await aiCall('describe',{q:q});
     d.ai.items=(o.items||[]).filter(x=>x&&x.name&&x.grams>0).slice(0,10).map(x=>{
       const F=fFind(x.name),base=F?fBase(F):{kcal:Math.max(0,Math.round(x.kcal100)),p:r1(Math.max(0,x.protein100)),c:r1(Math.max(0,x.carbs100)),f:r1(Math.max(0,x.fat100))};
-      let ico=F?F.ico:'🍽️';if(!F){const n=fnorm(x.name);let bs=0;FDB.forEach(it=>{const v=fScore(it.keys,n);if(v>bs){bs=v;ico=v>=70?it.ico:ico}})}
+      let ico=F?F.ico:'🍽️';if(!F){const n=fnorm(x.name);let bs=0;fdb().forEach(it=>{const v=fScore(it.keys,n);if(v>bs){bs=v;ico=v>=70?it.ico:ico}})}
       return{name:F?F.name:String(x.name).slice(0,60),ico:ico,g:String(Math.round(x.grams)),amt:String(x.amount||'').slice(0,40),guess:!!x.guess,base:base,on:true}});
     if(!d.ai.items.length)d.ai.err='Daraus konnte ich kein Essen erkennen. Beschreib es etwas genauer.';
   }catch(e){d.ai.err=aiErrTxt(e)}
@@ -864,7 +866,7 @@ async function aiRun(file){
     const o=await aiAsk(img.b64);
     d.ai.items=(o.items||[]).filter(x=>x&&x.name&&x.grams>0).slice(0,8).map(x=>{
       const F=fFind(x.name),base=F?fBase(F):{kcal:Math.max(0,Math.round(x.kcal100)),p:r1(Math.max(0,x.protein100)),c:r1(Math.max(0,x.carbs100)),f:r1(Math.max(0,x.fat100))};
-      let ico=F?F.ico:'🍽️';if(!F){const q=fnorm(x.name);let bs=0;FDB.forEach(it=>{const v=fScore(it.keys,q);if(v>bs){bs=v;ico=v>=70?it.ico:ico}})}
+      let ico=F?F.ico:'🍽️';if(!F){const q=fnorm(x.name);let bs=0;fdb().forEach(it=>{const v=fScore(it.keys,q);if(v>bs){bs=v;ico=v>=70?it.ico:ico}})}
       return{name:F?F.name:String(x.name).slice(0,60),ico:ico,g:String(Math.round(x.grams)),base:base,on:true}});
     if(!d.ai.items.length)d.ai.err=o.food===false?'Auf dem Foto erkenne ich kein Essen.':'Ich konnte nichts Genaues erkennen.';
   }catch(e){d.ai.err=aiErrTxt(e)}

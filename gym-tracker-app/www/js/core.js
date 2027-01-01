@@ -2,6 +2,30 @@
    Klassisches Skript ohne Build: alle Dateien teilen sich den globalen Bereich, Reihenfolge siehe index.html. */
 'use strict';
 let LANG='de',LOC='de-DE';
+/* 2.18 Fehlermeldungen: technische Fehler aus unseren Dateien gehen an den Worker (/report), höchstens 5 pro Sitzung.
+   Keine Trainingsdaten, nur Meldung, Stack, Version, Gerätetyp, Ansicht und eine zufällige Geräte-ID. */
+const RP_URL='https://upcurve-ai.toni-ammersee.workers.dev';
+const RP={n:0,seen:{}};
+function devId(){let d='';try{d=localStorage.getItem('upc.did');if(!d){d=crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('upc.did',d)}}catch(e){}return d||'x'}
+function platName(){const c=window.Capacitor;if(c&&c.isNativePlatform&&c.isNativePlatform())return'android';const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);let sa=false;try{sa=matchMedia('(display-mode: standalone)').matches||!!navigator.standalone}catch(e){}return(ios?'ios':'web')+(sa?'-app':'')}
+function reportErr(m,s){
+  try{
+    m=String(m||'').slice(0,400);s=String(s||'').slice(0,2000);
+    if(navigator.webdriver&&!window.RP_TEST)return;
+    if(!m||/^Script error\.?$|ResizeObserver loop|Load failed|Failed to fetch|NetworkError|AbortError|aborted|Network request failed/i.test(m))return;
+    if(!/\/js\/[a-z]+\.js|ota\/|lang-en\.js/.test(s))return;
+    const k=m+'|'+(s.split('\n')[1]||'');if(RP.seen[k]||RP.n>=5)return;RP.seen[k]=1;RP.n++;
+    const route=(location.hash||'').slice(1,24)+(typeof ui!=='undefined'&&ui&&ui.sheet?' / '+ui.sheet.type:'');
+    rpSend(JSON.stringify({m:m,s:s,v:typeof APP_VER!=='undefined'?APP_VER:'',p:platName(),route:route,dev:devId()}));
+  }catch(e){}
+}
+async function rpSend(body){
+  let h={'Content-Type':'text/plain'};
+  try{if(typeof SY!=='undefined'&&SY.auth&&typeof fbToken==='function'){const t=await Promise.race([fbToken(),new Promise((_,no)=>setTimeout(no,3000))]);if(t)h={'Content-Type':'application/json',Authorization:'Bearer '+t}}}catch(e){}
+  try{await fetch(RP_URL+'/report',{method:'POST',headers:h,body:body,keepalive:true})}catch(e){}
+}
+addEventListener('error',e=>{if(e&&e.error&&e.error.stack)reportErr(e.error.message||e.message,e.error.stack);else if(e&&e.message)reportErr(e.message,(e.filename||'')+':'+(e.lineno||0))});
+addEventListener('unhandledrejection',e=>{const r=e&&e.reason;if(r&&r.stack)reportErr(r.message||String(r),r.stack)});
 /* ---------- Helfer ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -169,7 +193,37 @@ function seedDemo(s){
 let state=null, dbc=null, lastDocs={}, flushing=false, again=false, saveTimer=null, syncMode='local';
 const ui={tab:'home',trainTab:'start',logView:'list',open:{},cmpA:null,cmpB:null,progEx:null,progMetric:'e1',recDraft:null,foodDay:today(),sheet:null,picker:null,rest:null,loading:true,calMonth:null,calDay:today(),measKey:'waist',importData:null,progTab:'kraft',figMode:'rec',rankView:'total',rpOpen:{},photos:[],photoSel:[],photosOk:undefined,lastAuto:0,autoErr:false,restored:false};
 
-function readLocal(){try{const t=localStorage.getItem(LS);return t?JSON.parse(t):null}catch(e){return null}}
+/* 2.18: Speicher. Der Zustand geht kurz nach jeder Änderung (nach dem nächsten Bild) in localStorage und in IndexedDB.
+   localStorage wird zuerst geschrieben und ist damit immer die neueste Kopie, solange Platz ist (ca. 5 MB).
+   Ist es voll, bleibt nur IndexedDB (ohne festes Limit); dann steht upc.store=idb und localStorage wird frei gemacht. */
+const SDB='upcurve-data',STORE_MK='upc.store';let sdb=null,persistT=0,dirty=false,lsFull=false;
+function sdbOpen(){return sdb?Promise.resolve(sdb):new Promise((res,rej)=>{try{const r=indexedDB.open(SDB,1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{sdb=r.result;sdb.onclose=()=>{sdb=null};res(sdb)};r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'))}catch(e){rej(e)}})}
+function sdbGet(k){return sdbOpen().then(d=>new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}))}
+function sdbPut(k,v){return sdbOpen().then(d=>new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=t.onabort=()=>rej(t.error)}))}
+function persistNow(){
+  if(!dirty||!state)return;dirty=false;clearTimeout(persistT);persistT=0;
+  const str=JSON.stringify(state);
+  if(!lsFull){try{localStorage.setItem(LS,str)}catch(e){lsFull=true}}
+  if(!window.indexedDB)return;
+  sdbPut('state',str).then(()=>{if(lsFull){try{localStorage.setItem(STORE_MK,'idb');localStorage.removeItem(LS)}catch(e){}}}).catch(()=>{});
+}
+function persistSoon(){dirty=true;if(persistT)return;persistT=setTimeout(persistNow,400);requestAnimationFrame(()=>setTimeout(persistNow,0))}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')persistNow()});
+window.addEventListener('pagehide',persistNow);
+const updOf=t=>{const m=/"updated":(\d+)/.exec(String(t).slice(0,400));return m?+m[1]:0};
+/* Lokale Kopie lesen: localStorage, außer es ist leer oder voll (dann IndexedDB) */
+async function readStore(){
+  let t=null;try{t=localStorage.getItem(LS)}catch(e){}
+  const mk=(()=>{try{return localStorage.getItem(STORE_MK)}catch(e){return null}})();
+  if(t&&mk!=='idb'){try{return JSON.parse(t)}catch(e){}}
+  if(!window.indexedDB){try{return t?JSON.parse(t):null}catch(e){return null}}
+  let d=null;
+  for(let i=0;i<(mk==='idb'?3:1)&&d==null;i++){try{d=await withTimeout(sdbGet('state'),mk==='idb'?6000:2500)}catch(e){d=null}}
+  const best=t&&(!d||updOf(t)>=updOf(d))?t:d;
+  if(best===d&&mk==='idb')lsFull=true;
+  if(!best&&mk==='idb')throw new Error('store');
+  try{return best?JSON.parse(best):null}catch(e){return null}
+}
 function shard(s){
   const d={core:{}};CORE_KEYS.forEach(k=>{d.core[k]=s[k]});
   const put=(prefix,arr,keyOf)=>{arr.forEach(it=>{const k=prefix+'_'+keyOf(it);(d[k]=d[k]||{items:[]}).items.push(it)})};
@@ -198,10 +252,27 @@ function setSync(m){
 }
 function save(){
   state.meta.updated=Date.now();XPC=null;ACC=null;DXC=null;STC=null;if(typeof frPublishSoon==='function')frPublishSoon();if(typeof widgetSoon==='function')widgetSoon();celebrateSoon();
-  try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){}
+  persistSoon();
   scheduleAuto();
   if(!dbc){if(syncOn()){setSync('pending');scheduleSync()}else setSync('local');return}
   setSync('pending');clearTimeout(saveTimer);saveTimer=setTimeout(flush,1200);
+}
+/* 2.18: Zwischenspeicher für teure Auswertungen (Punkte, Rekorde, Serien).
+   Schlüssel ist eine schnelle Prüfsumme über alle Daten, die sie brauchen; ändert sich etwas, wird neu gerechnet. */
+const MEMO={};let SIGC=null;
+function memo(k,key,fn){const m=MEMO[k];if(m&&m.key===key)return m.v;const v=fn();MEMO[k]={key:key,v:v};return v}
+function sigNum(h,v){return(Math.imul(h,31)+(typeof v==='number'?Math.round(v*100):typeof v==='string'?strSig(v):v?1:0))|0}
+function strSig(s){let h=7;for(let i=0;i<s.length;i++)h=(Math.imul(h,31)+s.charCodeAt(i))|0;return h}
+function dataSig(){
+  if(SIGC)return SIGC;
+  let w=state.workouts.length;
+  for(const x of state.workouts){w=sigNum(w,x.start);w=sigNum(w,x.end||0);w=sigNum(w,x.day);for(const e of x.exercises){w=sigNum(w,e.exId);for(const t of e.sets){w=sigNum(w,+t.kg||0);w=sigNum(w,+t.reps||0);w=sigNum(w,+t.repsR||0);w=sigNum(w,!!t.done);w=sigNum(w,t.t||'')}}}
+  let m=state.meals.length;for(const x of state.meals){m=sigNum(m,x.day);m=sigNum(m,+x.p||0);m=sigNum(m,+x.kcal||0)}
+  let r=state.recovery.length;for(const x of state.recovery){r=sigNum(r,x.day);r=sigNum(r,+x.sleep||0);r=sigNum(r,+x.kg||0)}
+  const small=JSON.stringify([state.goals,state.weeklyGoal,state.pauses,state.targets,state.exercises.length,state.water,(state.tasks||[]).length,state.bw.length,state.bw[state.bw.length-1],state.steps,state.settings&&state.settings.stepGoal]);
+  SIGC=w+'.'+m+'.'+r+'.'+strSig(small);
+  Promise.resolve().then(()=>{SIGC=null});
+  return SIGC;
 }
 async function flush(){
   if(!dbc)return;
@@ -224,7 +295,11 @@ async function flush(){
 }
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
 async function loadAll(){
-  const local=readLocal();
+  let local=null;
+  try{local=await readStore()}catch(e){
+    /* Daten liegen in IndexedDB, die aber gerade nicht antwortet: nichts überschreiben, neu laden lassen */
+    $('#main').innerHTML='<div class="card" style="margin-top:30px"><h3>Daten gerade nicht lesbar</h3><p class="muted">Der Speicher des Geräts antwortet nicht. Deine Daten sind nicht weg. Bitte die App komplett schließen und neu öffnen.</p><button class="btn pri" onclick="location.reload()">Neu laden</button></div>';
+    throw e}
   let cloud=null;
   try{
     if(window.claude&&window.claude.use){

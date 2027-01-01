@@ -56,7 +56,8 @@ function muscleChips(w){
 
 /* ---------- Punkte und Level ---------- */
 function workoutPts(w,pr){return 50+Math.min(30,wkSets(w))*4+Math.min(100,Math.round(wkVol(w)/200))+pr*25}
-function pointsTable(){
+function pointsTable(){return memo('pointsTable',dataSig(),pointsTable0)}
+function pointsTable0(){
   const best={},out=[];
   state.workouts.forEach(w=>{
     let pr=0;
@@ -692,7 +693,8 @@ function goalsSection(){
   return h+'<div class="card goals">'+state.targets.map(goalCard).join('')+'</div></section>';
 }
 function weekCounts(){const m={};state.workouts.forEach(w=>{const k=weekStart(w.day);m[k]=(m[k]||0)+1});return m}
-function streaks(){
+function streaks(){return memo('streaks',dataSig()+'|'+today(),streaks0)}
+function streaks0(){
   const g=state.weeklyGoal||3,m=weekCounts(),c0=weekStart(today());
   let cur=0,k=c0;if((m[k]||0)>=g)cur++;
   k=addDays(c0,-7);while((m[k]||0)>=g||pausedWeek(k)){if((m[k]||0)>=g)cur++;k=addDays(k,-7)}
@@ -700,7 +702,8 @@ function streaks(){
   Object.keys(m).sort().forEach(w=>{if(m[w]>=g){run=(prev&&addDays(prev,7)===w)?run+1:1;prev=w;best=Math.max(best,run)}else{run=0;prev=null}});
   return{cur:cur,best:best,thisWeek:m[c0]||0,g:g};
 }
-function prCount(){
+function prCount(){return memo('prCount',dataSig(),prCount0)}
+function prCount0(){
   const best={};let n=0;
   state.workouts.forEach(w=>w.exercises.forEach(e=>{
     const eff=effSets(e.exId,e.sets,w.day),b=bestSet(eff);if(!b)return;
@@ -710,7 +713,8 @@ function prCount(){
   }));
   return n;
 }
-function badges(){
+function badges(){return memo('badges',dataSig()+'|'+today(),badges0)}
+function badges0(){
   const n=state.workouts.length,st=streaks(),vol=state.workouts.reduce((a,w)=>a+wkVol(w),0)/1000,pr=prCount();
   const goal=state.targets.some(t=>{const ses=sessionsFor(t.exId);return ses.length&&Math.max(...ses.map(x=>x.e1))>=t.kg});
   const B=(name,desc,cur,max)=>({name:name,desc:desc,cur:cur,max:max,ok:cur>=max});

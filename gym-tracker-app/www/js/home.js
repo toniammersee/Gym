@@ -23,7 +23,8 @@ function dayOk(d,I){I=I||dayIdx();return!!I.wd[d]||(pGoal()>0&&(I.prot[d]||0)>=p
 /* Streak: ein Tag zählt mit Training oder (Ruhetag) erreichtem Protein- und Schrittziel.
    Jede Woche mit erfülltem Wochenziel bringt einen Streak-Schutz (max. 2). Pausenzeiten unterbrechen nicht. */
 let STC=null;
-function dailyStreak(){
+function dailyStreak(){return memo('dailyStreak',dataSig()+'|'+today(),dailyStreak0)}
+function dailyStreak0(){
   if(STC)return STC;
   const I=dayIdx(),t=today(),g=state.weeklyGoal||3,days=Object.keys(I.wd).concat(Object.keys(I.prot)).filter(d=>dayOk(d,I)).sort();
   const res={cur:0,best:0,fr:0,todayOk:dayOk(t,I),st:{},n:0};
@@ -81,7 +82,8 @@ const STRMS=[
   ['pull',/^klimmzüge$/i,'Klimmzüge','reps',[1,5,10,15,20]],
   ['dips',/^dips$/i,'Dips','reps',[5,10,15,20,30]]
 ];
-function strengthMs(){
+function strengthMs(){return memo('strengthMs',dataSig(),strengthMs0)}
+function strengthMs0(){
   const out=[];
   STRMS.forEach(m=>{
     const ex=state.exercises.find(e=>m[1].test(e.name.trim()));if(!ex)return;
@@ -127,7 +129,8 @@ const ACH=[
   ['gold','Goldhamster gefunden','✨',()=>(state.hamGold||[]).length,[1,3,6,10],'']
 ];
 let ACC=null;
-function achInfo(){
+function achInfo(){return memo('achInfo',dataSig()+'|'+today()+'|'+(state.hamGold||[]).length,achInfo0)}
+function achInfo0(){
   if(ACC)return ACC;let xp=0,plat=0;const ids=[];
   const list=ACH.map(a=>{const cur=a[3](),t=a[4].filter(v=>cur>=v).length;for(let i=0;i<t;i++){xp+=TIERS[i][1];ids.push(a[0]+':'+i)}if(t===4)plat++;return{id:a[0],name:a[1],ic:a[2],cur:cur,tier:t,next:a[4][t],steps:a[4],u:a[5]}});
   ACC={list:list,xp:xp,plat:plat,ids:ids};Promise.resolve().then(()=>{ACC=null});return ACC;
@@ -574,8 +577,9 @@ async function imgDecode(file){
   const url=URL.createObjectURL(file);
   try{return await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=url})}finally{setTimeout(()=>URL.revokeObjectURL(url),5000)}
 }
-const APP_VER='2.17.0';
-const NEWS=[['2.17.0',[['✨','Alles neu gestaltet: Heute, Essen, Training, Erholung und Profil in einem frischen Look'],['🏋️','Training: eine große Karte für die aktuelle Übung, erledigte Übungen klappen zu, Satz hinzufügen und entfernen, Verlauf als Kalender'],['🗣️','Essen einfach beschreiben: „2 Eier, Toast mit Butter“ und die KI rechnet alles aus'],['😴','Erholung: Check-in in einer Karte mit Schlaf, Gewicht, Energie und Laune, danach dein Körper auf einen Blick'],['🎖️','Ränge pro Übung bei den Erfolgen, mit Rang-Karte und „Als Ziel setzen“. Deine Vitrine zeigt Freunden, worauf du stolz bist'],['⚙️','Einstellungen in 4 Gruppen mit Suche, Ziele mit +/− und Hamster-Empfehlung'],['🎒','Spind mit Bereichen und Punkt für neue Teile. Das Hamster-Zimmer ist weg, Fell und Outfits findest du im Spind']]],
+const APP_VER='2.18.0';
+const NEWS=[['2.18.0',[['⚡','Schneller: Start und Abhaken von Sätzen deutlich flotter, auch mit viel Verlauf'],['💾','Deine Daten liegen jetzt doppelt sicher im Speicher des Geräts, auch wenn der normale Speicher voll ist'],['🔔','iPhone: Benachrichtigungen für Pause, Trainingstag, Supplements und Hamster (Upcurve zum Home-Bildschirm hinzufügen, Konto nötig)'],['💬','Feedback senden: unter Einstellungen → Hilfe, gern mit Screenshot'],['📷','Mahlzeit-Fotos brauchen viel weniger Platz']]],
+  ['2.17.0',[['✨','Alles neu gestaltet: Heute, Essen, Training, Erholung und Profil in einem frischen Look'],['🏋️','Training: eine große Karte für die aktuelle Übung, erledigte Übungen klappen zu, Satz hinzufügen und entfernen, Verlauf als Kalender'],['🗣️','Essen einfach beschreiben: „2 Eier, Toast mit Butter“ und die KI rechnet alles aus'],['😴','Erholung: Check-in in einer Karte mit Schlaf, Gewicht, Energie und Laune, danach dein Körper auf einen Blick'],['🎖️','Ränge pro Übung bei den Erfolgen, mit Rang-Karte und „Als Ziel setzen“. Deine Vitrine zeigt Freunden, worauf du stolz bist'],['⚙️','Einstellungen in 4 Gruppen mit Suche, Ziele mit +/− und Hamster-Empfehlung'],['🎒','Spind mit Bereichen und Punkt für neue Teile. Das Hamster-Zimmer ist weg, Fell und Outfits findest du im Spind']]],
   ['2.16.1',[['🕒','Trainingszeit nachträglich ändern: in der Zusammenfassung auf „Minuten“ tippen oder im Verlauf auf „Zeit“'],['⏰','Training vergessen zu beenden? Die App merkt es am letzten Satz und setzt das Ende mit einem Tipp richtig']]],
   ['2.16.0',[['✨','Dein Jahresrückblick als Story zum Durchtippen, mit deinem Trainingstyp'],['🐹','Dein Hamster wird satt und rund, wenn du dein Proteinziel schaffst, und schaut abends in ein leeres Schälchen, wenn noch viel fehlt'],['🛞','Sein Laufrad dreht sich so schnell, wie du heute Schritte machst'],['🏋️','Im Training hebt er seine Mini-Hantel so oft, wie du Wiederholungen machst. Bei Rekorden gibt’s Daumen hoch, beim Schwänzen einen Facepalm'],['😴','Nachts schläft er mit Mütze und Decke, und ab Level 65 und 80 bekommt er zwei neue Stufen'],['📈','Projektion: Wohin dein Gewicht beim aktuellen Tempo geht, mit ehrlicher Einschätzung'],['🎯','Zielkörper: Wunschgewicht und Körperfett ergeben einen Plan mit Aufbau- und Diätphasen'],['🤖','KI-Fazit nach jedem Training, KI-Check für Ziele und ehrlicher Vergleich mit dir vor ein paar Monaten'],['👥','Gemeinsames Training zeigt die Sätze deines Partners live und ein Duell um das Volumen'],['📷','Freunde per QR-Code im Gym hinzufügen']]],
   ['2.15.1',[['🐹','Hamster-Sprechblasen repariert: Sie bleiben normal groß, verdecken keine Knöpfe mehr und verschwinden beim Scrollen. Und es ist immer nur ein Hamster zu sehen']]],

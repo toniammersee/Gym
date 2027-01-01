@@ -1,6 +1,8 @@
 /* Upcurve KI-Worker
    POST /ai  {task:'food'|'label'|'chat', ...}  mit  Authorization: Bearer <Firebase-ID-Token>
    GET  /health
+   2.18: POST /report (Fehler aus der App, ohne Anmeldung), POST /feedback, GET|POST /admin/* (nur Admin-Konto),
+         GET /push/key, POST /push/sub|sched|off|test (Web-Push, mit Anmeldung) – Speicher im Durable Object Hub
    - Nur angemeldete Nutzer des Firebase-Projekts (Token wird mit Googles öffentlichen Schlüsseln geprüft)
    - Tageslimit pro Nutzer über ein Durable Object (Limiter)
    - Der Gemini-Schlüssel und alle Anweisungen an die KI bleiben hier, nie in der App */
@@ -9,6 +11,7 @@ const ORIGINS = [/^https:\/\/toniammersee\.github\.io$/, /^https?:\/\/localhost(
 const JWKS = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models/';
 const MAX_IMG = 1_500_000; // Base64-Zeichen (~1,1 MB Bild)
+export { Hub } from './hub.js';
 
 function cors(req) {
   const o = req.headers.get('Origin') || '';
@@ -30,7 +33,8 @@ async function googleKeys(env) {
   return keys;
 }
 const b64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
-export async function verifyToken(tok, env, now = Date.now() / 1000) {
+export async function verifyToken(tok, env, now) { const c = await verifyClaims(tok, env, now); return c ? c.sub : null; }
+export async function verifyClaims(tok, env, now = Date.now() / 1000) {
   const p = String(tok || '').split('.');
   if (p.length !== 3) return null;
   let h, c;
@@ -44,7 +48,62 @@ export async function verifyToken(tok, env, now = Date.now() / 1000) {
   if (c.aud !== pid || c.iss !== 'https://securetoken.google.com/' + pid) return null;
   if (!(c.exp > now) || !(c.iat <= now + 300) || !(c.auth_time <= now + 300)) return null;
   if (typeof c.sub !== 'string' || !c.sub || c.sub.length > 128) return null;
-  return c.sub;
+  return c;
+}
+const hex = buf => [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
+const sha = async s => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+/* Admin = Konto, dessen E-Mail (klein, ohne Leerzeichen) als SHA-256 in ADMIN_H steht (nie die E-Mail selbst im Code) */
+async function isAdmin(c, env) {
+  const e = String((c && c.email) || '').trim().toLowerCase();
+  return !!e && String(env.ADMIN_H || '').split(',').map(x => x.trim()).filter(Boolean).includes(await sha(e));
+}
+async function claimsOf(req, env) {
+  const a = req.headers.get('Authorization') || '';
+  if (!/^Bearer\s+\S/i.test(a)) return null;
+  try { return await verifyClaims(a.replace(/^Bearer\s+/i, ''), env); } catch { return null; }
+}
+const hub = env => env.HUB.get(env.HUB.idFromName('hub'));
+async function toHub(req, env, path, body) {
+  const r = await hub(env).fetch('https://hub' + path, body ? { method: 'POST', body: JSON.stringify(body) } : {});
+  return json(req, await r.json(), r.status);
+}
+async function readJson(req, max) {
+  if ((+req.headers.get('Content-Length') || 0) > max) return null;
+  const t = await req.text(); if (t.length > max) return null;
+  try { return JSON.parse(t); } catch { return null; }
+}
+/* Fehler-Signatur: Meldung ohne Zahlen + erste Stack-Zeile ohne Adresse und Spalte */
+function frame(s) { const l = String(s || '').split('\n').map(x => x.trim()).find(x => /\.js|<anonymous>|eval/.test(x)) || ''; return l.replace(/\(?(https?|capacitor|file):\/\/[^/]*\//g, '').replace(/(:\d+){1,2}\)?$/, '').replace(/\?[^:\s)]*/g, ''); }
+async function extra(req, env, url) {
+  const p = url.pathname, ip = await sha('ip' + (req.headers.get('CF-Connecting-IP') || '')), dev = b => String(b.dev || '').replace(/[^a-z0-9-]/gi, '').slice(0, 40) || 'x';
+  if (p === '/report' && req.method === 'POST') {
+    const b = await readJson(req, 20000); if (!b) return json(req, { error: 'bad' }, 400);
+    const m = String(b.m || '').slice(0, 400), s = String(b.s || '').slice(0, 2000);
+    const sig = (await sha(m.replace(/\d+/g, '#') + '|' + frame(s))).slice(0, 24);
+    const ours = /(\/js\/|ota\/)[a-z]+\.js/.test(s), auth = !!(await claimsOf(req, env));
+    return toHub(req, env, '/report', { sig, m, s, v: b.v, p: b.p, route: b.route, dev: dev(b), ip: ip.slice(0, 16), ours, auth });
+  }
+  if (p === '/feedback' && req.method === 'POST') {
+    const b = await readJson(req, 700000); if (!b) return json(req, { error: 'too_big' }, 413);
+    const c = await claimsOf(req, env);
+    return toHub(req, env, '/feedback', { text: b.text, img: b.img, v: b.v, p: b.p, name: c ? String(b.name || '').slice(0, 60) : '', dev: dev(b), ip: ip.slice(0, 16) });
+  }
+  if (p === '/push/key' && req.method === 'GET') return toHub(req, env, '/push/key');
+  if (p.startsWith('/admin/') || p.startsWith('/push/')) {
+    const c = await claimsOf(req, env); if (!c) return json(req, { error: 'auth' }, 401);
+    if (p.startsWith('/admin/')) {
+      if (!(await isAdmin(c, env))) return json(req, { error: 'forbidden' }, 403);
+      if (p === '/admin/list' && req.method === 'GET') return toHub(req, env, '/admin/list');
+      if (p === '/admin/done' && req.method === 'POST') { const b = await readJson(req, 2000); return toHub(req, env, '/admin/done', b || {}); }
+      return json(req, { error: 'not_found' }, 404);
+    }
+    if (req.method !== 'POST' || !['/push/sub', '/push/sched', '/push/off', '/push/test'].includes(p)) return json(req, { error: 'not_found' }, 404);
+    const b = await readJson(req, 60000); if (!b) return json(req, { error: 'bad' }, 400);
+    if (p === '/push/sched' && !(await take(env, 'push:' + c.sub, 300)).ok) return json(req, { error: 'limit' }, 429);
+    if (p === '/push/test' && !(await take(env, 'pusht:' + c.sub, 10)).ok) return json(req, { error: 'limit' }, 429);
+    return toHub(req, env, p, { ...b, uid: c.sub });
+  }
+  return null;
 }
 
 /* ---------- Tageslimit ---------- */
@@ -58,8 +117,8 @@ export class Limiter {
     return Response.json({ ok: true, left: limit - cur - 1 });
   }
 }
-async function take(env, uid) {
-  const limit = Math.max(1, parseInt(env.DAILY_LIMIT, 10) || 40);
+async function take(env, uid, lim) {
+  const limit = lim || Math.max(1, parseInt(env.DAILY_LIMIT, 10) || 40);
   const stub = env.LIMITER.get(env.LIMITER.idFromName(uid));
   const r = await stub.fetch('https://limiter/', { method: 'POST', body: JSON.stringify({ day: new Date().toISOString().slice(0, 10), limit }) });
   return Object.assign(await r.json(), { limit });
@@ -153,8 +212,9 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
-    if (url.pathname === '/health') return json(req, { ok: true, model: env.MODEL, models: models(env), key: !!env.GEMINI_API_KEY });
-    if (url.pathname !== '/ai' || req.method !== 'POST') return json(req, { error: 'not_found' }, 404);
+    if (url.pathname === '/health') return json(req, { ok: true, model: env.MODEL, models: models(env), key: !!env.GEMINI_API_KEY, hub: !!env.HUB, issues: !!env.GH_ISSUES_TOKEN });
+    if (url.pathname !== '/ai') { const r = env.HUB ? await extra(req, env, url) : null; return r || json(req, { error: 'not_found' }, 404); }
+    if (req.method !== 'POST') return json(req, { error: 'not_found' }, 404);
     const auth = req.headers.get('Authorization') || '';
     let uid = null;
     try { uid = await verifyToken(auth.replace(/^Bearer\s+/i, ''), env); } catch { return json(req, { error: 'auth_unavailable' }, 503); }

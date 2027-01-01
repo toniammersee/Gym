@@ -194,7 +194,7 @@ function openMeal(pre){
 /* ---------- Rechner, Scan, Export, Erinnerungen ---------- */
 const r1=v=>Math.round(v*10)/10;
 const CAP=()=>window.Capacitor&&window.Capacitor.Plugins;
-const LN=()=>{const c=CAP();return c&&c.LocalNotifications};
+const LN=()=>{const c=CAP();return c&&c.LocalNotifications||(c?null:WPN())};
 async function scheduleReminders(){
   const L=LN();if(!L)return false;
   try{
@@ -376,12 +376,29 @@ async function mealPhotosLoad(){
 }
 async function mealPhotoPick(file){
   const d=ui.sheet&&ui.sheet.type==='meal'&&ui.sheet.draft;if(!file||!d)return;
-  try{const bmp=await createImageBitmap(file),sc=Math.min(1,640/Math.max(bmp.width,bmp.height));
+  try{const bmp=await createImageBitmap(file),sc=Math.min(1,MPH_MAX/Math.max(bmp.width,bmp.height));
     const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
-    d.photoBlob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.75));if(d.photoUrl)URL.revokeObjectURL(d.photoUrl);d.photoUrl=URL.createObjectURL(d.photoBlob);d.photoDel=false;renderSheets();
+    d.photoBlob=await new Promise(r=>c.toBlob(r,'image/jpeg',MPH_Q));if(d.photoUrl)URL.revokeObjectURL(d.photoUrl);d.photoUrl=URL.createObjectURL(d.photoBlob);d.photoDel=false;renderSheets();
   }catch(e){toast('Das Foto konnte nicht geladen werden')}
 }
-async function mealPhotoSave(id,day,blob){try{await pReq((await pStore('readwrite')).put({id:'m:'+id,kind:'meal',day:day,ts:Date.now(),blob:blob}));await mealPhotosLoad()}catch(e){toast('Das Foto konnte nicht gespeichert werden')}}
+/* 2.18: Mahlzeit-Fotos klein halten (640 px, JPEG 0,72: meist 40–80 KB) */
+const MPH_MAX=640,MPH_Q=.72;
+async function shrinkBlob(blob,max,q){
+  const bmp=await createImageBitmap(blob),sc=Math.min(1,max/Math.max(bmp.width,bmp.height));
+  if(sc>=1&&blob.size<120000)return blob;
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  const out=await new Promise(r=>c.toBlob(r,'image/jpeg',q));return out&&out.size<blob.size?out:blob;
+}
+/* Einmalig: ältere, große Mahlzeit-Fotos (z. B. aus der Foto-Erkennung) nachträglich verkleinern */
+async function mealPhotosShrink(){
+  if(localStorage.getItem('upc.phMig'))return;
+  try{const all=await pReq((await pStore('readonly')).getAll());
+    for(const p of all){if(p.kind!=='meal'||!p.blob||p.blob.size<150000)continue;
+      const b=await shrinkBlob(p.blob,MPH_MAX,MPH_Q);if(b!==p.blob){p.blob=b;await pReq((await pStore('readwrite')).put(p))}}
+    localStorage.setItem('upc.phMig','1');
+  }catch(e){}
+}
+async function mealPhotoSave(id,day,blob){try{try{blob=await shrinkBlob(blob,MPH_MAX,MPH_Q)}catch(e){}await pReq((await pStore('readwrite')).put({id:'m:'+id,kind:'meal',day:day,ts:Date.now(),blob:blob}));await mealPhotosLoad()}catch(e){toast('Das Foto konnte nicht gespeichert werden')}}
 async function mealPhotoDel(id){try{await pReq((await pStore('readwrite')).delete('m:'+id));await mealPhotosLoad()}catch(e){}}
 async function addPhoto(file){
   if(!file)return;
@@ -564,7 +581,7 @@ document.addEventListener('click',function(ev){
     case'step-goal':state.settings.stepGoal=clamp(stepGoal()+(+el.dataset.n)*1000,2000,30000);save();render();renderSheets();break;
     case'whatsnew':ui.sheet={type:'whatsnew'};renderSheets();break;
     case'ota-check':if(window.otaCheck){window.otaCheck(true);toast('Ich schaue nach einem Update …')}break;
-    case'ota-reload':location.reload();break;
+    case'ota-reload':persistNow();location.reload();break;
     case'set-mode':state.settings.mode=el.dataset.v;save();applyTheme();renderSheets();break;
     case'set-accent':{const ac=ACCENTS.find(x=>x[0]===el.dataset.v);if(ac&&(ac[3]||1)>xpInfo().lv){toast(ac[1]+' gibt es ab Level '+ac[3]);break}}state.settings.accent=el.dataset.v;save();applyTheme();renderSheets();render();break;
     case'auto-restore':restoreAuto();break;
@@ -658,6 +675,16 @@ document.addEventListener('click',function(ev){
     case'set-sfx':state.settings.sfx=el.dataset.v;save();renderSheets();setTimeout(()=>sfx('pr'),50);break;
     case'set-sound':state.settings.sound=el.dataset.v;save();playSound(el.dataset.v);renderSheets();break;
     case'snd-test':{playSound(SET().sound==='aus'?'klingel':SET().sound);try{if(SET().vib!==false&&navigator.vibrate)navigator.vibrate(200)}catch(e){}break}
+    case'fbk-open':ui.sheet={type:'feedback',draft:{}};renderSheets();break;
+    case'fbk-img':filePick('fbkimg');break;
+    case'fbk-imgx':if(ui.sheet&&ui.sheet.draft){delete ui.sheet.draft.img;renderSheets()}break;
+    case'fbk-send':fbkSend();break;
+    case'adm-open':ui.setPage='meldungen';ui.admTab='err';renderSheets();admLoad();break;
+    case'adm-load':admLoad();break;
+    case'adm-tab':ui.admTab=el.dataset.v;renderSheets();break;
+    case'adm-done':admDone(el);break;
+    case'wp-tog':wpToggle();break;
+    case'wp-test':wpTest();break;
     case'flag':{const k=el.dataset.k;state.settings[k]=!(SET()[k]!==false);save();renderSheets();render();if(k==='weekRecap'||k==='hamNotify')scheduleLife(true);if(k==='widget'&&SET().widget===false){const G=GN();if(G&&G.widgetUpdate)G.widgetUpdate({title:'UPCURVE',big:'Upcurve',line1:'',line2:''}).catch(()=>{})}break}
     case'uni-toggle':{
       const ex=state.exercises.find(x=>x.id===el.dataset.id);
@@ -756,7 +783,7 @@ document.addEventListener('click',function(ev){
     case'demo-remove':
       state.workouts=state.workouts.filter(w=>!w.demo);state.meals=state.meals.filter(m=>!m.demo);state.recovery=state.recovery.filter(r=>!r.demo);state.measures=state.measures.filter(m=>!m.demo);
       ui.recDraft=null;save();render();toast('Beispieldaten entfernt');break;
-    case'set-lang':state.settings.lang=el.dataset.v;save();setTimeout(()=>location.reload(),50);break;
+    case'set-lang':state.settings.lang=el.dataset.v;save();persistNow();setTimeout(()=>location.reload(),50);break;
     case'hc-on':{const v=!hcOn();state.settings.hcOn=v;if(!v)state.settings.hc=false;save();if(v)hcRefresh().then(()=>renderSheets());renderSheets();break}
     case'hc-connect':hcConnect();break;
     case'hc-sync':hcSync({manual:true});break;
@@ -863,7 +890,7 @@ setInterval(()=>{if(state&&ui.tab==='food'&&ui.foodTab==='extras'&&!ui.sheet&&!u
 document.addEventListener('input',function(ev){const t=ev.target;if(t&&t.id==='setq'){const q=t.value.trim().toLowerCase();document.querySelectorAll('#sheet .setlrow').forEach(r=>{r.hidden=!!q&&!(r.dataset.kw||'').includes(q)});document.querySelectorAll('#sheet .setlist').forEach(c=>{const v=[...c.children].some(r=>!r.hidden);c.hidden=!v;const l=c.previousElementSibling;if(l&&l.classList.contains('setg'))l.hidden=!v});return}if(t&&t.id==='cropz'&&ui.crop){const c=ui.crop,nz=+t.value,f=nz/c.z;c.z=nz;c.x*=f;c.y*=f;cropPaint();return}if(t&&t.id==='cmprng'){ui.pvX=+t.value;const c=document.querySelector('.cmpv');if(c)c.style.setProperty('--x',t.value+'%')}});
 document.addEventListener('change',function(ev){
   const t=ev.target,k=t.dataset.actChange;
-  if(t.id==='gpick'){const f=t.files&&t.files[0],kd=t.dataset.k;t.value='';if(kd==='av'){if(ui.sheet&&ui.sheet.type==='profedit')ui.cropBack=true;avatarPick(f)}else if(kd==='photo')addPhoto(f);else if(kd==='meal')mealPhotoPick(f);else if(kd==='aifood')aiRun(f);else if(kd==='ailabel')aiLabel(f);return}
+  if(t.id==='gpick'){const f=t.files&&t.files[0],kd=t.dataset.k;t.value='';if(kd==='av'){if(ui.sheet&&ui.sheet.type==='profedit')ui.cropBack=true;avatarPick(f)}else if(kd==='photo')addPhoto(f);else if(kd==='meal')mealPhotoPick(f);else if(kd==='aifood')aiRun(f);else if(kd==='ailabel')aiLabel(f);else if(kd==='fbkimg')fbkImg(f);return}
   if(t.dataset.mc&&ui.sheet&&ui.sheet.type==='mealcfg'){const [i,k]=t.dataset.mc.split(':'),d=ui.sheet.draft,m=d.list[+i];if(!m)return;m[k]=t.value;return}
   if(t.dataset.me){const k=t.dataset.me,v=t.value.trim(),S=state.settings;
     if(k==='name')S.name=v.slice(0,24);
@@ -1220,6 +1247,7 @@ function applyLang(){
   if(ui.restored)toast('Daten aus dem Auto-Backup wiederhergestellt');
   else if(needOnb()&&!state.active)setTimeout(()=>{if(!ui.sheet){onbAct('onb-open');}},600);
   mealPhotosLoad();
+  setTimeout(mealPhotosShrink,20000);
   if(GN())hcRefresh().then(()=>{renderSheets();hcSync({})});
   if(state.settings.seenVer!==APP_VER){const old=state.settings.seenVer;state.settings.seenVer=APP_VER;save();if((old||state.workouts.some(w=>!w.demo))&&!ui.sheet&&!state.active)setTimeout(()=>{if(!ui.sheet){ui.sheet={type:'whatsnew'};renderSheets()}},1200)}
   if(!window.Capacitor&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){

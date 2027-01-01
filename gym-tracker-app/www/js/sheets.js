@@ -40,6 +40,7 @@ function sheetMore(s){
   if(s.type==='exinfo')return infoSheet(d);
   if(s.type==='mtpl'||s.type==='mtpluse'||s.type==='mtplpick')return foodSheet2(s);
   if(s.type==='extimp')return impSheet(d);
+  if(s.type==='feedback')return fbkSheet(d);
   if(s.type==='bw')return hdr('Körpergewicht')+'<label class="field"><span>Datum</span><input class="in l" type="date" data-d="day" value="'+esc(d.day)+'"></label><label class="field"><span>Gewicht (kg)</span><input class="in l" inputmode="decimal" data-d="kg" value="'+esc(d.kg)+'" placeholder="z. B. 78,5"></label><label class="field"><span>Zielgewicht (kg, optional)</span><input class="in l" inputmode="decimal" data-d="goal" value="'+esc(d.goal)+'"></label><button class="btn primary" data-act="bw-save">Speichern</button>'+(allKg().length?'<div class="label">Letzte Einträge</div><div class="card">'+allKg().slice(-5).reverse().map(x=>'<div class="meal"><div class="grow"><b>'+dayLabel(x.day)+'</b></div><div class="r"><b>'+fmt(x.kg,1)+' kg</b></div>'+(state.bw.some(b=>b.day===x.day)?'<button class="x" data-act="bw-del" data-day="'+esc(x.day)+'" aria-label="Eintrag löschen">×</button>':'')+'</div>').join('')+'</div>':'');
   if(s.type==='records'){
     return hdr('Alle Bestwerte')+'<div class="seg" role="group" aria-label="Sortierung">'+[['date','Neueste'],['orm','Stärkste'],['name','A bis Z']].map(m=>'<button data-act="rec-sort" data-v="'+m[0]+'" aria-pressed="'+(d.sort===m[0])+'">'+m[1]+'</button>').join('')+'</div><input class="in l" type="search" data-d="q" placeholder="Suchen (Übung oder Muskel)" aria-label="Bestwerte suchen" value="'+esc(d.q)+'"><div class="card" id="recl">'+recordsHtml(d.q,d.sort)+'</div><p class="small muted" style="margin:0">Pro Übung der Training mit dem höchsten geschätzten 1RM.</p>';
@@ -83,7 +84,7 @@ function sheetMore(s){
       '<p class="small muted" style="margin:0">Alle Eingaben werden sofort automatisch gespeichert. Ein Backup schützt zusätzlich, wenn die App deinstalliert wird. Fotos sind nicht im Backup.</p></section>';
     let pg=ui.setPage;const back='<button class="link setback" data-act="set-page" data-v="">‹ Einstellungen</button>';
     const PAGES=[['ich','🙂','Über dich','#7c6cff'],['ziele','🎯','Ziele','#ff5c7a'],['training','🏋️','Training','#33c27f'],['hinweise','🔔','Benachrichtigungen','#f5b83d'],['app','🎨','Aussehen & Ton','#4aa3ff'],
-      ['hc','❤️','Health Connect','#ff6a3d'],['konto','☁️','Konto','#8a7dff'],['daten','💾','Backup & Import','#7a8799'],['sprache','🌍','Sprache','#2bb3c0'],['friends','👥','Freunde','#a05cff']];
+      ['hc','❤️','Health Connect','#ff6a3d'],['konto','☁️','Konto','#8a7dff'],['daten','💾','Backup & Import','#7a8799'],['sprache','🌍','Sprache','#2bb3c0'],['friends','👥','Freunde','#a05cff'],['feedback','💬','Feedback senden','#33c27f'],['meldungen','📬','Meldungen','#ff5c7a']];
     if(pg==='profil'||pg==='essen')ui.setPage='ziele';if(pg==='erinnerung')ui.setPage='hinweise';if(pg==='look')ui.setPage='app';if(pg==='mehr')ui.setPage='daten';
     const pg2=ui.setPage;
     if(!pg2){const S=st,kg=allKg().length?bwKg(today()):0,gl=(ONB_G.find(g=>g[0]===state.goal)||[])[1]||'',G=state.goals||{};
@@ -98,6 +99,7 @@ function sheetMore(s){
         grp('App',row('training','Pausen, Übungen, Equipment','pause timer ton vibration übungen equipment pläne')+row('hinweise',non+' an','erinnerung benachrichtigung hamster wochenrückblick widget supplement')+row('app',({system:'System',light:'Hell',dark:'Dunkel'})[st.mode||'system']+' · Ton '+(st.sfx||'leise'),'aussehen farbe dunkel hell sound ton hamster ki fazit version'))+
         grp('Verbindungen',(CAP()?row('hc','Schritte, Schlaf, Gewicht','health connect schritte','set-page','',hcOn()?'<em class="seton">an</em>':''):'')+row('friends',syncOn()?(fl+' Freunde'+(SY.fcode?' · Code '+SY.fcode:'')):'Braucht ein Konto','freunde code','friends-open'))+
         grp('Daten',row('daten',st.lastExport?'Letzte Sicherung '+agoTxt(st.lastExport):'Noch keine Sicherung','backup export csv import strong hevy liftoff plan einlesen musik')+row('sprache',LANG==='en'?'English':'Deutsch','sprache language englisch'))+
+        grp('Hilfe',row('feedback','Idee, Fehler, Wunsch','feedback fehler bug idee wunsch kontakt hilfe','fbk-open')+(VIP?row('meldungen','Fehler und Feedback aus der App','meldungen admin fehler','adm-open'):''))+
         (demo?'<section><button class="btn danger block" data-act="demo-remove" data-confirm="1">Beispieldaten entfernen</button></section>':'')+
         '<button class="link small" data-act="whatsnew" style="align-self:center">Upcurve '+APP_VER+' · Was ist neu?</button>'+otaLine();}
     const P=PAGES.find(x=>x[0]===pg2)||PAGES[0];
@@ -129,16 +131,17 @@ function sheetMore(s){
     }
     else if(pg2==='training')body=PAUSEN+'<section><div class="label">Listen und Pläne</div><div class="row"><button class="btn grow" data-act="exlist-open">Übungen</button><button class="btn grow" data-act="gear-open">Equipment</button></div><div class="row"><button class="btn grow" data-act="plans-open">Fertige Pläne</button><button class="btn grow" data-act="tplimp-open">Plan einlesen</button></div><button class="btn block" data-act="music-open">🎵 Musik-Link</button></section>';
     else if(pg2==='daten')body=DATEN;
+    else if(pg2==='meldungen')body=admHtml();
     else if(pg2==='sprache')body=SPRACHE;
     else if(pg2==='hc')body=hcSection(sw);
     else if(pg2==='hinweise'){
       const nr=(ic,c,k,l,sub,extra,on,act)=>'<div class="nrow"><span class="seti" style="--ic:'+c+'">'+ic+'</span><div class="grow"><b>'+l+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>'+(extra||'')+'<button class="switch" role="switch" data-act="'+(act||'flag')+'" data-k="'+k+'" aria-checked="'+(on!=null?on:st[k]!==false)+'" aria-label="'+l+'"></button></div>';
-      body='<div class="label setg">Training</div><div class="card nlist">'+nr('⏱','#33c27f','notify','Pause vorbei','Mit nächster Übung und Gewicht')+(GN()?nr('🔒','#33c27f','lockTimer','Timer im Sperrbildschirm'):'')+
+      body=wpCard()+'<div class="label setg">Training</div><div class="card nlist">'+nr('⏱','#33c27f','notify','Pause vorbei','Mit nächster Übung und Gewicht')+(GN()?nr('🔒','#33c27f','lockTimer','Timer im Sperrbildschirm'):'')+
           '<button class="nrow" data-act="plan-open"><span class="seti" style="--ic:#33c27f">💪</span><div class="grow"><b>Erinnerung am Trainingstag</b><small>Wochenplan festlegen</small></div><i aria-hidden="true">›</i></button></div>'+
         (LN()?'<div class="label setg">Essen</div><div class="card nlist">'+nr('💊','#f5b83d','supp','Supplements','Nur wenn noch etwas offen ist',st.suppTime?'<button class="tchip" data-act="supp-cyc">'+st.suppTime+'</button>':'',!!st.suppTime,'supp-tog')+'</div>':'')+
         '<div class="label setg">Hamster</div><div class="card nlist">'+nr('🐹','#ff7a3d','hamNotify','Hamster meldet sich','Trainingstag, Streak in Gefahr, Comeback')+nr('📊','#4aa3ff','weekRecap','Wochenrückblick','Sonntag','<span class="tchip off">19:00</span>')+'</div>'+
         (GN()?'<div class="label setg">Widget</div><div class="card nlist">'+nr('📱','#7a8799','widget','Startbildschirm-Widget','Hamster, Streak, Tagesziele')+'</div>':'')+
-        (LN()?'':'<p class="small muted">Benachrichtigungen funktionieren nur in der installierten Android-App.</p>');
+        (LN()?'':'<p class="small muted">'+(CAP()?'Benachrichtigungen sind auf diesem Gerät nicht verfügbar.':'Schalte oben die Benachrichtigungen ein, damit sich Upcurve meldet.')+'</p>');
     }
     else if(pg2==='konto')body='<section>'+backupLine()+'<button class="btn block" data-act="sync-open">'+(syncOn()?'Konto: '+esc(SY.auth.email||''):'Konto einrichten oder anmelden')+'</button><button class="btn block" data-act="prof-edit">Profil bearbeiten</button></section>'+(syncOn()?'<section><div class="card stack">'+sw('feed','Freunde-Aktivität zeigen','Unter der Rangliste, wer zuletzt trainiert hat.')+'</div></section>':'');
     else body=LOOK+'<section><div class="label">Soundeffekte</div><div class="seg" role="group" aria-label="Soundeffekte">'+[['aus','Aus'],['leise','Leise'],['normal','Normal']].map(m=>'<button data-act="set-sfx" data-v="'+m[0]+'" aria-pressed="'+((st.sfx||'leise')===m[0])+'">'+m[1]+'</button>').join('')+'</div></section><section><div class="card stack">'+sw('ham','Hamster anzeigen','Dein Begleiter auf Heute und klein am Rand. Er wächst mit deinem Level.')+sw('aiSum','KI-Fazit nach dem Training','Ein ehrlicher Satz zu jedem Training. Braucht ein Konto und zählt als eine KI-Anfrage.')+'</div></section><section><button class="btn block" data-act="whatsnew">Was ist neu in '+APP_VER+'?</button></section>';
@@ -461,6 +464,127 @@ async function scheduleLife(ask){
   }catch(e){}
 }
 
+/* ---------- 2.18 Feedback, Meldungen (nur Admin-Konto) und Web-Push ---------- */
+function fbkSheet(d){
+  return hdr('Feedback')+'<p class="small muted" style="margin:0">Was nervt, was fehlt, was ist kaputt? Geht direkt an den Entwickler. Deine Trainingsdaten werden nicht mitgeschickt.</p>'+
+    '<textarea class="in l fbkta" rows="6" data-d="text" maxlength="3000" placeholder="z. B. Beim Abhaken springt die Seite nach oben" aria-label="Dein Feedback">'+esc(d.text||'')+'</textarea>'+
+    (d.img?'<div class="fbkimg"><img src="'+esc(d.img)+'" alt="Angehängtes Bild"><button class="btn sm" data-act="fbk-imgx">Bild entfernen</button></div>':'<button class="btn block" data-act="fbk-img">📷 Screenshot anhängen</button>')+
+    (syncOn()?'<label class="row"><input type="checkbox" data-d-check="anon"'+(d.anon?' checked':'')+'> Ohne meinen Namen senden</label>':'')+
+    '<button class="btn primary" data-act="fbk-send"'+(d.busy?' disabled':'')+'>'+(d.busy?'Wird gesendet …':'Absenden')+'</button>';
+}
+async function fbkImg(f){
+  const s=ui.sheet;if(!f||!s||s.type!=='feedback')return;
+  try{const b=await shrinkBlob(f,1000,.7);const u=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
+    if(u.length>580000){toast('Das Bild ist zu groß');return}s.draft.img=u;renderSheets()}catch(e){toast('Das Bild ließ sich nicht lesen')}
+}
+async function authHdr(h){h=h||{};if(SY.auth){try{h.Authorization='Bearer '+await fbToken()}catch(e){}}return h}
+async function fbkSend(){
+  const s=ui.sheet,d=s&&s.draft;if(!d||d.busy)return;
+  const text=String(d.text||'').trim();if(text.length<3){toast('Schreib kurz, worum es geht');return}
+  d.busy=true;renderSheets();
+  try{
+    const r=await fetch(RP_URL+'/feedback',{method:'POST',headers:await authHdr({'Content-Type':'application/json'}),body:JSON.stringify({text:text,img:d.img||'',v:APP_VER,p:platName(),dev:devId(),name:syncOn()&&!d.anon?(SET().name||''):''})});
+    if(!r.ok)throw new Error(r.status===429?'limit':'x');
+    if(ui.sheet===s){ui.sheet=null;renderSheets()}toast('Danke! Ist angekommen 🐹');
+  }catch(e){d.busy=false;renderSheets();toast(e.message==='limit'?'Für heute reicht’s mit Feedback 🙂':'Senden hat nicht geklappt. Bist du online?')}
+}
+async function admLoad(){
+  ui.adm={busy:true};renderSheets();
+  try{const r=await fetch(RP_URL+'/admin/list',{headers:await authHdr()});const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(r.status===403?'Nur für das Admin-Konto':r.status===401?'Bitte neu anmelden':'Fehler '+r.status);ui.adm={data:j}}
+  catch(e){ui.adm={err:e.message==='Failed to fetch'?'Keine Verbindung':e.message||'Keine Verbindung'}}
+  renderSheets();
+}
+async function admDone(el){
+  const D=ui.adm&&ui.adm.data;if(!D)return;const k=el.dataset.k,id=el.dataset.v,del=!!el.dataset.del,undo=!!el.dataset.u;
+  try{const r=await fetch(RP_URL+'/admin/done',{method:'POST',headers:await authHdr({'Content-Type':'application/json'}),body:JSON.stringify({kind:k,id:id,del:del,undo:undo})});if(!r.ok)throw 0}catch(e){toast('Hat nicht geklappt');return}
+  if(k==='err'){const x=D.errors.find(x=>x.sig===id);if(x)x.done=undo?0:1}
+  else{if(del)D.feedback=D.feedback.filter(x=>String(x.id)!==id);else{const x=D.feedback.find(x=>String(x.id)===id);if(x)x.done=1}}
+  renderSheets();
+}
+function admHtml(){
+  const a=ui.adm||{};
+  if(a.busy||(!a.data&&!a.err))return'<p class="empty">Lädt …</p>';
+  if(a.err)return'<p class="empty">'+esc(a.err)+'</p><button class="btn block" data-act="adm-load">Nochmal versuchen</button>';
+  const D=a.data,tab=ui.admTab||'err',E=D.errors||[],F=D.feedback||[],oe=E.filter(x=>!x.done).length,of=F.filter(x=>!x.done).length;
+  let h='<div class="seg" role="group" aria-label="Meldungen"><button data-act="adm-tab" data-v="err" aria-pressed="'+(tab==='err')+'">Fehler ('+oe+')</button><button data-act="adm-tab" data-v="fb" aria-pressed="'+(tab==='fb')+'">Feedback ('+of+')</button></div>';
+  if(tab==='err')h+=E.length?E.map(x=>'<div class="card stack admc'+(x.done?' done':'')+'"><b class="admm">'+esc(x.m)+'</b><small class="muted">'+x.n+'× · '+x.devs+' '+(x.devs===1?'Gerät':'Geräte')+' · v'+esc(x.v)+' · '+esc(x.p)+(x.route?' · '+esc(x.route):'')+' · '+relTime(x.last)+'</small>'+
+      '<details><summary class="small">Details</summary><pre class="admpre">'+esc(x.s)+'</pre></details><div class="row">'+
+      (x.issue&&D.repo?'<a class="btn sm" href="https://github.com/'+esc(D.repo)+'/issues/'+(+x.issue)+'" target="_blank" rel="noopener">Issue #'+(+x.issue)+'</a>':'')+
+      '<button class="btn sm" data-act="adm-done" data-k="err" data-v="'+esc(x.sig)+'"'+(x.done?' data-u="1"':'')+'>'+(x.done?'Wieder öffnen':'✓ Erledigt')+'</button></div></div>').join(''):'<p class="empty">Keine Fehler gemeldet 🎉</p>';
+  else h+=F.length?F.map(x=>'<div class="card stack admc'+(x.done?' done':'')+'"><small class="muted">'+(x.name?esc(x.name)+' · ':'')+'v'+esc(x.v)+' · '+esc(x.p)+' · '+relTime(x.at)+'</small><p class="admt">'+esc(x.text)+'</p>'+
+      (x.img?'<img class="admimg" src="'+esc(x.img)+'" alt="Screenshot" loading="lazy">':'')+'<div class="row">'+(x.done?'':'<button class="btn sm" data-act="adm-done" data-k="fb" data-v="'+(+x.id)+'">✓ Erledigt</button>')+
+      '<button class="btn sm danger" data-act="adm-done" data-k="fb" data-v="'+(+x.id)+'" data-del="1">Löschen</button></div></div>').join(''):'<p class="empty">Noch kein Feedback.</p>';
+  return h+'<p class="small muted" style="margin:0">'+(D.subs||0)+' Geräte mit Web-Push · GitHub-Issues: '+(D.issues?'an':'aus (Secret GH_ISSUES_TOKEN fehlt)')+'</p><button class="btn block" data-act="adm-load">Aktualisieren</button>';
+}
+
+/* Web-Push (PWA, v. a. iPhone): Die App plant Benachrichtigungen wie auf Android über LN(). Im Browser sammelt WPN() sie
+   (localStorage upc.wpq) und schickt die nächsten 8 Tage an den Worker, der sie zur richtigen Zeit per Web-Push zustellt. Braucht ein Konto. */
+const WP_LS='upc.wpq';
+let WPQ=null,wpT=null;
+const wpIos=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const wpStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||!!navigator.standalone}catch(e){return false}};
+function wpOk(){return!CAP()&&'serviceWorker' in navigator&&'PushManager' in window&&typeof Notification!=='undefined'}
+function wpOn(){return wpOk()&&!!state&&SET().webPush===true&&syncOn()&&Notification.permission==='granted'}
+function wpq(){if(!WPQ){try{WPQ=JSON.parse(localStorage.getItem(WP_LS))||{}}catch(e){WPQ={}}}return WPQ}
+function wpStore(){try{localStorage.setItem(WP_LS,JSON.stringify(WPQ||{}))}catch(e){}clearTimeout(wpT);wpT=setTimeout(wpSync,document.hidden?60:700)}
+const WPN_API={
+  requestPermissions:async()=>({display:Notification.permission==='granted'?'granted':'denied'}),
+  checkPermissions:async()=>({display:Notification.permission==='granted'?'granted':'denied'}),
+  cancel:async o=>{const q=wpq();((o&&o.notifications)||[]).forEach(n=>{delete q[n.id]});wpStore()},
+  schedule:async o=>{const q=wpq();((o&&o.notifications)||[]).forEach(n=>{const sc=n.schedule||{};q[n.id]={t:n.title||'Upcurve',b:n.body||'',at:sc.at?+new Date(sc.at):0,on:sc.on||null}});wpStore()},
+};
+function WPN(){return wpOn()?WPN_API:null}
+function wpExpand(now){
+  now=now||Date.now();const q=wpq(),end=now+8*864e5,out=[];
+  Object.keys(q).forEach(id=>{const x=q[id];
+    if(x.at){if(x.at<=now-30000){delete q[id];return}if(x.at<end)out.push({id:String(id),at:x.at,title:x.t,body:x.b,urgent:+id===200,tag:+id===200?'rest':''});return}
+    if(x.on)for(let i=0;i<8;i++){const d=new Date(now);d.setDate(d.getDate()+i);d.setHours(x.on.hour||0,x.on.minute||0,0,0);
+      if(x.on.weekday&&d.getDay()+1!==x.on.weekday)continue;if(+d<=now)continue;out.push({id:id+'-'+i,at:+d,title:x.t,body:x.b,tag:String(id)})}});
+  return out.sort((a,b)=>a.at-b.at).slice(0,80);
+}
+async function wpPost(path,body){return fetch(RP_URL+path,{method:'POST',keepalive:true,headers:await authHdr({'Content-Type':'application/json'}),body:JSON.stringify(body||{})})}
+async function wpSync(again){
+  if(!wpOn())return;
+  try{const r=await wpPost('/push/sched',{items:wpExpand()});if(r.status===409&&!again){await wpSubscribe();return wpSync(true)}if(r.ok)ui.wpLast=Date.now()}catch(e){}
+}
+const b64uU8=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');const b=atob(s+'==='.slice((s.length+3)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function wpSubscribe(){
+  const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub){const k=await (await fetch(RP_URL+'/push/key')).json();sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uU8(k.key)})}
+  const r=await wpPost('/push/sub',{sub:sub.toJSON()});if(!r.ok)throw new Error('sub');
+}
+function wpResched(){WPQ={};try{localStorage.removeItem(WP_LS)}catch(e){}
+  scheduleLife(false);if(state.remind&&(state.remind.on||REM.some(q=>((state.remind.extra||{})[q[0]]||{}).on)))scheduleReminders();
+  if(ui.rest&&!ui.rest.done&&ui.rest.end>Date.now())restNotify(ui.rest.end);if(state.fast&&state.fast.start&&typeof fastNotify==='function')fastNotify(true);
+  wpStore();
+}
+async function wpToggle(){
+  const st=SET();
+  if(st.webPush===true){st.webPush=false;save();renderSheets();
+    try{await fetch(RP_URL+'/push/off',{method:'POST',headers:await authHdr({'Content-Type':'application/json'}),body:'{}'})}catch(e){}
+    try{const reg=await navigator.serviceWorker.ready,x=await reg.pushManager.getSubscription();if(x)await x.unsubscribe()}catch(e){}
+    toast('Benachrichtigungen aus');return}
+  if(wpIos()&&!wpStandalone()){toast('Auf dem iPhone erst „Zum Home-Bildschirm“ hinzufügen und Upcurve von dort öffnen');return}
+  if(!wpOk()){toast('Dieser Browser kann keine Benachrichtigungen');return}
+  if(!syncOn()){toast('Dafür brauchst du ein Konto');ui.sheet={type:'sync',draft:{}};renderSheets();return}
+  let p=Notification.permission;if(p!=='granted'){try{p=await Notification.requestPermission()}catch(e){}}
+  if(p!=='granted'){toast(p==='denied'?'Benachrichtigungen sind blockiert. Erlaube sie in den Einstellungen des Handys.':'Benachrichtigungen sind nicht erlaubt');return}
+  ui.wpBusy=true;renderSheets();
+  try{await wpSubscribe();st.webPush=true;save();wpResched();toast('Benachrichtigungen an 🔔')}
+  catch(e){toast('Einrichten hat nicht geklappt. Bist du online?')}
+  ui.wpBusy=false;renderSheets();
+}
+async function wpTest(){try{const r=await wpPost('/push/test',{title:'Upcurve 🐹',body:tl('Benachrichtigungen funktionieren. Bis gleich im Gym!')});const j=await r.json().catch(()=>({}));toast(r.ok&&j.ok?'Test gesendet':'Test hat nicht geklappt')}catch(e){toast('Keine Verbindung')}}
+function wpCard(){
+  if(CAP())return'';
+  const on=wpOn(),ios=wpIos(),sa=wpStandalone();
+  const sub=on?'Kommen auch, wenn die App zu ist':ios&&!sa?'Erst über Teilen → „Zum Home-Bildschirm“ installieren':!wpOk()?'Dieser Browser kann das nicht':!syncOn()?'Braucht ein Konto':'Pause vorbei, Trainingstag, Supplements, Hamster';
+  return'<div class="label setg">Dieses Gerät</div><div class="card nlist"><div class="nrow"><span class="seti" style="--ic:#7c6cff">🔔</span><div class="grow"><b>Benachrichtigungen</b><small>'+sub+'</small></div>'+
+    (on?'<button class="tchip" data-act="wp-test">Test</button>':'')+'<button class="switch" role="switch" data-act="wp-tog" aria-checked="'+on+'" aria-label="Benachrichtigungen"'+(ui.wpBusy?' disabled':'')+'></button></div></div>';
+}
+
 /* ---------- Synchronisierung über Firebase (Anmeldung + Firestore per REST) ----------
    Jeder Eintrag (Training, Mahlzeit, Termin, Aufgabe …) ist ein eigener Datensatz mit Prüfsumme.
    Abgleich als Drei-Wege-Vergleich gegen den Stand des letzten Abgleichs: geändert wird nur,
@@ -648,7 +772,7 @@ async function syncNow(choice){
         state[k]=out;
       });
       state.meta.updated=Date.now();
-      try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){}
+      dirty=true;persistNow();
       scheduleAuto();ui.recDraft=null;
       const ae=document.activeElement;
       if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&!(ui.sheet&&ui.sheet.type==='sync'))sy.dirty=true;else{render();if(ui.sheet&&ui.sheet.type==='sync')renderSheets()}
