@@ -1774,3 +1774,10 @@ body.has-dock .rest{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 .rkmore p{margin:8px 0}
 .rkmore-l{display:flex;flex-wrap:wrap;gap:6px}
 .rkmore-l span{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--surface2)}
+
+/* 2.22 Vorlage: Übungen ziehen */
+.tx-h .nm{flex:1}
+.txdrag{touch-action:none;cursor:grab;color:var(--muted);font-size:20px;line-height:1;padding:6px 4px;margin:-6px 0 -6px -4px;user-select:none;-webkit-user-select:none}
+.sheet.txsort{user-select:none;-webkit-user-select:none}
+.sheet.txsort .card.tx .g2{display:none}
+.card.tx.drag{outline:2px solid var(--accent);box-shadow:0 10px 30px rgb(0 0 0/.45);transform:scale(1.02);position:relative;z-index:5;background:var(--surface2);cursor:grabbing}

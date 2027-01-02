@@ -805,6 +805,26 @@ document.addEventListener('pointerdown',function(ev){
   if(EXP)clearTimeout(EXP.t);h.classList.add('hold');
   EXP={id:ev.pointerId,x:ev.clientX,y:ev.clientY,h:h,t:setTimeout(()=>{const p=EXP;EXP=null;h.classList.remove('hold');if(p&&h.isConnected)exdStart(card,h,p.id,p.y)},380)};
 });
+/* 2.22 Vorlage bearbeiten: Übungen am ⠿ direkt ziehen (ohne Gedrückthalten, der Griff scrollt nicht) */
+let TXD=null;
+document.addEventListener('pointerdown',function(ev){
+  const h=ev.target.closest&&ev.target.closest('.txdrag');if(!h||TXD||!ui.sheet||ui.sheet.type!=='tpl')return;
+  const card=h.closest('.card.tx'),sc=card&&card.closest('.sheet');if(!card||!sc)return;ev.preventDefault();
+  sc.classList.add('txsort');card.classList.add('drag');try{h.setPointerCapture(ev.pointerId)}catch(e){}
+  const r=card.getBoundingClientRect();sc.scrollTop+=r.top+r.height/2-ev.clientY;
+  TXD={card:card,sc:sc,id:ev.pointerId,y:ev.clientY};buzz(12);txdScroll();
+});
+function txdMove(y){const c=TXD.card,p=c.parentNode;let moved=true;
+  while(moved){moved=false;const pr=c.previousElementSibling,nx=c.nextElementSibling;
+    if(pr&&pr.matches('.card.tx')){const b=pr.getBoundingClientRect();if(y<b.top+b.height/2){p.insertBefore(c,pr);moved=true;buzz(5);continue}}
+    if(nx&&nx.matches('.card.tx')){const b=nx.getBoundingClientRect();if(y>b.top+b.height/2){p.insertBefore(c,nx.nextSibling);moved=true;buzz(5)}}}}
+function txdScroll(){if(!TXD)return;const b=TXD.sc.getBoundingClientRect(),y=TXD.y,v=y<b.top+70?-(b.top+70-y)/5:y>b.bottom-70?(y-(b.bottom-70))/5:0;if(v){TXD.sc.scrollTop+=v;txdMove(y)}requestAnimationFrame(txdScroll)}
+document.addEventListener('pointermove',function(ev){if(!TXD||ev.pointerId!==TXD.id)return;ev.preventDefault();TXD.y=ev.clientY;txdMove(ev.clientY)},{passive:false});
+function txdEnd(ev){if(!TXD||ev.pointerId!==TXD.id)return;const T=TXD;TXD=null;T.sc.classList.remove('txsort');T.card.classList.remove('drag');
+  const order=[...T.sc.querySelectorAll('.card.tx[data-tx]')].map(x=>+x.dataset.tx),d=ui.sheet&&ui.sheet.draft;
+  if(d&&order.length===d.exercises.length&&order.some((v,k)=>v!==k)){const old=d.exercises;d.exercises=order.map(k=>old[k])}
+  const st=T.sc.scrollTop;renderSheets();const s2=document.querySelector('.sheet');if(s2)s2.scrollTop=st}
+document.addEventListener('pointerup',txdEnd);document.addEventListener('pointercancel',txdEnd);
 function exdCancelHold(tap){if(!EXP)return;clearTimeout(EXP.t);EXP.h.classList.remove('hold');EXP=null;if(tap)toast('Zum Verschieben ⠿ gedrückt halten und ziehen')}
 function exdStart(card,h,pid,y0){
   document.body.classList.add('exsort');card.classList.add('drag');const ev={clientY:y0,pointerId:pid};

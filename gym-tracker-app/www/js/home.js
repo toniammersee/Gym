@@ -579,7 +579,7 @@ async function imgDecode(file){
   try{return await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=url})}finally{setTimeout(()=>URL.revokeObjectURL(url),5000)}
 }
 const APP_VER='2.22.0';
-const NEWS=[['2.22.0',[['🏅','Ränge für 44 Übungen statt 12, auch Kurzhanteln, Maschinen und Kabel']]],
+const NEWS=[['2.22.0',[['🏅','Ränge für 44 Übungen statt 12, auch Kurzhanteln, Maschinen und Kabel'],['↕️','Übungen in Vorlagen am ⠿ ziehen und umsortieren']]],
   ['2.21.0',[['🐹','Sticker-Kalender, PR-Party, Vor einem Jahr'],['🍲','Rezepte teilen, Werte pro 100 g, Pläne von Freunden übernehmen']]],
   ['2.20.0',[['✨','Rezepte mit KI erstellen und Zutaten mit KI suchen'],['🍲','Rezepte und Vorlagen sind jetzt eins']]],
   ['2.19.0',[['🍲','Rezepte: ganzen Topf einmal anlegen, dann Portionen eintragen oder den Teller abwiegen']]],
