@@ -346,7 +346,7 @@ function celebrate(){
   if(!prev)return;
   /* Rang-Aufstieg in einer Übung: erst die Karte(n) aufdecken, danach der Rest */
   const lw=state.workouts[state.workouts.length-1];
-  if(prev.sr&&!(lw&&(lw.imp||lw.demo))){const ups=Object.keys(now.sr).filter(n=>{const a=prev.sr[n],b=now.sr[n];return b[1]>(a?a[1]:0)&&b[0]>(a?a[0]:-1)}).map(n=>({name:n,lv:now.sr[n][0],from:prev.sr[n]?prev.sr[n][0]:-1}));
+  if(prev.sr&&!(lw&&(lw.imp||lw.demo))){const inLw=n=>lw&&lw.exercises.some(e=>{const x=exById(e.exId);return x&&x.name===n}),ups=Object.keys(now.sr).filter(n=>{const a=prev.sr[n],b=now.sr[n];if(!a&&!inLw(n))return false;return b[1]>(a?a[1]:0)&&b[0]>(a?a[0]:-1)}).map(n=>({name:n,lv:now.sr[n][0],from:prev.sr[n]?prev.sr[n][0]:-1}));
     if(ups.length){const p2=Object.assign({},prev,{sr:now.sr});localStorage.setItem(SEEN_LS,JSON.stringify(p2));rankReveal(ups,()=>{localStorage.setItem(SEEN_LS,JSON.stringify(p2));celebrate()});return}}
   if(prev.pr!==now.pr){prev.lv=now.lv}
   const ns=(now.sd||[]).filter(v=>!(prev.sd||[]).includes(v)),nsm=prev.sm?(now.sm||[]).filter(v=>!prev.sm.includes(v)):[];

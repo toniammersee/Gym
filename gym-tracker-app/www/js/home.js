@@ -578,8 +578,9 @@ async function imgDecode(file){
   const url=URL.createObjectURL(file);
   try{return await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=url})}finally{setTimeout(()=>URL.revokeObjectURL(url),5000)}
 }
-const APP_VER='2.21.0';
-const NEWS=[['2.21.0',[['🐹','Sticker-Kalender, PR-Party, Vor einem Jahr'],['🍲','Rezepte teilen, Werte pro 100 g, Pläne von Freunden übernehmen']]],
+const APP_VER='2.22.0';
+const NEWS=[['2.22.0',[['🏅','Ränge für 44 Übungen statt 12, auch Kurzhanteln, Maschinen und Kabel']]],
+  ['2.21.0',[['🐹','Sticker-Kalender, PR-Party, Vor einem Jahr'],['🍲','Rezepte teilen, Werte pro 100 g, Pläne von Freunden übernehmen']]],
   ['2.20.0',[['✨','Rezepte mit KI erstellen und Zutaten mit KI suchen'],['🍲','Rezepte und Vorlagen sind jetzt eins']]],
   ['2.19.0',[['🍲','Rezepte: ganzen Topf einmal anlegen, dann Portionen eintragen oder den Teller abwiegen']]],
   ['2.18.0',[['⚡','Schneller: Start und Abhaken von Sätzen deutlich flotter, auch mit viel Verlauf'],['💾','Deine Daten liegen jetzt doppelt sicher im Speicher des Geräts, auch wenn der normale Speicher voll ist'],['🔔','iPhone: Benachrichtigungen für Pause, Trainingstag, Supplements und Hamster (Upcurve zum Home-Bildschirm hinzufügen, Konto nötig)'],['💬','Feedback senden: unter Einstellungen → Hilfe, gern mit Screenshot'],['📷','Mahlzeit-Fotos brauchen viel weniger Platz']]],
@@ -704,8 +705,11 @@ function ranksPage(){
   const L=R.filter(r=>f==='all'||rkGroup(r)===f).sort((a,b)=>b.lv-a.lv||b.pct-a.pct);
   return'<div class="rk-c">'+STDR.map((x,i)=>'<div><b style="color:'+RKC[i]+'">'+cnt[i]+'</b><small>'+x[0]+'</small></div>').join('')+'</div>'+
     '<div class="seg sm" role="group">'+[['all','Alle'],['push','Push'],['pull','Pull'],['beine','Beine']].map(m=>'<button data-act="rk-f" data-v="'+m[0]+'" aria-pressed="'+(f===m[0])+'">'+m[1]+'</button>').join('')+'</div>'+
-    (L.length?'<div class="card rkl">'+L.map(r=>'<button class="rkr" data-act="rk-open" data-id="'+esc(r.id)+'"><span class="rk-m" style="--rc:'+RKC[r.lv]+'">'+STDR[r.lv][0][0]+'</span><span class="grow"><b>'+esc(r.name)+'</b><small><em style="color:'+RKC[r.lv]+'">'+STDR[r.lv][0]+'</em> · '+(r.next?'noch '+fmt(Math.max(0,r.need),1)+' kg bis '+r.next:fmt(r.ratio,2)+'× KG')+'</small><i><u style="width:'+r.pct+'%;background:'+RKC[r.lv]+'"></u></i></span><span class="rk-kg"><b>'+fmt(r.e,1)+' kg</b><small>e1RM</small></span></button>').join('')+'</div>':'<p class="empty">Trainier Grundübungen wie Bankdrücken, Kniebeugen oder Kreuzheben, dann bekommst du hier Ränge.</p>');
+    (L.length?'<div class="card rkl">'+L.map(r=>'<button class="rkr" data-act="rk-open" data-id="'+esc(r.id)+'"><span class="rk-m" style="--rc:'+RKC[r.lv]+'">'+STDR[r.lv][0][0]+'</span><span class="grow"><b>'+esc(r.name)+'</b><small><em style="color:'+RKC[r.lv]+'">'+STDR[r.lv][0]+'</em> · '+(r.next?'noch '+fmt(Math.max(0,r.need),1)+' kg bis '+r.next:fmt(r.ratio,2)+'× KG')+'</small><i><u style="width:'+r.pct+'%;background:'+RKC[r.lv]+'"></u></i></span><span class="rk-kg"><b>'+fmt(r.e,1)+' kg</b><small>e1RM</small></span></button>').join('')+'</div>':'<p class="empty">Trainier eine der Rang-Übungen (unten), dann bekommst du hier deinen Rang.</p>')+rkOpen(R);
 }
+/* 2.22 Rang-Übungen, die du noch nicht trainiert hast */
+function rkOpen(R){const have=new Set(R.map(r=>r.name)),L=STD.map(s=>s[0]).filter(n=>!have.has(n));if(!L.length)return'';
+  return'<details class="card rkmore"><summary><b>Noch ohne Rang</b> · '+L.length+' Übungen</summary><p class="small muted">Trainier eine davon und du bekommst sofort deinen Rang. Gewertet wird dein geschätztes 1RM im Verhältnis zum Körpergewicht, bei Kurzhanteln das Gewicht einer Hantel.</p><div class="rkmore-l">'+L.map(n=>'<span data-notr>'+esc(n)+'</span>').join('')+'</div></details>'}
 function rankSheet(d){
   const r=stdRows().find(x=>x.id===d.id);if(!r)return hdr('Rang');
   const bw=bwKg(today()),ss=sessionsFor(r.id),hist=r.th.map((th,i)=>{const kg=th*bw,hit=ss.find(s=>s.e1>=kg);return{i:i+1,kg:kg,d:hit&&hit.w.day}});

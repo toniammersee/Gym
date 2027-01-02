@@ -4,6 +4,9 @@ Gym-App fürs Handy (früher „Gym Tracker“): Sätze loggen (mit Supersätzen
 
 **Download:** https://toniammersee.github.io/Gym/download/ (Android-APK und iPhone-Anleitung)
 
+Neu in 2.22.0:
+- Ränge für 44 Übungen (vorher 12), auch Kurzhantel-, Maschinen- und Kabelübungen; Liste „Noch ohne Rang“ auf der Ränge-Seite
+
 Neu in 2.21.0:
 - Sticker-Kalender im Verlauf (Muskelgruppe des Tages), PR-Party mit dem Hamster nach neuen Rekorden, Karte „Heute vor einem Jahr“
 - Rezepte per Link/QR teilen (`#rec=`), Werte pro 100 g

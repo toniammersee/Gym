@@ -1057,7 +1057,18 @@ function libListHtml(q){
    Grenzen für Silber/Gold/Platin/Diamant, angelehnt an gängige Kraftstandards; [Männer, Frauen] */
 const STD=[['Bankdrücken',[.75,1,1.5,2],[.5,.7,1,1.3]],['Kniebeugen',[1,1.5,2,2.5],[.8,1.2,1.6,2]],['Kreuzheben',[1.25,1.75,2.5,3],[1,1.4,2,2.5]],['Schulterdrücken',[.55,.75,1,1.25],[.35,.5,.7,.9]],
   ['Langhantelrudern',[.65,.9,1.15,1.5],[.45,.65,.85,1.1]],['Klimmzüge',[1.05,1.25,1.5,1.85],[1,1.1,1.3,1.6]],['Dips',[1.1,1.4,1.75,2.1],[1,1.2,1.5,1.8]],['Hip Thrust',[1,1.5,2.25,3],[1,1.5,2.25,3]],
-  ['Frontkniebeugen',[.8,1.2,1.6,2],[.65,1,1.3,1.6]],['Rumänisches Kreuzheben',[1,1.5,2,2.5],[.8,1.2,1.6,2]],['Langhantelcurls',[.4,.55,.75,.95],[.25,.35,.5,.65]],['Beinpresse',[1.5,2.5,3.5,4.5],[1.2,2,3,4]]];
+  ['Frontkniebeugen',[.8,1.2,1.6,2],[.65,1,1.3,1.6]],['Rumänisches Kreuzheben',[1,1.5,2,2.5],[.8,1.2,1.6,2]],['Langhantelcurls',[.4,.55,.75,.95],[.25,.35,.5,.65]],['Beinpresse',[1.5,2.5,3.5,4.5],[1.2,2,3,4]],
+  /* 2.22: weitere Übungen. Kurzhanteln: Gewicht einer Hantel; Maschinen/Kabel: echtes Gewicht (nach Übersetzung) */
+  ['Bankdrücken Kurzhantel',[.3,.4,.55,.7],[.2,.28,.38,.5]],['Schrägbankdrücken Kurzhantel',[.28,.38,.5,.65],[.18,.25,.35,.45]],['Schrägbankdrücken Langhantel',[.65,.85,1.25,1.65],[.45,.6,.85,1.1]],
+  ['Enges Bankdrücken',[.7,.95,1.3,1.7],[.45,.65,.9,1.15]],['Brustpresse Maschine',[.75,1.1,1.5,2],[.5,.75,1,1.35]],['Butterfly Maschine',[.5,.8,1.15,1.5],[.35,.55,.8,1.05]],
+  ['Latziehen',[.75,1,1.3,1.6],[.5,.7,.9,1.15]],['Rudern am Kabel',[.75,1,1.35,1.7],[.5,.7,.95,1.2]],['Rudern Kurzhantel einarmig',[.35,.5,.7,.9],[.22,.32,.45,.6]],
+  ['T-Bar-Rudern',[.6,.9,1.25,1.6],[.4,.6,.85,1.1]],['Rudern Maschine',[.7,1,1.4,1.8],[.45,.65,.95,1.25]],['Klimmzüge Untergriff',[1.1,1.3,1.55,1.9],[1,1.12,1.32,1.62]],
+  ['Sumo-Kreuzheben',[1.25,1.75,2.5,3],[1,1.4,2,2.5]],['Shrugs',[.9,1.35,1.9,2.5],[.6,.9,1.3,1.7]],
+  ['Schulterdrücken Kurzhantel',[.22,.32,.45,.58],[.14,.2,.3,.4]],['Military Press',[.55,.75,1,1.25],[.35,.5,.7,.9]],['Arnold Press',[.2,.3,.42,.55],[.13,.19,.28,.37]],['Seitheben',[.08,.12,.17,.23],[.05,.08,.11,.15]],
+  ['Kurzhantelcurls',[.15,.22,.3,.4],[.09,.14,.2,.27]],['Hammercurls',[.16,.24,.33,.43],[.1,.15,.21,.28]],['Scott Curls',[.3,.45,.62,.8],[.2,.3,.42,.55]],['Kabelcurls',[.3,.45,.62,.8],[.18,.28,.4,.52]],
+  ['Trizepsdrücken Kabel',[.4,.6,.85,1.1],[.25,.38,.55,.72]],['Trizepsdrücken Seil',[.35,.55,.8,1.05],[.22,.35,.5,.68]],['French Press',[.35,.5,.7,.9],[.2,.3,.45,.6]],
+  ['Kniebeugen Multipresse',[.9,1.35,1.8,2.3],[.7,1.05,1.45,1.85]],['Hackenschmidt',[1,1.6,2.3,3],[.75,1.2,1.75,2.3]],['Beinstrecker',[.6,.9,1.25,1.65],[.45,.7,1,1.3]],
+  ['Beinbeuger liegend',[.45,.65,.9,1.2],[.32,.48,.68,.9]],['Beinbeuger sitzend',[.5,.75,1,1.3],[.35,.55,.75,1]],['Hip Thrust Maschine',[1,1.5,2.25,3],[1,1.5,2.25,3]],['Wadenheben stehend',[.9,1.4,2,2.6],[.7,1.1,1.6,2.1]]];
 const STDR=[['Bronze','Anfänger','#C9824A'],['Silber','Geübt','#AEB8C6'],['Gold','Fortgeschritten','#E8B931'],['Platin','Stark','#3FD0C9'],['Diamant','Elite','#7DB7FF']];
 const STDL=STDR.map(r=>r[0]);
 function stdRow(x){
