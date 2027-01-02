@@ -4,6 +4,9 @@ Gym-App fürs Handy (früher „Gym Tracker“): Sätze loggen (mit Supersätzen
 
 **Download:** https://toniammersee.github.io/Gym/download/ (Android-APK und iPhone-Anleitung)
 
+Neu in 2.22.1:
+- Fehler behoben: Bei mehreren Rang-Karten hintereinander fehlte ab der zweiten der Weiter-Knopf
+
 Neu in 2.22.0:
 - Ränge für 44 Übungen (vorher 12), auch Kurzhantel-, Maschinen- und Kabelübungen; Liste „Noch ohne Rang“ auf der Ränge-Seite
 - Vorlage bearbeiten: Übungen am ⠿ direkt ziehen
