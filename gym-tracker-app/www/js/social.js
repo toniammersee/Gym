@@ -384,7 +384,7 @@ function prParty(prs){
 function rankReveal(ups,done){
   let i=0;const o=document.createElement('div');o.id='rkup';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o);
   const show=()=>{const u=ups[i],R=STDR[u.lv],row=stdRows().find(r=>r.name===u.name),st=hamStage(xpInfo().lv);
-    o.style.setProperty('--sc',R[2]);
+    o.classList.remove('open');o.style.setProperty('--sc',R[2]);
     o.innerHTML='<div class="rk-wrap"><small class="rk-k">'+(ups.length>1?(i+1)+' / '+ups.length+' · ':'')+'Neuer Rang</small>'+
       '<button class="rkc" data-act="rk-flip" aria-label="Karte aufdecken"><div class="rkc-in">'+
         '<div class="rkc-b"><span>?</span><b>UPCURVE</b></div>'+
